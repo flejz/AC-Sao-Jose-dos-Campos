@@ -6,6 +6,7 @@ junctions, and keep clearance where one road passes over another.
 Usage: python pipeline/heights.py D:/ac-sjc/data D:/ac-sjc/build/slice
 """
 import pickle, sys, urllib.request
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -13,7 +14,7 @@ import rasterio
 import shapely
 from pyproj import Transformer
 from scipy import sparse
-from scipy.ndimage import binary_dilation, gaussian_filter, map_coordinates, minimum_filter
+from scipy.ndimage import binary_dilation, gaussian_filter, gaussian_filter1d, map_coordinates, maximum_filter1d, minimum_filter
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
 
@@ -169,6 +170,37 @@ def check(net, info):
     assert np.isfinite(h).all() and step < 0.05 and clear.min() > CLEARANCE - 0.6
 
 
+def clear_ramps(net):
+    """A ramp mapped too close to the road beside it would hang over its lanes: move the ramp sideways until both fit."""
+    ch, half = net["chains"], [network.width(w["road"]) / 2 for w in net["ways"]]
+    P = np.vstack([c["xz"][:-1] for c in ch]); Y = np.concatenate([c["y"][:-1] for c in ch])
+    D = np.vstack([np.diff(c["xz"], axis=0) for c in ch]); D /= np.maximum(np.hypot(*D.T), 1e-9)[:, None]
+    C = np.repeat(np.arange(len(ch)), [len(c["seg"]) for c in ch]); W = np.concatenate([[half[c["owner"][j][0]] for j in c["seg"]] for c in ch])
+    a, b = cKDTree(P).query_pairs(12, output_type="ndarray").T
+    a, b = np.where(Y[a] > Y[b], a, b), np.where(Y[a] > Y[b], b, a)  # a is the higher one
+    d = P[a] - P[b]; side = d[:, 1] * D[a, 0] - d[:, 0] * D[a, 1]; dy = Y[a] - Y[b]; over = W[a] + W[b] + .5 - np.abs(side)
+    ok = (C[a] != C[b]) & (np.abs((D[a] * D[b]).sum(1)) > .94) & (np.abs((d * D[a]).sum(1)) < 2) & (dy > .5) & (dy < 5) & (over > .3)
+    uses, moved = Counter(k for c in ch for k in set(c["nodes"])), []
+    for k in np.unique(C[a[ok]]):
+        c, on = ch[k], ok & (C[a] == k)
+        at = a[on] - np.searchsorted(C, k)
+        if len(np.unique(at)) < 10:  # roads that merely meet or cross
+            continue
+        push = np.zeros(len(c["xz"])); np.maximum.at(push, at, over[on])
+        s = np.r_[0, np.cumsum(np.hypot(*np.diff(c["xz"], axis=0).T))]
+        push = gaussian_filter1d(maximum_filter1d(push, 9), 3)
+        for i, node in zip(c["at"], c["nodes"]):
+            if uses[node] > 1:  # junctions stay where they are
+                push *= np.clip(np.abs(s - s[i]) / 20, 0, 1)
+        t = np.gradient(c["xz"], axis=0); t /= np.hypot(*t.T)[:, None]
+        c["xz"] = c["xz"] + np.c_[-t[:, 1], t[:, 0]] * (push * np.sign(np.median(side[on])))[:, None]
+        for i, node in zip(c["at"], c["nodes"]):
+            if uses[node] == 1:
+                net["pos"][node] = tuple(c["xz"][i])
+        moved.append((net["ways"][c["owner"][c["seg"][at[0]]][0]]["road"]["name"], round(float(push.max()), 1)))
+    print("ramps moved sideways, m:", moved)
+
+
 if __name__ == "__main__":
     data, out = sys.argv[1:3]
     net = pickle.load(open(Path(out) / "network.pkl", "rb"))
@@ -178,5 +210,6 @@ if __name__ == "__main__":
     terrain = heights.Terrain(data, (*lo, *hi))
     info = solve(net, terrain)
     check(net, info)
+    clear_ramps(net)
     net["terrain"] = terrain
     pickle.dump(net, open(Path(out) / "heights.pkl", "wb"))
