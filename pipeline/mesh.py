@@ -352,7 +352,7 @@ def buildings(data, G, road, main_pts, dsm, box_, m):
     feet = []
     for e in els:
         g = e.get("geometry")
-        if not g or len(g) < 4:
+        if not g or len(g) < 4 or e["tags"].get("tower:type") == "monument":  # legs of the Arco, see arch()
             continue
         x, z = network.project([q["lon"] for q in g], [q["lat"] for q in g])
         c = np.array([x.mean(), z.mean()])
@@ -401,6 +401,57 @@ def buildings(data, G, road, main_pts, dsm, box_, m):
         feet.append(P)
     print(f"buildings: {len(feet)}; heights from {dict(stats)}")
     return feet
+
+
+def arch(net, G, m):
+    """Arco da Inovação: concrete arch over two crossing decks, hung from it by stays. Feet and height are mapped; leg sizes and stay count are judged from photos."""
+    feet, top = np.array([[-3186.6, 622.9], [-3160.3, 593.2]]), 100.0
+    decks = []
+    for c in net["chains"]:
+        on = np.array([net["ways"][w]["road"]["name"] == "Arco da Inovação" and net["ways"][w]["road"]["layer"] > 0 for w, _ in c["owner"]])[c["seg"]]
+        for a, b in _runs(on):
+            decks.append((c["xz"][a:b + 1], c["y"][a:b + 1], width(net["ways"][c["owner"][c["seg"][a]][0]]["road"]) / 2))
+    if not decks:
+        return 0
+    mid, half = feet.mean(0), np.hypot(*(feet[1] - feet[0])) / 2
+    d = (feet[1] - feet[0]) / half / 2; r = np.array([-d[1], d[0]]); g = float(G(*mid[:, None])[0])
+    a = np.linspace(0, np.pi, 61); u, h = -np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .8, np.sin(a) ** .8  # fuller than an ellipse
+    t = np.gradient(np.c_[u * half, h * top], axis=0); t /= np.linalg.norm(t, axis=1)[:, None]
+    thick, wide = 2.2 - .8 * h, 3.8 - 1.8 * h  # half sizes, in the plane of the arch and across it
+    ring = []
+    for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        x = u * half - t[:, 1] * thick * i; q = mid + np.outer(x, d) + np.outer(wide * j, r)
+        ring.append(np.c_[q[:, 0], g - 1 + h * top + t[:, 0] * thick * i, q[:, 1]])
+    axis, s = np.mean(ring, 0), np.r_[0, np.cumsum(np.hypot(*np.diff(np.c_[u * half, h * top], axis=0).T))]
+    for A, B in zip(ring, ring[1:] + ring[:1]):
+        n = (A + B)[:-1] / 2 - axis[:-1]; n /= np.linalg.norm(n, axis=1)[:, None]
+        v = s[:, None] / 4; o = np.zeros_like(v)
+        m.quads(("concrete", "1WALL", 1, 0), A[:-1], B[:-1], B[1:], A[1:], [np.c_[o, v][:-1], np.c_[o + 1, v][:-1], np.c_[o + 1, v][1:], np.c_[o, v][1:]], n)
+    stays = []
+    for p, y, w in decks:
+        l, R = length(p), right(tangent(p)); k0 = int(np.argmin(np.hypot(*(p - mid).T)))
+        for way in (-1, 1):
+            for sg in (-1, 1):
+                leg = np.sign(R[k0] @ d * sg)
+                for n in range(8):
+                    at = l[k0] + way * (25 + 9 * n)
+                    if not 2 < at < l[-1] - 2:
+                        continue
+                    k = int(np.searchsorted(l, at)); e = p[k] + R[k] * sg * (w + .2)
+                    i = int(np.argmin(np.abs(h - (.62 + .045 * n)) + (np.sign(u) != leg)))
+                    stays.append((np.r_[e[0], y[k] + .5, e[1]], axis[i]))
+    low = 99.0  # room under every stay from 1 m inside the edge of the road, where buses drive
+    for A, B in stays:
+        q = A + np.linspace(0, 1, 200)[:, None] * (B - A)
+        for p, y, w in decks:
+            dist, k = cKDTree(p).query(q[:, [0, 2]]); over = (dist < w - 1) & (q[:, 1] > y[k] - 1)
+            low = min(low, *(q[over, 1] - y[k][over]), 99.0)
+        z = (B - A) / np.linalg.norm(B - A); f = np.cross(z, [0, 1.0, 0]); f /= np.linalg.norm(f); c = [.09 * (f * np.cos(b) + np.cross(z, f) * np.sin(b)) for b in np.arange(4) * np.pi / 2]
+        for i in range(4):
+            uv = np.array([[0, 0], [.1, 0], [.1, 1], [0, 1]], float)
+            m.quads(("white", "VIS", 1, 0), *(q_[None] for q_ in (A + c[i], A + c[i - 1], B + c[i - 1], B + c[i])), [x[None] for x in uv], ((c[i] + c[i - 1]) / np.linalg.norm(c[i] + c[i - 1]))[None])
+    print(f"arch: {len(decks)} decks, {len(stays)} stays, lowest stay over a lane {low:.1f} m")
+    return low
 
 
 def trees(data, G, road, walk, feet, main_pts, box_, m):
@@ -532,6 +583,7 @@ if __name__ == "__main__":
         raw = heights.Terrain.load(data, *np.meshgrid(np.arange(box_[0], box_[2], 15), np.arange(box_[1], box_[3], 15))) - heights.DATUM
         dsm = lambda x, z: raw[np.clip((z - box_[1]) / 15, 0, raw.shape[0] - 1).astype(int), np.clip((x - box_[0]) / 15, 0, raw.shape[1] - 1).astype(int)] - net["terrain"](x, z)
         feet = buildings(data, G, road, main_pts, dsm, box_, models["city"])
+        arch(net, G, models["city"])
         trees(data, G, road, walk, feet, main_pts, box_, models["green"])
         lamps = furniture(net, L, lg["lights"], G, road, models["furniture"])
         pickle.dump({"lamps": lamps, "pits": n, "box": box_, "road": road}, open(out / "scene.pkl", "wb"))
