@@ -22,6 +22,8 @@ _TM = Transformer.from_crs("EPSG:4326", f"+proj=tmerc +lat_0={LAT0} +lon_0={LON0
 REGIONS = {"slice": (-23.1960, -45.8930, -23.1690, -45.8310), "routes": (-23.3050, -45.9650, -23.1050, -45.7350)}
 # districts of "routes" where every street is kept whole: the city centre with Vila Adyana and Jardim Esplanada
 DISTRICTS = [(-23.2130, -45.9080, -23.1760, -45.8690)]
+# districts where all roads with traffic are kept, and other streets only near them: Zona Sul
+AVENUES = [(-23.2950, -45.9300, -23.2130, -45.8550)]
 # in "routes", roads other than motorways and trunk roads are kept only on these streets, beside a route, in the first area or in a district
 ROUTES = re.compile("Zarur|Avenida São João|Geraldo Scavone|Arco da Inovação|João Batista de Souza Soares|Estrada Velha|Sebastião Gualberto|Juscelino Kubitschek|Martins Fontes|Teotônio Vilela|General Motors|Marilise Martins|Edmir Vianna|Mário Covas|Lineu de Moura|Possidônio José|Shishima Hifumi|Everardo Passos|Eduardo Cury|Júlio Prestes|Sete de Setembro|Francisco Vitor|Antônio Galvão Júnior|Tamoios|Dutra|Carvalho Pinto")
 ROUTE_REACH = 120.0
@@ -153,7 +155,7 @@ def _corridor(ways, pos):
             for a, b in zip(p, p[1:]):
                 pts.append(np.linspace(a, b, 2 + int(np.hypot(*(b - a)) / 30)))
     tree = cKDTree(np.vstack(pts))
-    whole = [_box(a) for a in [REGIONS["slice"], *DISTRICTS]]
+    whole = [_box(a) for a in [REGIONS["slice"], *DISTRICTS, *AVENUES]]
     keep = []
     for q, r in zip(ways, route):
         run = []
