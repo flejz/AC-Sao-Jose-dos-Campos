@@ -1,0 +1,4 @@
+__pycache__/
+*.kn5
+*.zip
+/build/
