@@ -108,7 +108,7 @@ class Graph:
                 self.ends[n1][0].append(ids); self.ends[n0][1].append(ids)
 
     def _splits(self, runs):
-        """Where two one-way halves of a road start at one point: run -> centre lines of its opposite half."""
+        """Where two one-way halves of a road start at one point, or pinch closer than their lanes allow: run -> centre lines of its opposite half."""
         at = defaultdict(list)
         for n, (ci, a, b, r, rev) in enumerate(runs):
             c = self.net["chains"][ci]; line = c["xz"][c["at"][a]:c["at"][b] + 1]
@@ -121,6 +121,18 @@ class Graph:
                 for j, one2, leaves2, d2, line2 in arms:
                     if one and one2 and leaves != leaves2 and d @ d2 > 0.75:
                         out[i].append(line2)
+        one = [(n, self.net["chains"][ci], a, b, r, rev) for n, (ci, a, b, r, rev) in enumerate(runs) if r["oneway"]]
+        cut = [slice(c["at"][a], c["at"][b] + 1) for _, c, a, b, _, _ in one]
+        P = np.vstack([c["xz"][q] for (_, c, *_), q in zip(one, cut)]); Y = np.concatenate([c["y"][q] for (_, c, *_), q in zip(one, cut)])
+        D = np.vstack([tangent(c["xz"][q]) * (-1 if rev else 1) for (_, c, _, _, _, rev), q in zip(one, cut)])
+        W = np.concatenate([np.full(q.stop - q.start, width(r) / 2 - r["left"]) for (*_, r, _), q in zip(one, cut)])
+        I = np.repeat(np.arange(len(one)), [q.stop - q.start for q in cut])
+        i, j = cKDTree(P).query_pairs(18, output_type="ndarray").T
+        i, j = np.r_[i, j], np.r_[j, i]
+        d = P[j] - P[i]; ahead = np.abs((d * D[i]).sum(1)); left = -(d * right(D[i])).sum(1)
+        ok = ((D[i] * D[j]).sum(1) < -0.94) & (ahead < 2) & (left > 0) & (np.abs(Y[i] - Y[j]) < 1.5) & (W[i] - left / 2 > 0.4)
+        for u, v in set(zip(I[i[ok]].tolist(), I[j[ok]].tolist())):
+            out[one[u][0]].append(P[I == v])
         return out
 
     def _link(self, a, b, share, turn=0.0, uturn=False):
