@@ -3,9 +3,14 @@
 A drivable map of real São José dos Campos roads, with traffic. Work in progress: the first area loads and
 runs in the game with traffic, but there is no download yet.
 
-The first area is the Estrada Velha route: the train station, Av. Sebastião Gualberto, Av. Juscelino Kubitschek past
-Morro do Regaço and the Hospital Municipal in Vila Industrial, then back to the Dutra. The full extent of the Dutra,
-Tamoios, Carvalho Pinto and Jorge Zarur to Urbanova follow, then the city centre and Zona Sul.
+There are two builds:
+
+- **Estrada Velha** (`slice`): the train station, Av. Sebastião Gualberto, Av. Juscelino Kubitschek past Morro do Regaço
+  and the Hospital Municipal, and back to the Dutra, with the streets around it.
+- **Highways** (`routes`): the Dutra across the city, Tamoios, Carvalho Pinto, both ends of Estrada Velha, and Jorge Zarur
+  to Urbanova, with the streets beside them. It includes the first area.
+
+The city centre and Zona Sul come next.
 
 ## How it is built
 

@@ -13,7 +13,7 @@ import rasterio
 import shapely
 from pyproj import Transformer
 from scipy import sparse
-from scipy.ndimage import gaussian_filter, map_coordinates, minimum_filter
+from scipy.ndimage import binary_dilation, gaussian_filter, map_coordinates, minimum_filter
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
 
@@ -118,7 +118,16 @@ def solve(net, terrain):
     if len(same):
         add(same, np.array([[300.0, -300.0]]), 0.0)
     # carriageways side by side sit on the same ground: pull them together, gently, so crossovers and verges are not cliffs
-    ids = np.flatnonzero(~free)
+    cross, odd = crossings(net)
+    pairs = np.array([(start[a] + i, start[b] + j) for a, i, b, j in cross]).reshape(-1, 2)
+    beside = ~free  # the first metres of a bridge too, unless they are already over another road
+    for c, s in zip(ch, start):
+        f = free[s:s + len(c["xz"])]
+        low = np.r_[True, ~f, True]
+        beside[s:s + len(f)] |= binary_dilation(low, iterations=8)[1:-1]
+    for i in pairs.ravel():
+        beside[max(0, i - 6):i + 7] &= ~free[max(0, i - 6):i + 7]
+    ids = np.flatnonzero(beside)
     chain = np.repeat(np.arange(len(ch)), [len(c["xz"]) for c in ch])[ids]
     side = cKDTree(xz[ids]).query_pairs(22, output_type="ndarray")
     side = side[chain[side[:, 0]] != chain[side[:, 1]]]
@@ -126,8 +135,6 @@ def solve(net, terrain):
         gap = np.hypot(*(xz[ids[side[:, 0]]] - xz[ids[side[:, 1]]]).T)
         w = (0.12 * (1 - gap / 23) + 0.8 * np.clip(1 - gap / 12, 0, 1))[:, None]
         add(ids[side], w * np.array([[1.0, -1.0]]), 0.0)
-    cross, odd = crossings(net)
-    pairs = np.array([(start[a] + i, start[b] + j) for a, i, b, j in cross]).reshape(-1, 2)
     active = np.zeros(len(pairs), bool)
     for _ in range(8):
         R, C, V, B = (np.concatenate(v) for v in (rows, cols, vals, rhs))
