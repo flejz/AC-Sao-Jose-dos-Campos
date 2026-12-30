@@ -92,7 +92,7 @@ class Model:
         return kn5.dumps({"version": 5, "extra": None, "textures": [(1, i, everything[i]) for i in sorted(images)], "materials": materials, "root": root})
 
 
-def polygons(net, turns):
+def polygons(net, turns, lanes):
     """Road area on the ground, footways beside city roads, and bridge outlines."""
     city, fast, deck = [], [], []
     around = []
@@ -114,6 +114,7 @@ def polygons(net, turns):
         if n > 2:
             around.append(shapely.Point(net["pos"][k]).buffer(16))
     loops = [LineString(t[:, :2]).buffer(3.6) for t in turns]
+    loops += [LineString(l["p"][:, :2]).buffer(l["road"]["lane"] / 2 + 0.4, cap_style="flat") for l in lanes if l.get("flared") and not l["road"]["layer"]]
     road = shapely.union_all(city + fast + loops)
     rounded = road.buffer(5).buffer(-5).intersection(shapely.union_all(around))  # corners get a kerb radius
     road = shapely.union_all([road, rounded]).buffer(0.02).simplify(0.05)
@@ -245,8 +246,10 @@ def bridges(net, G, road, deck, m):
         a = 0
         for i in range(1, len(lay) + 1):
             if i == len(lay) or (lay[i] != 0) != (lay[a] != 0):
-                if lay[a] != 0:
+                if lay[a] < 0:
                     runs.append((c, a, i, lay[a]))
+                elif lay[a] > 0:  # reach one segment into the ground, or a curve leaves a wedge-shaped hole at the joint
+                    runs.append((c, max(a - 1, 0), min(i + 1, len(lay)), lay[a]))
                 a = i
     outlines = [LineString(c["xz"][a:b + 1]).buffer(max(width(net["ways"][c["owner"][j][0]]["road"]) for j in set(c["seg"][a:b])) / 2 - 0.4, cap_style="flat") for c, a, b, _ in runs]
     n_t = 0
@@ -517,7 +520,7 @@ if __name__ == "__main__":
     xz = np.vstack([c["xz"] for c in net["chains"]])
     box_ = (*(xz.min(0) - 500), *(xz.max(0) + 500))
     main_pts = thin(np.vstack([l["p"][:, :2] for l in L if not l["connector"]]), 6)
-    road, walk, deck = polygons(net, lg["turns"])
+    road, walk, deck = polygons(net, lg["turns"], L)
     part = sys.argv[3] if len(sys.argv) > 3 else "all"
     models = {k: Model(k) for k in {"land": ("ground", "structures"), "city": ("city", "green", "furniture")}.get(part, ("ground", "structures", "city", "green", "furniture"))}
     if part != "city":

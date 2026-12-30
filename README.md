@@ -25,7 +25,7 @@ In the order they run:
 5. `mesh.py` builds the ground, bridges, markings, buildings, trees and lamps (`surface.py` and `textures.py` support it).
 6. `export.py` assembles the track, and patches a local copy of the traffic mode to run on it.
 
-`kn5.py` reads and writes the game's model format. To check results without the game: `simulate.py` and `sim_all.sh` run the
+`kn5.py` reads and writes the game's model format. To check results without the game: `simulate.py`, `sim_all.sh` and `scan.sh` run the
 traffic, `routes.py` proves the main routes connect, `render.py` renders the models in Blender, `plot.py` draws the lanes, and `overlay.py` draws them over an aerial photo.
 
 ## How accurate it is

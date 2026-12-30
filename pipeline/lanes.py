@@ -72,7 +72,8 @@ class Graph:
                         for k in (c["nodes"][a], c["nodes"][i]):
                             self.half[k] = max(self.half[k], width(roads[a]) / 2)
                     a = i
-        for ci, a, b, r, rev in runs:
+        splits = self._splits(runs)
+        for run_id, (ci, a, b, r, rev) in enumerate(runs):
             c = net["chains"][ci]
             i0, i1 = c["at"][a], c["at"][b]
             line, y = c["xz"][i0:i1 + 1], c["y"][i0:i1 + 1]
@@ -88,19 +89,39 @@ class Graph:
                 p, h, u = (line, y, up) if along else (line[::-1], y[::-1], up[::-1])
                 n0, n1 = (c["nodes"][a], c["nodes"][b]) if along else (c["nodes"][b], c["nodes"][a])
                 s, R = length(p), right(tangent(p))
+                push = np.zeros(len(p))
+                for other in splits.get(run_id, ()):  # both halves start at one mapped point: keep each on its own side
+                    apart = cKDTree(other).query(p)[0]
+                    push = np.maximum(push, np.clip(width(r) / 2 - r["left"] + 0.2 - apart / 2, 0, None))
                 cut = [min(max(self.half[k] + 3, 6) if k in self.junction else 4, total * 0.35) for k in (n0, n1)]
                 t = np.linspace(cut[0], total - cut[1], max(2, int((total - sum(cut)) / 3) + 1))
                 ids = []
                 for o in offsets(r, fwd):
-                    q = p + R * o
+                    q = p + R * (o + push)[:, None]
                     q = np.c_[np.interp(t, s, q[:, 0]), np.interp(t, s, q[:, 1])]
                     deck = np.interp(t, s, h)
                     yy = np.where(np.interp(t, s, u.astype(float)) > 0, deck, self.ground(q[:, 0], q[:, 1]))
-                    ids.append(self.add(q, yy, road=r, way=way, node_start=n0, node_end=n1, connector=False, prio=-r["rank"], two_way=not r["oneway"], chain=ci))
+                    ids.append(self.add(q, yy, road=r, way=way, node_start=n0, node_end=n1, connector=False, prio=-r["rank"], two_way=not r["oneway"], chain=ci, flared=bool(push.max() > 0.1)))
                 for m, l in enumerate(ids):
                     self.lanes[l]["left"] = ids[m - 1] if m else None
                     self.lanes[l]["right"] = ids[m + 1] if m + 1 < len(ids) else None
                 self.ends[n1][0].append(ids); self.ends[n0][1].append(ids)
+
+    def _splits(self, runs):
+        """Where two one-way halves of a road start at one point: run -> centre lines of its opposite half."""
+        at = defaultdict(list)
+        for n, (ci, a, b, r, rev) in enumerate(runs):
+            c = self.net["chains"][ci]; line = c["xz"][c["at"][a]:c["at"][b] + 1]
+            for k, p, leaves in ((c["nodes"][a], line, not rev), (c["nodes"][b], line[::-1], rev)):
+                far = p[min(len(p) - 1, 8)] - p[0]
+                at[k].append((n, r["oneway"], leaves, far / max(np.hypot(*far), 1e-6), line))
+        out = defaultdict(list)
+        for arms in at.values():
+            for i, one, leaves, d, line in arms:
+                for j, one2, leaves2, d2, line2 in arms:
+                    if one and one2 and leaves != leaves2 and d @ d2 > 0.75:
+                        out[i].append(line2)
+        return out
 
     def _link(self, a, b, share, turn=0.0, uturn=False):
         A, B = self.lanes[a], self.lanes[b]
