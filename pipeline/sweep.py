@@ -25,7 +25,7 @@ for off in (-.9, 0, .9):
         h, _, i, _ = tree.ray_cast(Vector((q[0], q[1] + 2, q[2])), down, 12)
         at = (int(P[k, 1]), q[0], q[1], q[2])
         if h is None: bad["nothing under the wheel"].append(at)
-        elif N[i] != "1ROAD": bad["on " + N[i]].append(at)
+        elif N[i] != "1ROAD": bad["on " + N[i]].append((*at, h.y - q[1]))
         elif abs(h.y - q[1]) > .12: bad["road height differs over 12 cm"].append((*at, h.y - q[1]))
         same = k and (P[k, :2] == P[k - 1, :2]).all()
         if same and h is not None and last is not None and abs((h.y - last) - (q[1] - Q[k - 1][1])) > .06: bad["bump over 6 cm in 1 m"].append((*at, h.y - last))
@@ -38,11 +38,11 @@ for off in (-.9, 0, .9):
                     if w is not None: bad["blocked by " + N[i]].append(at)
 print(f"SWEEP {len(P)} points x 3 tracks")
 for what, r in sorted(bad.items(), key=lambda e: -len(e[1])):
-    r = np.array(r); kinds = [int((r[:, 0] == k).sum()) for k in (0, 1, 2)]
+    r = np.array(r); kinds = [int((r[:, 0] == k).sum()) for k in range(4)]
     cells = defaultdict(int)
     for x, z in np.round(r[:, [1, 3]] / 25) * 25: cells[int(x), int(z)] += 1
     if r.shape[1] > 4:
-        real = np.abs(r[r[:, 0] != 1][:, 4]); print(f"SWEEP   sizes on lanes and centre lines, cm: median {np.median(real) * 100:.0f}, 90% {np.percentile(real, 90) * 100:.0f}, largest {real.max() * 100:.0f}" if len(real) else "SWEEP   none on real roads")
-        top = r[r[:, 0] != 1]; print("SWEEP   largest at", [(round(q[1]), round(q[3]), round(q[4] * 100)) for q in top[np.argsort(-np.abs(top[:, 4]))][:300:25]])
-    if "WALL" in what: print("SWEEP   at", np.round(r[:, :4], 1).tolist()[:6])
-    print(f"SWEEP {what}: {len(r)} (lanes {kinds[0]}, junction paths {kinds[1]}, centre lines {kinds[2]}); {len(cells)} places, worst {sorted(cells.items(), key=lambda c: -c[1])[:8]}")
+        real = np.abs(r[r[:, 0] != 3][:, 4]); print(f"SWEEP   sizes apart from turnarounds, cm: median {np.median(real) * 100:.0f}, 90% {np.percentile(real, 90) * 100:.0f}, largest {real.max() * 100:.0f}" if len(real) else "SWEEP   only on turnarounds")
+        top = r[r[:, 0] != 3]; print("SWEEP   largest at", [(round(q[1]), round(q[3]), round(q[4] * 100)) for q in top[np.argsort(-np.abs(top[:, 4]))][:1500:60]])
+    if "blocked" in what: print("SWEEP   apart from turnarounds at", np.round(r[r[:, 0] != 3][:, :4], 1).tolist()[:12])
+    print(f"SWEEP {what}: {len(r)} (lanes {kinds[0]}, junction paths {kinds[1]}, centre lines {kinds[2]}, turnarounds {kinds[3]}); {len(cells)} places, worst {sorted(cells.items(), key=lambda c: -c[1])[:8]}")

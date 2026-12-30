@@ -20,7 +20,8 @@ def path(i, kind, p, y):
 
 
 for i, l in enumerate(L):
-    path(i, int(l["connector"]), l["p"][:, :2], l["p"][:, 2])
+    path(i, 3 if l.get("uturn") else int(l["connector"]),  # 3: turnaround loops, which only traffic uses
+         l["p"][:, :2], l["p"][:, 2])
 for i, c in enumerate(net["chains"]):
     path(i, 2, c["xz"], c["y"])
 np.save(f"{b}/sweep.npy", np.vstack(rows).astype("f8")); print(len(np.vstack(rows)), "points")

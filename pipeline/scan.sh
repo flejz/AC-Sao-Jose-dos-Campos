@@ -1,13 +1,13 @@
 #!/bin/bash
-# Simulate traffic all over the map and list where cars get stuck: scan.sh PYTHON BUILD_DIR ENGINE_DIR
+# Simulate traffic all over the map and list where cars get stuck: scan.sh PYTHON BUILD_DIR ENGINE_DIR [SPACING_M]
 here=$(dirname "$0")
-PYTHONPATH=$here "$1" - "$2" > "$2/places.txt" <<'P'
+PYTHONPATH=$here "$1" - "$2" "${4:-1500}" > "$2/places.txt" <<'P'
 import pickle, sys
 import numpy as np
 L = pickle.load(open(sys.argv[1] + "/lanes.pkl", "rb"))["lanes"]
 P = np.array([l["p"][len(l["p"]) // 2, :2] for l in L if not l["connector"]]); out = []
 for p in P[np.random.default_rng(1).permutation(len(P))]:
-    if all(np.hypot(*(p - q)) > 1500 for q in out):
+    if all(np.hypot(*(p - q)) > float(sys.argv[2]) for q in out):
         out.append(p)
 print("\n".join(f"{x:.0f} {z:.0f}" for x, z in out))
 P

@@ -33,6 +33,9 @@ traffic, `routes.py` proves the main routes connect, `render.py` renders the mod
 - Road layout, one-way directions and names come from OpenStreetMap.
 - Most lane counts and speed limits are not mapped, so they are typical values for that class of road.
 - Heights come from a 30 m satellite model. Hills are in the right place, but exact slopes and kerbs are estimates.
+- The Arco da Inovação has its mapped position and height. The thickness of its legs and the number of stays are judged from photos.
+- One ramp of the Arco is moved 3 m from its mapped line, which matches the aerial photo and keeps it off Avenida Jorge Zarur.
+- Five joints between streets and bridges still have a step of 50 to 70 cm. `sweep.py` lists them.
 - Most building heights are guesses, and facades are generic.
 
 ## Traffic
