@@ -152,7 +152,7 @@ class Graph:
             g = lin  # the lanes end on a bridge
         y = lin + (g - lin) * fade if uturn else np.where(np.abs(g - lin) < 1.2, lin + (g - lin) * fade, lin)
         r = A["road"] if A["road"]["rank"] >= B["road"]["rank"] else B["road"]
-        c = self.add(xz, y, road=r, way=None, connector=True, prio=A["prio"] - (0.0 if abs(turn) < 0.35 else 1.5 if turn > 0 else 1.0), turn=turn, two_way=False, chain=None, uturn=uturn)
+        c = self.add(xz, y, road=r, way=None, connector=True, prio=A["prio"] - (0.0 if abs(turn) < 0.35 else 1.5 if turn > 0 else 1.0), turn=turn, two_way=False, chain=None, uturn=uturn, flared=not uturn and bool(A.get("flared") or B.get("flared")))
         A["next"][c] = share
         self.lanes[c]["next"][b] = 1.0
         if uturn:
