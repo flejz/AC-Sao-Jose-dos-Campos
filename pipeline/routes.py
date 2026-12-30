@@ -36,8 +36,8 @@ def drive(starts, goals):
 W, E, N, S = (0, -1), (0, 1), (1, -1), (1, 1)
 ends = {"Dutra west": extreme("Presidente Dutra", *W), "Dutra east": extreme("Presidente Dutra", *E), "Tamoios south": extreme("Tamoios", *S), "Carvalho Pinto west": extreme("Carvalho Pinto", *W), "Carvalho Pinto east": extreme("Carvalho Pinto", *E),
         "Estrada Velha south": extreme("João Batista de Souza Soares", *S), "station": named("Sebastião Gualberto"), "JK": named("Juscelino Kubitschek"), "General Motors": named("General Motors"), "Estrada Velha east": extreme("Edmir Vianna", *E),
-        "Jorge Zarur": named("Jorge Zarur"), "Urbanova": extreme("Shishima Hifumi", *W)}
-trips = [("Dutra west", "Dutra east"), ("Carvalho Pinto west", "Carvalho Pinto east"), ("Dutra west", "Tamoios south"), ("Tamoios south", "Carvalho Pinto east"), ("Estrada Velha south", "station"), ("station", "JK"), ("JK", "General Motors"), ("General Motors", "Estrada Velha east"), ("Estrada Velha south", "Estrada Velha east"), ("Dutra west", "Jorge Zarur"), ("Jorge Zarur", "Urbanova")]
+        "Jorge Zarur": named("Jorge Zarur"), "São João": named("Avenida São João"), "Arco": named("Arco da Inovação"), "Urbanova": extreme("Shishima Hifumi", *W)}
+trips = [("Dutra west", "Dutra east"), ("Carvalho Pinto west", "Carvalho Pinto east"), ("Dutra west", "Tamoios south"), ("Tamoios south", "Carvalho Pinto east"), ("Estrada Velha south", "station"), ("station", "JK"), ("JK", "General Motors"), ("General Motors", "Estrada Velha east"), ("Estrada Velha south", "Estrada Velha east"), ("Dutra west", "Jorge Zarur"), ("Jorge Zarur", "Urbanova"), ("São João", "Arco"), ("Arco", "Jorge Zarur")]
 bad = 0
 for a, b in trips:
     for s, t in ((a, b), (b, a)):

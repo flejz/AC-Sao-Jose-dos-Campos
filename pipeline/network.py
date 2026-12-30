@@ -21,7 +21,7 @@ _TM = Transformer.from_crs("EPSG:4326", f"+proj=tmerc +lat_0={LAT0} +lon_0={LON0
 # south, west, north, east
 REGIONS = {"slice": (-23.1960, -45.8930, -23.1690, -45.8310), "routes": (-23.3050, -45.9650, -23.1050, -45.7350)}
 # in "routes", roads other than motorways and trunk roads are kept only on these streets, beside a route, or in the first area
-ROUTES = re.compile("Zarur|João Batista de Souza Soares|Estrada Velha|Sebastião Gualberto|Juscelino Kubitschek|Martins Fontes|Teotônio Vilela|General Motors|Marilise Martins|Edmir Vianna|Mário Covas|Lineu de Moura|Possidônio José|Shishima Hifumi|Everardo Passos|Eduardo Cury|Júlio Prestes|Sete de Setembro|Francisco Vitor|Antônio Galvão Júnior|Tamoios|Dutra|Carvalho Pinto")
+ROUTES = re.compile("Zarur|Avenida São João|Arco da Inovação|João Batista de Souza Soares|Estrada Velha|Sebastião Gualberto|Juscelino Kubitschek|Martins Fontes|Teotônio Vilela|General Motors|Marilise Martins|Edmir Vianna|Mário Covas|Lineu de Moura|Possidônio José|Shishima Hifumi|Everardo Passos|Eduardo Cury|Júlio Prestes|Sete de Setembro|Francisco Vitor|Antônio Galvão Júnior|Tamoios|Dutra|Carvalho Pinto")
 ROUTE_REACH = 120.0
 
 RANK = {"motorway": 0, "trunk": 1, "primary": 2, "secondary": 3, "tertiary": 4, "unclassified": 5, "residential": 6, "living_street": 7, "busway": 8}

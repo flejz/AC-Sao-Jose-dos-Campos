@@ -127,7 +127,9 @@ class Graph:
         fade = np.minimum(1, 4 * np.minimum(t[:, 0], 1 - t[:, 0]))
         if uturn and np.abs(np.diff(g)).max() > 0.15 * 1.5:
             g = lin  # the loop crosses an embankment
-        y = g if uturn else np.where(np.abs(g - lin) < 1.2, lin + (g - lin) * fade, lin)
+        if uturn and max(abs(g[0] - lin[0]), abs(g[-1] - lin[-1])) > 0.3:
+            g = lin  # the lanes end on a bridge
+        y = lin + (g - lin) * fade if uturn else np.where(np.abs(g - lin) < 1.2, lin + (g - lin) * fade, lin)
         r = A["road"] if A["road"]["rank"] >= B["road"]["rank"] else B["road"]
         c = self.add(xz, y, road=r, way=None, connector=True, prio=A["prio"] - (0.0 if abs(turn) < 0.35 else 1.5 if turn > 0 else 1.0), turn=turn, two_way=False, chain=None, uturn=uturn)
         A["next"][c] = share
