@@ -20,7 +20,9 @@ _TM = Transformer.from_crs("EPSG:4326", f"+proj=tmerc +lat_0={LAT0} +lon_0={LON0
 
 # south, west, north, east
 REGIONS = {"slice": (-23.1960, -45.8930, -23.1690, -45.8310), "routes": (-23.3050, -45.9650, -23.1050, -45.7350)}
-# in "routes", roads other than motorways and trunk roads are kept only on these streets, beside a route, or in the first area
+# districts of "routes" where every street is kept whole: the city centre with Vila Adyana and Jardim Esplanada
+DISTRICTS = [(-23.2130, -45.9080, -23.1760, -45.8690)]
+# in "routes", roads other than motorways and trunk roads are kept only on these streets, beside a route, in the first area or in a district
 ROUTES = re.compile("Zarur|Avenida São João|Geraldo Scavone|Arco da Inovação|João Batista de Souza Soares|Estrada Velha|Sebastião Gualberto|Juscelino Kubitschek|Martins Fontes|Teotônio Vilela|General Motors|Marilise Martins|Edmir Vianna|Mário Covas|Lineu de Moura|Possidônio José|Shishima Hifumi|Everardo Passos|Eduardo Cury|Júlio Prestes|Sete de Setembro|Francisco Vitor|Antônio Galvão Júnior|Tamoios|Dutra|Carvalho Pinto")
 ROUTE_REACH = 120.0
 
@@ -110,13 +112,14 @@ def load(path, region):
         ways = _corridor(ways, pos)
     near = cKDTree([pos[k] for q in ways if q["road"]["main"] for k in _dense_nodes(q, pos)]) if any(q["road"]["main"] for q in ways) else None
     mains = {k for q in ways if q["road"]["main"] for k in q["nodes"]}
+    whole = [_box(a) for a in DISTRICTS] if region == "routes" else []
     keep = []
     for q in ways:
         if q["road"]["main"]:
             keep.append(q); continue
         run = []  # side street: only the parts that reach a main road, cut at SIDE_REACH
         nodes = q["nodes"]
-        close = [k in mains or near.query(pos[k])[0] < SIDE_REACH for k in nodes]
+        close = [k in mains or near.query(pos[k])[0] < SIDE_REACH or any(f(pos[k]) for f in whole) for k in nodes]
         for k, c in list(zip(nodes, close)) + [(None, False)]:
             if c:
                 run.append(k)
@@ -135,6 +138,12 @@ def load(path, region):
     return keep, pos, tags, restrictions, assumed
 
 
+def _box(area):
+    s, w, n, e = area
+    (x0, x1), (z1, z0) = project([w, e], [s, n])
+    return lambda p: x0 <= p[0] <= x1 and z0 <= p[1] <= z1
+
+
 def _corridor(ways, pos):
     route = [q["road"]["rank"] < 2 or q["road"]["main"] and bool(ROUTES.search(q["road"]["name"])) for q in ways]
     pts = []
@@ -144,13 +153,12 @@ def _corridor(ways, pos):
             for a, b in zip(p, p[1:]):
                 pts.append(np.linspace(a, b, 2 + int(np.hypot(*(b - a)) / 30)))
     tree = cKDTree(np.vstack(pts))
-    s, w, n, e = REGIONS["slice"]
-    (x0, x1), (z1, z0) = project([w, e], [s, n])
+    whole = [_box(a) for a in [REGIONS["slice"], *DISTRICTS]]
     keep = []
     for q, r in zip(ways, route):
         run = []
         for k in q["nodes"] + [None]:
-            if k is not None and (r or tree.query(pos[k])[0] < ROUTE_REACH or (x0 <= pos[k][0] <= x1 and z0 <= pos[k][1] <= z1)):
+            if k is not None and (r or tree.query(pos[k])[0] < ROUTE_REACH or any(f(pos[k]) for f in whole)):
                 run.append(k)
             else:
                 if len(run) > 1:
