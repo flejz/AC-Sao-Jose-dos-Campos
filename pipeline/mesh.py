@@ -22,7 +22,7 @@ TILE = 250.0
 KERB = 0.14
 IDENTITY = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 # material: texture, ambient, diffuse, specular, alpha tested, drawn on top of the road
-MATERIALS = {"asphalt": ("asphalt", .32, .32, .06, 0, 0), "walk": ("walk", .3, .3, .03, 0, 0), "grass": ("grass", .3, .3, 0, 0, 0), "concrete": ("concrete", .3, .3, .04, 0, 0),
+MATERIALS = {"asphalt": ("asphalt", .32, .32, .06, 0, 0), "walk": ("walk", .3, .3, .03, 0, 0), "grass": ("grass", .3, .3, 0, 0, 0), "yard": ("yard", .3, .3, .02, 0, 0), "concrete": ("concrete", .3, .3, .04, 0, 0),
              "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
              **{k: (k, .32, .32, .05, 0, 0) for k in ("tower_a", "tower_b", "office", "house_a", "house_b", "shed")}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b")}}
 
@@ -160,7 +160,21 @@ def under(P, runs, margin):
 COVER = 5.6  # a tunnel with less ground than this above its road is an open cut
 
 
-def ground_mesh(net, G, road, walk, turns, m, box):
+def footprints(data, net, main_pts):
+    """Mapped buildings, and the satellite-traced ones that can be seen from a road, as (id, tags, corners)."""
+    streets, reach = cKDTree(np.vstack([c["xz"][::3] for c in net["chains"]])), cKDTree(main_pts)
+    out = []
+    for f, far in (("osm_buildings.json", 420), ("more_buildings.json", 200)):
+        els = [e for e in json.loads((data / f).read_text(encoding="utf8"))["elements"] if len(e.get("geometry") or ()) > 3]
+        x, z = network.project([q["lon"] for e in els for q in e["geometry"]], [q["lat"] for e in els for q in e["geometry"]])
+        at = np.r_[0, np.cumsum([len(e["geometry"]) for e in els])]; q = np.c_[x, z]
+        c = np.add.reduceat(q, at[:-1]) / np.diff(at)[:, None]
+        keep = (reach.query(c)[0] < far) | (streets.query(c)[0] < 60)
+        out += [(els[i]["id"], els[i]["tags"], q[at[i]:at[i + 1]]) for i in np.flatnonzero(keep)]
+    return out
+
+
+def ground_mesh(net, G, road, walk, turns, m, box, built):
     decks, tunnels = list(spans(net, False)), list(spans(net, True))
     rims = [LineString(p).buffer(h + e, cap_style="flat") for runs, e in ((decks, 1.0), (tunnels, 0.3)) for p, _, h in runs]
     edge = thin(np.vstack([ring_points(road, 2.5), ring_points(walk, 5.0)] + [ring_points(r, 2.5) for r in rims]), 0.25)
@@ -187,6 +201,7 @@ def ground_mesh(net, G, road, walk, turns, m, box):
     T = Delaunay(P).simplices
     mid = P[T].mean(1)
     kind = np.where(shapely.contains_xy(road, *mid.T), 0, np.where(shapely.contains_xy(walk, *mid.T), 1, 2))
+    kind[(kind == 2) & (cKDTree(built).query(mid)[0] < 8)] = 4
     y = G(P[:, 0], P[:, 1])
     gap = G.edge.copy()
     deck = under(P, decks, 1.05)
@@ -207,6 +222,7 @@ def ground_mesh(net, G, road, walk, turns, m, box):
     m.add(("asphalt", "1ROAD", 1, 0), V, n, P / 5, T[kind == 0])
     m.add(("walk", "1CALCADA", 1, 0), up, n, P / 3, T[kind == 1])
     m.add(("grass", "1GRASS", 1, 0), up, n, P / 6, T[kind == 2])
+    m.add(("yard", "1CALCADA", 1, 0), up, n, P / 6, T[kind == 4])
     e = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
     side = np.tile(kind == 0, 3)
     third = np.r_[T[:, 2], T[:, 0], T[:, 1]]
@@ -344,22 +360,16 @@ def markings(L, m):
                 bar(.8, 3.6, off, .2)
 
 
-def buildings(data, G, road, main_pts, dsm, box_, m):
-    els = json.loads((data / "osm_buildings.json").read_text(encoding="utf8"))["elements"]
+def buildings(els, G, road, main_pts, dsm, box_, m):
     reach = cKDTree(main_pts)
     shapely.prepare(road)
     stats = Counter()
     feet = []
-    for e in els:
-        g = e.get("geometry")
-        if not g or len(g) < 4 or e["tags"].get("tower:type") == "monument":  # legs of the Arco, see arch()
+    for number, t, q in els:
+        if t.get("tower:type") == "monument":  # legs of the Arco, see arch()
             continue
-        x, z = network.project([q["lon"] for q in g], [q["lat"] for q in g])
-        c = np.array([x.mean(), z.mean()])
-        if not (box_[0] < c[0] < box_[2] and box_[1] < c[1] < box_[3]) or reach.query(c)[0] > 420:
-            continue
-        P = Polygon(np.c_[x, z])
-        if not P.is_valid or P.area < 12:
+        c = q.mean(0); P = Polygon(q)
+        if not P.is_valid or P.area < 30:
             continue
         if road.intersects(P):
             b = P.bounds
@@ -368,8 +378,7 @@ def buildings(data, G, road, main_pts, dsm, box_, m):
             if P is None or P.area < 25 or P.geom_type != "Polygon":
                 continue
         P = shapely.geometry.polygon.orient(P.simplify(0.15), 1)
-        t, h = e["tags"], None
-        rng = np.random.default_rng(e["id"] % 2 ** 32)
+        rng = np.random.default_rng(number % 2 ** 32)
         try:
             h = float(str(t.get("height", "")).replace("m", "")); stats["height tag"] += 1
         except ValueError:
@@ -572,17 +581,18 @@ if __name__ == "__main__":
     box_ = (*(xz.min(0) - 500), *(xz.max(0) + 500))
     main_pts = thin(np.vstack([l["p"][:, :2] for l in L if not l["connector"]]), 6)
     road, walk, deck = polygons(net, lg["turns"], L)
+    houses = footprints(data, net, main_pts)
     part = sys.argv[3] if len(sys.argv) > 3 else "all"
     models = {k: Model(k) for k in {"land": ("ground", "structures"), "city": ("city", "green", "furniture")}.get(part, ("ground", "structures", "city", "green", "furniture"))}
     if part != "city":
-        ground_mesh(net, G, road, walk, lg["turns"], models["ground"], box_)
+        ground_mesh(net, G, road, walk, lg["turns"], models["ground"], box_, thin(np.vstack([(q[:-1] + (q[1:] - q[:-1]) * f) for _, _, q in houses for f in (0, .5)]), 3))
         markings(L, models["ground"])
         bridges(net, G, road, deck, models["structures"])
     n = spawns(L, models.get("ground", Model("unused")), np.array([-1080.0, -2850.0]))
     if part != "land":
         raw = heights.Terrain.load(data, *np.meshgrid(np.arange(box_[0], box_[2], 15), np.arange(box_[1], box_[3], 15))) - heights.DATUM
         dsm = lambda x, z: raw[np.clip((z - box_[1]) / 15, 0, raw.shape[0] - 1).astype(int), np.clip((x - box_[0]) / 15, 0, raw.shape[1] - 1).astype(int)] - net["terrain"](x, z)
-        feet = buildings(data, G, road, main_pts, dsm, box_, models["city"])
+        feet = buildings(houses, G, road, main_pts, dsm, box_, models["city"])
         arch(net, G, models["city"])
         trees(data, G, road, walk, feet, main_pts, box_, models["green"])
         lamps = furniture(net, L, lg["lights"], G, road, models["furniture"])

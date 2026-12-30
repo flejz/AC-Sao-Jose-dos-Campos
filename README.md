@@ -7,10 +7,8 @@ There are two builds:
 
 - **Estrada Velha** (`slice`): the train station, Av. Sebastião Gualberto, Av. Juscelino Kubitschek past Morro do Regaço
   and the Hospital Municipal, and back to the Dutra, with the streets around it.
-- **Highways** (`routes`): the Dutra across the city, Tamoios, Carvalho Pinto, both ends of Estrada Velha, and Jorge Zarur
+- **Whole city** (`routes`): every street of the centre, the main roads of Zona Sul, the Dutra across the city, Tamoios, Carvalho Pinto, both ends of Estrada Velha, and Jorge Zarur
   to Urbanova, with the streets beside them. It includes the first area.
-
-The city centre and Zona Sul come next.
 
 ## How it is built
 
@@ -18,7 +16,7 @@ Scripts in `pipeline/` turn open map data into Assetto Corsa track files. Downlo
 
 In the order they run:
 
-1. `fetch_osm.py` downloads roads, buildings and land use from OpenStreetMap.
+1. `fetch_osm.py` downloads roads, buildings and land use from OpenStreetMap, and the buildings missing there from Overture Maps.
 2. `network.py` turns the mapped streets into road centre lines with lanes, widths and speed limits.
 3. `heights.py` gives every road a smooth height, with clearance where roads cross.
 4. `lanes.py` writes the lanes, junctions and signals the traffic follows.
@@ -46,6 +44,8 @@ not in this repository, because the release carries no licence for them.
 ## Data
 
 Roads and buildings: © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+
+Other buildings: [Overture Maps Foundation](https://overturemaps.org), from Google Open Buildings (CC BY 4.0) and Microsoft ML Buildings (ODbL).
 
 Terrain: Copernicus GLO-30 elevation model, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided
 under Copernicus by the European Union and ESA.

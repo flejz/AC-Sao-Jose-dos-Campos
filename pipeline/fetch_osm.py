@@ -1,8 +1,9 @@
-"""Download the OpenStreetMap data the map is built from, with node ids kept so roads connect by topology.
+"""Download the OpenStreetMap data the map is built from, with node ids kept so roads connect by topology,
+and the buildings missing there from Overture Maps (needs the overturemaps package).
 
 Usage: python pipeline/fetch_osm.py D:/ac-sjc/data
 """
-import json, sys, time, urllib.parse, urllib.request
+import json, subprocess, sys, time, urllib.parse, urllib.request, zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -37,9 +38,29 @@ def fetch(name, query, out):
     raise SystemExit(f"{name}: {error}")
 
 
+def more_buildings(out):
+    """Footprints traced from satellite images (Google, Microsoft) where OpenStreetMap has none, written like the OSM ones."""
+    path, raw = out / "more_buildings.json", out / "overture.geojsonseq"
+    if path.exists():
+        return "more buildings: cached"
+    s, w, n, e = BBOX.split(",")
+    subprocess.run([sys.executable, "-m", "overturemaps", "download", f"--bbox={w},{s},{e},{n}", "-f", "geojsonseq", "--type=building", "-o", str(raw)], check=True, capture_output=True)
+    found = []
+    for line in raw.open(encoding="utf8"):
+        f = json.loads(line.strip("\x1e \n")); q, g = f["properties"], f["geometry"]
+        if q["sources"][0]["dataset"] == "OpenStreetMap" or g["type"] != "Polygon":
+            continue
+        tags = {"building": "yes", **({"height": str(q["height"])} if q.get("height") else {})}
+        found.append({"id": zlib.crc32((f.get("id") or q["id"]).encode()), "tags": tags, "geometry": [{"lon": x, "lat": y} for x, y in g["coordinates"][0]]})
+    assert found, "no buildings in the download"
+    path.write_text(json.dumps({"elements": found}), encoding="utf8"); raw.unlink()
+    return f"more buildings: {len(found)}"
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(2) as pool:
         for line in pool.map(lambda kv: fetch(*kv, out), QUERIES.items()):
             print(line)
+    print(more_buildings(out))

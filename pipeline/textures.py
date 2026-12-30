@@ -75,9 +75,10 @@ def make():
     concrete[y % 256 < 3] *= 0.8
     clay = plain((156, 86, 58), [(1, 8), (20, 9)], 5) * (0.86 + 0.18 * np.sin(x / n * 2 * np.pi * 24))[..., None]
     slab = plain((138, 137, 134), [(1, 6), (30, 10)], 6)
+    yard = plain((140, 130, 114), [(1, 9), (8, 9), (60, 12)], 10)
     white, yellow = plain((226, 226, 220), [(1, 8), (12, 7)], 7, 128), plain((214, 164, 44), [(1, 8), (12, 7)], 8, 128)
     return {
-        "asphalt.png": png(asphalt), "walk.png": png(walk), "grass.png": png(grass), "concrete.png": png(concrete), "clay.png": png(clay), "slab.png": png(slab),
+        "asphalt.png": png(asphalt), "walk.png": png(walk), "grass.png": png(grass), "concrete.png": png(concrete), "clay.png": png(clay), "slab.png": png(slab), "yard.png": png(yard),
         "white.png": png(white), "yellow.png": png(yellow), "metal.png": png(plain((112, 116, 118), [(1, 5)], 9, 128)),
         "tower_a.png": facade((206, 200, 186), (72, 88, 102), 11, balcony=True), "tower_b.png": facade((184, 158, 132), (62, 74, 86), 12, wide=0.6),
         "office.png": facade((120, 132, 142), (66, 92, 116), 13, wide=0.9, tall=0.66), "house_a.png": facade((214, 196, 160), (58, 62, 66), 14, 3, 4, wide=0.34, tall=0.4),
