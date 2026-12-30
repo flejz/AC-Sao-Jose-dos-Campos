@@ -11,31 +11,43 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, str(Path(__file__).parent))
 import kn5
 b = Path(sys.argv[sys.argv.index("--") + 1])
-V, T, N, base = [], [], [], 0
+P = np.load(b / "sweep.npy"); bad = defaultdict(list); down = Vector((0, -1, 0)); names, parts = [], []
 for f in (b / "models").glob("*.kn5"):
     for n in kn5.loads(f.read_bytes())["root"]["children"]:
         if n["type"] == 2 and n["name"][0].isdigit():  # only surfaces the car can touch
-            v = np.frombuffer(n["vertices"], "<f4").reshape(-1, 11)[:, :3]; t = np.frombuffer(n["indices"], "<u2").reshape(-1, 3).astype(int)
-            V.append(v); T.append(t + base); N += [n["name"].split("_")[0]] * len(t); base += len(v)
-tree = BVHTree.FromPolygons(np.vstack(V).tolist(), np.vstack(T).tolist(), all_triangles=True)
-P = np.load(b / "sweep.npy"); bad = defaultdict(list); down = Vector((0, -1, 0))
-for off in (-.9, 0, .9):
-    Q = P[:, 2:5] + np.c_[P[:, 5] * off, np.zeros(len(P)), P[:, 6] * off]; last = None
-    for k, q in enumerate(Q):
-        h, _, i, _ = tree.ray_cast(Vector((q[0], q[1] + 2, q[2])), down, 12)
-        at = (int(P[k, 1]), q[0], q[1], q[2])
-        if h is None: bad["nothing under the wheel"].append(at)
-        elif N[i] != "1ROAD": bad["on " + N[i]].append((*at, h.y - q[1]))
-        elif abs(h.y - q[1]) > .12: bad["road height differs over 12 cm"].append((*at, h.y - q[1]))
-        same = k and (P[k, :2] == P[k - 1, :2]).all()
-        if same and h is not None and last is not None and abs((h.y - last) - (q[1] - Q[k - 1][1])) > .06: bad["bump over 6 cm in 1 m"].append((*at, h.y - last))
-        last = h.y if h is not None else None
-        if same:
-            for up in (.5, 1.5):
-                a = Vector(Q[k - 1]) + Vector((0, up, 0)); d = Vector(q) + Vector((0, up, 0)) - a
-                if d.length > .01:
-                    w, _, i, _ = tree.ray_cast(a, d.normalized(), d.length)
-                    if w is not None: bad["blocked by " + N[i]].append(at)
+            v = np.frombuffer(n["vertices"], "<f4").reshape(-1, 11)[:, :3].copy(); t = np.frombuffer(n["indices"], "<u2").reshape(-1, 3).copy()
+            parts.append((v, t, len(names), v[:, 0].min(), v[:, 0].max())); names.append(n["name"].split("_")[0])
+
+
+def tree_of(x0, x1):
+    V, T, N, base = [], [], [], 0
+    for v, t, name, lo, hi in parts:
+        if hi > x0 and lo < x1:
+            V.append(v); T.append(t.astype(np.int32) + base); N.append(np.full(len(t), name)); base += len(v)
+    return BVHTree.FromPolygons(np.vstack(V).tolist(), np.vstack(T).tolist(), all_triangles=True), np.concatenate(N)
+
+
+cuts = np.quantile(P[:, 2], np.linspace(0, 1, 13)); cuts[-1] += 1; tree = None
+for x0, x1 in zip(cuts, cuts[1:]):  # in strips, because the whole city at once needs many gigabytes
+    del tree
+    tree, N = tree_of(x0 - 15, x1 + 15); I = np.flatnonzero((P[:, 2] >= x0) & (P[:, 2] < x1)); S = P[I]
+    for off in (-.9, 0, .9):
+        Q = S[:, 2:5] + np.c_[S[:, 5] * off, np.zeros(len(S)), S[:, 6] * off]; last = None
+        for k, q in enumerate(Q):
+            h, _, i, _ = tree.ray_cast(Vector((q[0], q[1] + 2, q[2])), down, 12)
+            at = (int(S[k, 1]), q[0], q[1], q[2])
+            if h is None: bad["nothing under the wheel"].append(at)
+            elif names[N[i]] != "1ROAD": bad["on " + names[N[i]]].append((*at, h.y - q[1]))
+            elif abs(h.y - q[1]) > .12: bad["road height differs over 12 cm"].append((*at, h.y - q[1]))
+            same = k and I[k] == I[k - 1] + 1 and (S[k, :2] == S[k - 1, :2]).all()
+            if same and h is not None and last is not None and abs((h.y - last) - (q[1] - Q[k - 1][1])) > .06: bad["bump over 6 cm in 1 m"].append((*at, h.y - last))
+            last = h.y if h is not None else None
+            if same:
+                for up in (.5, 1.5):
+                    a = Vector(Q[k - 1]) + Vector((0, up, 0)); d = Vector(q) + Vector((0, up, 0)) - a
+                    if d.length > .01:
+                        w, _, i, _ = tree.ray_cast(a, d.normalized(), d.length)
+                        if w is not None: bad["blocked by " + names[N[i]]].append(at)
 print(f"SWEEP {len(P)} points x 3 tracks")
 for what, r in sorted(bad.items(), key=lambda e: -len(e[1])):
     r = np.array(r); kinds = [int((r[:, 0] == k).sum()) for k in range(4)]
