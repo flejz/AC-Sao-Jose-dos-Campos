@@ -171,7 +171,6 @@ def ground_mesh(net, G, road, walk, turns, m, box):
         for f in (-0.32, 0, 0.32):
             rails.append((c["xz"] + R * (f * w)[:, None])[lay])
     rails = thin(np.vstack(rails + [t[:, :2] for t in turns]), 1.4)
-    lines = shapely.STRtree([LineString(r.coords) for p in shapely.get_parts(road) for r in [p.exterior, *p.interiors]])
     near_edge = cKDTree(edge)
     shapely.prepare(road); shapely.prepare(walk)
     rails = rails[(near_edge.query(rails)[0] > 1.3) & shapely.contains_xy(road, *rails.T)]
@@ -360,7 +359,8 @@ def buildings(data, G, road, main_pts, dsm, box_, m):
         if not P.is_valid or P.area < 12:
             continue
         if road.intersects(P):
-            P = P.difference(road.buffer(1.0)); stats["trimmed at a road"] += 1
+            b = P.bounds
+            P = P.difference(shapely.clip_by_rect(road, b[0] - 5, b[1] - 5, b[2] + 5, b[3] + 5).buffer(1.0)); stats["trimmed at a road"] += 1
             P = max(shapely.get_parts(P), key=lambda q: q.area, default=None)
             if P is None or P.area < 25 or P.geom_type != "Polygon":
                 continue
@@ -419,12 +419,14 @@ def trees(data, G, road, walk, feet, main_pts, box_, m):
                 continue
             k = min(int(P.area * dense), 30000); b = P.bounds
             q = rng.uniform(b[:2], b[2:], (int(k * (b[2] - b[0]) * (b[3] - b[1]) / P.area) if P.area > 1 else 0, 2))[:200000]
+            shapely.prepare(P)
             spots.append(q[shapely.contains_xy(P, *q.T)] if len(q) else q)
     a = rng.uniform(0, 2 * np.pi, len(main_pts)); r = rng.uniform(9, 45, len(main_pts))  # street trees OSM does not map
     spots.append((main_pts + np.c_[np.cos(a), np.sin(a)] * r[:, None])[rng.random(len(main_pts)) < 0.16])
     q = thin(np.vstack(spots), 4.5)
     q = q[reach.query(q)[0] < 300]
-    keep = ~shapely.contains_xy(road.buffer(1.6), *q.T)
+    clear = road.buffer(1.6); shapely.prepare(clear)
+    keep = ~shapely.contains_xy(clear, *q.T)
     q = q[keep]
     hit = shapely.STRtree([f.buffer(1.5) for f in feet]).query(shapely.points(q), predicate="within")[0] if feet else []
     q = np.delete(q, hit, 0)

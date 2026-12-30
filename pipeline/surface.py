@@ -23,6 +23,9 @@ def settle(net, near=1.5):
         if (lay > 0).any():
             low = np.abs(c["y"] - G(c["xz"][:, 0], c["xz"][:, 1])) < near
             low = low[:-1] & low[1:]
+            for e in (0, -1):  # a bridge that starts where the chain does
+                if lay[e] > 0 and low[e]:
+                    lay[e] = 0; moved += 1
             for order in (range(1, len(lay)), range(len(lay) - 2, -1, -1)):
                 step = -1 if order.step > 0 else 1
                 for i in order:
@@ -31,6 +34,21 @@ def settle(net, near=1.5):
         new.append(lay)
     for c, lay in zip(net["chains"], new):
         c["lay"] = lay
+    # the opposite case: a mapped bridge that ends while still above the road it crosses
+    G, start = Ground(net), 0
+    for k, c in enumerate(net["chains"]):
+        on = np.flatnonzero(c["lay"] == 0); n = len(on)
+        i = np.arange(start, start + n); start += n
+        if not n:
+            continue
+        mid, y = (G.A[i] + G.B[i]) / 2, (G.ya[i] + G.yb[i]) / 2
+        _, near_ = G.tree.query(mid, k=48)
+        off = np.hypot(*np.moveaxis((G.A[near_] + G.B[near_]) / 2 - mid[:, None], 2, 0)) - G.half[near_] - G.half[i][:, None]
+        over = ((G.chain[near_] != k) & (off < 3.0) & (y[:, None] - (G.ya[near_] + G.yb[near_]) / 2 > 2.0)).any(1)
+        c["over"] = on[over]
+    for c in net["chains"]:
+        up = c.pop("over", np.zeros(0, int))
+        c["lay"][up] = 1; moved += len(up)
     return moved
 
 

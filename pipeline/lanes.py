@@ -39,7 +39,7 @@ def offsets(r, forward):
 
 class Graph:
     def __init__(self, net):
-        print(f"{settle(net)} bridge segments count as ground")
+        print(f"{settle(net)} road segments moved between bridge and ground")
         self.net, self.ground, self.lanes, self.turns = net, Ground(net), [], []
         self._sections()
         self._connect()

@@ -11,7 +11,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-TRACK, MODE, NAME = "sjc_estrada_velha", "sjc_transito_livre", "São José dos Campos: Estrada Velha"
+# build folder name: track folder, mode folder, track name, mode name
+VARIANTS = {"slice": ("sjc_estrada_velha", "sjc_transito_livre", "São José dos Campos: Estrada Velha", "São José dos Campos: trânsito livre"),
+            "routes": ("sjc_rodovias", "sjc_rodovias_livre", "São José dos Campos: rodovias e Estrada Velha", "São José dos Campos: rodovias com trânsito")}
 
 SURFACES = [("ROAD", .98, 1, "", 0, 0, 0), ("CALCADA", .92, 1, "", 0, 0, 0), ("GUIA", .92, 1, "kerb.wav", 1.3, .4, .6), ("GRASS", .62, 0, "grass.wav", 0, .2, .5)]
 
@@ -113,7 +115,7 @@ def mode(build, sp, dist, L):
     s = swap(s, "ui.text('São Paulo: trânsito livre')", "ui.text('São José dos Campos: trânsito livre')")
     f.write_text(s, encoding="utf8")
     f = dst / "manifest.ini"; s = f.read_text(encoding="utf8")
-    s = swap(s, "sp_marginal_pinheiros @São Paulo", f"{TRACK} @São José dos Campos"); s = swap(s, "NAME = São Paulo: trânsito livre", "NAME = São José dos Campos: trânsito livre")
+    s = swap(s, "sp_marginal_pinheiros @São Paulo", f"{TRACK} @São José dos Campos"); s = swap(s, "NAME = São Paulo: trânsito livre", f"NAME = {MODE_NAME}")
     s = re.sub(r"DESCRIPTION = .*", "DESCRIPTION = Trânsito nas ruas de São José dos Campos. Motor de trânsito de Lorenzo Leonardos (AC-Sao-Paulo).", s)
     f.write_text(s, encoding="utf8")
     f = dst / "settings.ini"; s = f.read_text(encoding="utf8"); s = re.sub(r"(?m)^TREM=.*\n?", "", s); f.write_text(s, encoding="utf8")
@@ -125,6 +127,7 @@ def mode(build, sp, dist, L):
 
 if __name__ == "__main__":
     build, sp, dist = map(Path, sys.argv[1:4])
+    TRACK, MODE, NAME, MODE_NAME = VARIANTS[build.name]
     L = track(build, dist)
     n = mode(build, sp, dist, L)
     size = sum(f.stat().st_size for f in dist.rglob("*") if f.is_file())
