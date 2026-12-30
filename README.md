@@ -29,7 +29,6 @@ traffic, `render.py` renders the models in Blender, `plot.py` draws the lanes, a
 - Most lane counts and speed limits are not mapped, so they are typical values for that class of road.
 - Heights come from a 30 m satellite model. Hills are in the right place, but exact slopes and kerbs are estimates.
 - Most building heights are guesses, and facades are generic.
-- The Sebastião Gualberto tunnel and viaduct opened in October 2026 are missing.
 
 ## Traffic
 

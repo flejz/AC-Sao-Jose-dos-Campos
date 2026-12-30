@@ -5,7 +5,7 @@ OSM node on it, the index of its dense point. Coordinates are metres: x east, z 
 
 Usage: python pipeline/network.py D:/ac-sjc/data D:/ac-sjc/build/slice slice
 """
-import json, math, pickle, sys
+import re, json, math, pickle, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -19,7 +19,10 @@ STEP = 3.0
 _TM = Transformer.from_crs("EPSG:4326", f"+proj=tmerc +lat_0={LAT0} +lon_0={LON0} +k=1 +ellps=GRS80 +units=m", always_xy=True)
 
 # south, west, north, east
-REGIONS = {"slice": (-23.1960, -45.8930, -23.1690, -45.8310)}
+REGIONS = {"slice": (-23.1960, -45.8930, -23.1690, -45.8310), "routes": (-23.3050, -45.9400, -23.1050, -45.7350)}
+# in "routes", roads other than motorways and trunk roads are kept only on these streets, beside a route, or in the first area
+ROUTES = re.compile("Zarur|João Batista de Souza Soares|Estrada Velha|Sebastião Gualberto|Juscelino Kubitschek|Martins Fontes|Teotônio Vilela|General Motors|Marilise Martins|Edmir Vianna|Mário Covas|Lineu de Moura|Possidônio José|Shishima Hifumi|Everardo Passos|Tamoios|Dutra|Carvalho Pinto")
+ROUTE_REACH = 120.0
 
 RANK = {"motorway": 0, "trunk": 1, "primary": 2, "secondary": 3, "tertiary": 4, "unclassified": 5, "residential": 6, "living_street": 7, "busway": 8}
 MAIN = 4  # classes up to this one carry traffic
@@ -103,6 +106,8 @@ def load(path, region):
                 ways.append({"id": d["id"], "nodes": r, "road": None, "tags": d["tags"]})
     for q in ways:
         q["road"] = road(q["tags"], assumed)
+    if region == "routes":
+        ways = _corridor(ways, pos)
     near = cKDTree([pos[k] for q in ways if q["road"]["main"] for k in _dense_nodes(q, pos)]) if any(q["road"]["main"] for q in ways) else None
     mains = {k for q in ways if q["road"]["main"] for k in q["nodes"]}
     keep = []
@@ -128,6 +133,30 @@ def load(path, region):
             if len(role["from"]) == len(role["to"]) == len(role["via"]) == 1:
                 restrictions.append((role["from"][0], role["via"][0], role["to"][0], d["tags"].get("restriction", "")))
     return keep, pos, tags, restrictions, assumed
+
+
+def _corridor(ways, pos):
+    route = [q["road"]["rank"] < 2 or bool(ROUTES.search(q["road"]["name"])) for q in ways]
+    pts = []
+    for q, r in zip(ways, route):
+        if r:
+            p = np.array([pos[k] for k in q["nodes"]])
+            for a, b in zip(p, p[1:]):
+                pts.append(np.linspace(a, b, 2 + int(np.hypot(*(b - a)) / 30)))
+    tree = cKDTree(np.vstack(pts))
+    s, w, n, e = REGIONS["slice"]
+    (x0, x1), (z1, z0) = project([w, e], [s, n])
+    keep = []
+    for q, r in zip(ways, route):
+        run = []
+        for k in q["nodes"] + [None]:
+            if k is not None and (r or tree.query(pos[k])[0] < ROUTE_REACH or (x0 <= pos[k][0] <= x1 and z0 <= pos[k][1] <= z1)):
+                run.append(k)
+            else:
+                if len(run) > 1:
+                    keep.append({**q, "nodes": run})
+                run = []
+    return keep
 
 
 def _dense_nodes(q, pos):
