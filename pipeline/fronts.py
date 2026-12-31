@@ -11,7 +11,7 @@ import numpy as np
 import shapely
 from PIL import Image, ImageDraw
 
-import survey
+import shopfront, survey
 from facades import shade, window, worn
 
 LOW, UP = 3.7, 3.0          # metres of the ground floor and of each storey above
@@ -62,7 +62,7 @@ def sheet(number):
     return worn(img, 61, .7)
 
 
-def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tools):
+def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tools, number=0):
     """Build one surveyed building. toward: walls that face a street. Returns (height, sign or None)."""
     wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H = tools; lv = max(1, int(float(t.get("building:levels", 2)))); body, trim = rgb(t.get("building:colour"), (206, 202, 192)), rgb(t.get("facade:trim"), (226, 226, 222)); kind = t["facade"]; shop = t.get("shop:front", "shutter"); rows = ROWS
     d, D = d, d * L[:, None]  # unit direction, and the whole wall
@@ -86,7 +86,14 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
             s = (hi - lo) / max(1, int(round((hi - lo) / per))); wall(B, (name, pre, 0 if hole else 1, hide), a, b, lo + f * s, lo + (f + 1) * s, u0 + e, u0 + part / 2 - e, v0, v1, n[r])
             if hole: recess(a, b, lo + f * s, lo + (f + 1) * s, u0, u0 + part / 2, v0, v1, n[r], name, hole, hide)
 
-    back = ~toward; plain = cell("plain", body); wall(B, ("slab", pre, 1, hide), A, C, y0, base + .02, 0, L / 4, 1, .8, n)
+    spec = shopfront.survey().get(str(number)); drawn = shopfront.faces(spec, d, L, n) if spec else {}
+    if spec: top = base + spec.get("top", top - base); t = {k: v for k, v in t.items() if k not in ("sign", "awning")}; shop = "none"; kind = kind if top - base > 12 else "blank"; toward = toward | np.isin(np.arange(len(L)), list(drawn))
+    for i, w in drawn.items():
+        shopfront.build(B, {**w, "h": min(w["h"], top - base)}, A[i], C[i], n[i][[0, 2]], base, hide, number + i); one = np.arange(len(L)) == i
+        if w.get("part"): continue
+        wall(B, ("slab", pre, 0, hide), A[one], C[one], base, base + w["h"], 0, 1, 1, 0, n[one])
+        if top - base > w["h"] + .5: side(one, cell(t["facade"], body, trim), base + w["h"], top, UP, HOLES.get(t["facade"]))
+    back = ~toward; toward = toward & ~np.isin(np.arange(len(L)), [i for i, w in drawn.items() if not w.get("part")]); plain = cell("plain", body); wall(B, ("slab", pre, 1, hide), A, C, y0, base + .02, 0, L / 4, 1, .8, n)
     side(back, cell(kind if lv > 3 and kind != "panel" else "windows" if lv > 3 else "blank", body, trim), base, top, UP)  # tall buildings have windows on every side
     open_ = toward & (L > 2.5) if shop != "none" else np.zeros(len(L), bool)
     if open_.any():
@@ -103,7 +110,8 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
             B.add((name, "VIS", 1, 300), f(p + out * 1.5, y - .75), f(q + out * 1.5, y - .75), f(q, y), f(p, y), uv, nn); B.add((name, "VIS", 1, 300), f(q + out * 1.5, y - .78), f(p + out * 1.5, y - .78), f(p, y - .03), f(q, y - .03), uv, -nn)
             B.add((name, "VIS", 1, 300), f(p + out * 1.5, y - 1.0), f(q + out * 1.5, y - 1.0), f(q + out * 1.5, y - .75), f(p + out * 1.5, y - .75), uv, np.array([[out[0], 0, out[1]]]))
         if t.get("sign") and (sign is None or L[i] > sign[1]): sign = (i, L[i])
-    ring_wall(B, A, C, n, L, top, .7, far); r = shapely.get_coordinates(P.exterior)[:-1]; cap(m, ("slab", "VIS", 1, far), r, top + .02)
+    if not spec: ring_wall(B, A, C, n, L, top, .7, far)  # a drawn wall includes its parapet
+    r = shapely.get_coordinates(P.exterior)[:-1]; cap(m, ("slab", "VIS", 1, far), r, top + .02)
     if sign:
         i, w = sign; out = n[i][[0, 2]]; w = min(w * .86, 11.0); sign = (t["sign"], rgb(t.get("sign:back"), (60, 60, 64)), rgb(t.get("sign:colour"), (255, 255, 255)), (A[i] + C[i]) / 2, -d[i], out, base + LOW + .12, w, None)
     return top - base, sign

@@ -23,4 +23,14 @@ description: Use when making the buildings of a street or block of the S√£o Jos√
 - `awning`: only when there is one.
 - `_photo`: the photo number from `facades_NAME.json`. Required.
 
+## Shops people drive past slowly
+
+Main streets need more than colours and a sign. Draw those walls one by one in `survey/centro/fronts.json` (format at the top of `pipeline/shopfront.py`, 25 examples in the file):
+
+1. `python -X utf8 tools/front.py walls ID...` lists the length and direction of every wall. The left end is the left seen from the street.
+2. Look at full-size photos from two angles (`thumb_original_url`), and note where each sign, canopy, shutter, window and door starts and ends, in metres. A storey is about 3 m, a door 2.1 m.
+3. Logos: a public-domain file in `assets/logos` (add its source to `SOURCES.md`), or a drawing in `pipeline/logos.py`.
+4. Never make up a shop name. Where the photo is unreadable, draw the sign with its colours and plain bars.
+5. `python -X utf8 tools/front.py OUT.jpg ID:DEGREES:METRES ...` draws up to four buildings in about 30 s. Compare with the photo before building the city.
+
 A building with a tower, dome, unusual outline or that everybody knows is a landmark: use the `add-landmark` skill.

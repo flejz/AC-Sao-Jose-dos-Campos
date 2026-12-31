@@ -156,8 +156,9 @@ def frond(n=512):
 
 def facade(png_bytes, seed):
     """Turn a painted sheet into plaster with grain, windows set back into the wall, and glass that reflects."""
-    a = np.asarray(Image.open(io.BytesIO(png_bytes)).convert("RGB"), float); h, w = a.shape[:2]; lum = a.mean(2)
+    img = Image.open(io.BytesIO(png_bytes)); a = np.asarray(img.convert("RGB"), float); h, w = a.shape[:2]; lum = a.mean(2)
     glass = gaussian_filter(((a[..., 2] - a[..., 0] > 6) & (lum < 125)).astype(float), 1.6) > .5
+    if img.mode == "RGBA": glass = np.asarray(img.getchannel("A")) > 80  # pictures of single walls say themselves where the glass is
     p = photo("Plaster007", size=1024).mean(2); q = photo("Plaster007", "Displacement", 1024).mean(2) / 255; tile = lambda v: np.tile(v, (h // 1024 + 1, w // 1024 + 1))[:h, :w]
     p, q = tile(p / p.mean()), tile(q); wall = ~glass
     a = np.where(wall[..., None], a * (.6 + .4 * p)[..., None], a * .8)

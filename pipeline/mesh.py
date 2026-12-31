@@ -619,7 +619,7 @@ if __name__ == "__main__":
         street.road_paint(L, walk, items, net["region"] != "centro"); zebra = detail.crossings(str(data), net["region"], net); kit = landmarks.Kit(None, items, G, None, {}) if zebra else None; street.parked(L, zebra, items, kit); props.furniture(kit, str(data), net, G, road, zebra); found = roadside.build(kit, L, str(data), net, G, road, items) if kit else {}
         divider(net, G, road, items)
         lamps = street.poles(L, road, items, detail.points(str(data), net["region"], "object--support--utility-pole"))
-        sheets |= found; sheets["cars"] = street.car_sheet(); sheets |= fronts.sheets()
+        sheets |= found; sheets["cars"] = street.car_sheet(); sheets |= fronts.sheets() | fronts.shopfront.sheets()
         sheets |= street.signs(L, net, buildings.named_places(data, info, main_pts, box_, landmarks.WHAT), road, items)
         for k, img in sheets.items():
             TEXTURES[f"{k}.png"] = tex.png(np.asarray(img)); MATERIALS.setdefault(k, (k, .34, .32, .06, 0, 0))

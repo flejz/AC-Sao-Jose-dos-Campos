@@ -144,8 +144,8 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
         if not t.get("facade") and LOOKS and P.area < 3000 and near and kind not in ("church", "chapel", "school", "hospital", "train_station", "industrial") and reach.query(c)[0] < 60:  # not in any photo: dressed like a surveyed neighbour, without a sign
             d2 = np.hypot(*(LOOKS[0] - c).T); lv = max(1, int(round((h - .7) / 3))); alike = np.flatnonzero((np.abs(LOOKS[2] - lv) <= max(1, lv * .35)) & (d2 < 500)); alike = alike[np.argsort(d2[alike])][:14]
             if len(alike): u = LOOKS[1][alike[int(rng.integers(len(alike)))]]; shops = busy.query(ring)[0].min() < 12 and not kind in ("house", "apartments", "residential"); t = {**t, **{k_: v for k_, v in u.items() if k_ in ("facade", "building:colour", "facade:trim", "shop:front")}, "building:levels": str(lv)}; t["shop:front"] = t.get("shop:front", "shutter") if shops else "none"
-        if t.get("facade"):
-            toward = (reach.query((A + C) / 2 + n[:, [0, 2]] * 6)[0] < 10) & (L > 1.5); tall, sign = fronts_.front(B, m, t, P, A, C, d / L[:, None], L, n, base, y0, toward, rng, far, pre, hide, (wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H)); info[-1][2] = tall; info[-1][4] = True
+        if t.get("facade") or str(number) in fronts_.shopfront.survey():
+            t = {"facade": "blank", **t}; toward = (reach.query((A + C) / 2 + n[:, [0, 2]] * 6)[0] < 10) & (L > 1.5); tall, sign = fronts_.front(B, m, t, P, A, C, d / L[:, None], L, n, base, y0, toward, rng, far, pre, hide, (wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H), number); info[-1][2] = tall; info[-1][4] = True
             if sign: SURVEYED_SIGNS.append(sign)
             continue
         homes = kind in ("house", "detached", "residential", "apartments", "terrace", "semidetached_house")

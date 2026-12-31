@@ -36,6 +36,7 @@ The city centre is modelled in much more detail than the rest, as its own small 
 
 - Street widths are measured between the buildings on both sides where the map allows it.
 - About 600 building fronts have storeys, colours and signs read from street photos of 2021 and later. Some signs may be misread, or belong to the shop next door. Buildings no photo shows borrow the look of a neighbour and carry no sign.
+- Around Praça Afonso Pena the walls of 25 buildings are drawn one by one from photos of 2021 to 2024, with their logos, canopies, shutters and windows (`survey/centro/fronts.json`). Signs nobody can read in the photos show plain bars instead of a made-up name. Where the wordmarks come from: `assets/logos/SOURCES.md`.
 - Crossings and traffic lights stand where they are mapped. Poles stand where photos show them, or at even distances where none are known.
 - Fifteen or so landmarks are modelled one by one.
 
