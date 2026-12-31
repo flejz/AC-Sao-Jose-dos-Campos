@@ -51,6 +51,32 @@ def road_paint(L, walk, m):
     B.flush(); print(f"arrows: {arrows}")
 
 
+def zebras(C, G, m):
+    """Zebra crossings, bar by bar, following the slope of the street."""
+    B = Batch(m)
+    for p, d, w in C:
+        r = np.array([-d[1], d[0]]); off = np.arange(-w + .45, w - .2, .85)[:, None]; c = [p + d * e + r * (off + f) for e, f in ((-1.8, -.21), (-1.8, .21), (1.8, .21), (1.8, -.21))]
+        B.add(("zebra", "VIS", 1, 350), *(np.c_[q[:, 0], G(*q.T) + .02, q[:, 1]] for q in c), [np.tile(v, (len(off), 1)) for v in ((0, 0), (.4, 0), (.4, 3.6), (0, 3.6))], np.tile([0, 1.0, 0], (len(off), 1)))
+    B.flush(); print(f"zebra crossings: {len(C)}")
+
+
+def parked(L, C, m):
+    """Cars parked along the kerb where the street is wide enough, clear of corners and crossings."""
+    rng = np.random.default_rng(12); Q, D = [], []; near = cKDTree([c[0] for c in C]) if C else None
+    for l in L:
+        s = length(l["p"])[-1]
+        if l["connector"] or l["road"]["layer"] or s < 30: continue
+        for ok, off in ((l["right"] is None and l["road"]["right"] >= 1.95, l["road"]["lane"] / 2 + l["road"]["right"] - 1.02), (l["left"] is None and not l["two_way"] and l["road"]["left"] >= 1.95, -l["road"]["lane"] / 2 - l["road"]["left"] + 1.02)):
+            if not ok: continue
+            t = np.arange(13, s - 13, 5.5); t = t[rng.random(len(t)) < .72] + rng.uniform(-.3, .3)
+            if not len(t): continue
+            q, d, r, _ = along(l["p"], t); q = q.copy(); q[:, :2] += r * off
+            if near is not None: k = near.query(q[:, :2])[0] > 7.5; q, d = q[k], d[k]
+            Q.append(q); D.append(d)
+    if Q: cars(np.vstack(Q), np.vstack(D), rng, m)
+    print(f"cars parked at the kerb: {sum(map(len, Q))}")
+
+
 def tree_rows(L):
     """Trees planted along the footway and the median of the avenues."""
     rng = np.random.default_rng(9); out = [np.zeros((0, 2))]

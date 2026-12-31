@@ -12,7 +12,7 @@ import shapely
 from scipy.spatial import Delaunay, cKDTree
 from shapely import LineString, Polygon
 
-import buildings, facades, heights, kn5, landmarks, network, skin, street
+import buildings, detail, facades, heights, kn5, landmarks, network, skin, street
 import textures as tex
 from lanes import length, right, tangent
 from network import width
@@ -25,7 +25,7 @@ FAR = 1500
 IDENTITY = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 # material: texture, ambient, diffuse, specular, alpha tested, drawn on top of the road
 MATERIALS = {"asphalt": ("asphalt", .32, .32, .06, 0, 0), "walk": ("walk", .3, .3, .03, 0, 0), "grass": ("grass", .3, .3, 0, 0, 0), "yard": ("yard", .3, .3, .02, 0, 0), "concrete": ("concrete", .3, .3, .04, 0, 0),
-             "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
+             "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "plaza": ("walk", .3, .3, .02, 0, 0), "bike": ("red", .32, .32, .02, 0, 0), "kerb": ("concrete", .3, .3, .03, 0, 0), "zebra": ("white", .34, .34, .05, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
              "shed": ("shed", .32, .32, .05, 0, 0), "pole": ("pole", .3, .3, .02, 0, 0), "sign_pole": ("metal", .24, .24, .1, 0, 0), "black": ("black", .3, .3, .1, 0, 0), "paint": ("paint", .32, .32, .08, 0, 0), "red": ("red", .32, .32, .03, 0, 1),
              **{k: (k, .34, .32, .06, 0, 0) for k in ("walls", "towers", "shops", "names", "green")}, "fences": ("fences", .34, .32, .02, 1, 0), "cars": ("cars", .34, .34, .25, 1, 0), "wear": ("wear", .3, .3, .02, 2, 1), "arrows": ("arrows", .34, .34, .1, 2, 1), "wires": ("wires", .3, .3, 0, 2, 0),
              **{f"sig_{c}_{p}": (f"sig_{c}", .12, .1, .1, 0, 0) for c in "ryg" for p in "ab"}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b", "palm", "ipe")}}
@@ -195,7 +195,7 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     decks, tunnels = list(spans(net, False)), list(spans(net, True))
     rims = [LineString(p).buffer(h + e, cap_style="flat") for runs, e in ((decks, 1.0), (tunnels, 0.3)) for p, _, h in runs]
     edge = thin(np.vstack([ring_points(road, 2.5), ring_points(walk, 5.0)] + [ring_points(r, 2.5) for r in rims]), 0.25)
-    shore = thin(np.vstack([ring_points(p, 4.0) for _, p in special]), 2)
+    shore = thin(np.vstack([ring_points(p, 4.0 if p.area > 400 else 2.0) for _, p in special]), 1.2)
     rails = []
     for c in net["chains"]:
         R = right(tangent(c["xz"]))
@@ -221,6 +221,7 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     mid = P[T].mean(1)
     kind = np.where(shapely.contains_xy(road, *mid.T), 0, np.where(shapely.contains_xy(walk, *mid.T), 1, 2))
     kind[(kind == 2) & (cKDTree(built).query(mid)[0] < 8)] = 4
+    if net["region"] == "centro": kind[(kind == 4) & (cKDTree(ring_points(road, 2.0)).query(mid)[0] < 6.5)] = 1  # in the centre the footway reaches the walls
     at_, p_ = shapely.STRtree(shapely.points(mid)).query([p for _, p in special], predicate="contains")[::-1]
     land = kind[at_] >= 2; kind[at_[land]] = np.array([k for k, _ in special])[p_[land]]
     y = G(P[:, 0], P[:, 1])
@@ -243,7 +244,7 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     m.add(("asphalt", "1ROAD", 1, 0), V, n, P / 5, T[kind == 0])
     m.add(("walk", "1CALCADA", 1, 0), up, n, P / 3, T[kind == 1])
     reach = near_edge.query(mid)[0] < 45  # land farther than this from a road is only looked at, which spares the physics engine
-    for k, mat, surface in ((2, "grass", "1GRASS"), (4, "yard", "1CALCADA"), (5, "lot", "1CALCADA"), (6, "water", "1GRASS"), (7, "court", "1CALCADA")):
+    for k, mat, surface in ((2, "grass", "1GRASS"), (4, "yard", "1CALCADA"), (5, "lot", "1CALCADA"), (6, "water", "1GRASS"), (7, "court", "1CALCADA"), (8, "plaza", "1CALCADA"), (9, "bike", "1CALCADA")):
         for pre, part in ((surface, reach), ("VIS", ~reach)): m.add((mat, pre, 1, 900 if k == 4 else FAR), up, n, P / 6, T[(kind == k) & part])
     gx, gz = np.meshgrid(np.arange(x0 - 4000, x1 + 4100, 100.0), np.arange(z0 - 4000, z1 + 4100, 100.0)); h = net["terrain"](np.clip(gx, x0, x1).ravel(), np.clip(gz, z0, z1).ravel()).reshape(gx.shape) - 1.5  # coarse land for the horizon
     q = np.dstack([gx, h, gz]); c = [v.reshape(-1, 3) for v in (q[1:, :-1], q[1:, 1:], q[:-1, 1:], q[:-1, :-1])]; f = np.cross(c[1] - c[0], c[3] - c[0]); f *= np.sign(f[:, 1:2]); m.quads(("grass", "VIS", 1, (1050, 0)), *c, [v[:, [0, 2]] / 24 for v in c], f / np.linalg.norm(f, axis=1)[:, None])
@@ -262,6 +263,7 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     nn = nn * s[:, None] / np.maximum(np.hypot(*d.T), 1e-6)[:, None]
     L = np.hypot(*d.T)[:, None]; o = np.zeros_like(L)
     m.quads(("concrete", "1GUIA", 1, 0), V[a], V[b], up[b], up[a], [np.c_[o, o], np.c_[L / 3, o], np.c_[L / 3, o + .05], np.c_[o, o + .05]], nn)
+    inner = -nn * .16 + [0, .012, 0]; m.quads(("kerb", "VIS", 1, 200), up[a] + [0, .012, 0], up[b] + [0, .012, 0], up[b] + inner, up[a] + inner, [np.c_[o, o], np.c_[L, o], np.c_[L, o + .16], np.c_[o, o + .16]], np.tile([0, 1.0, 0], (len(a), 1)))  # granite kerb stones
     slope = np.degrees(np.arccos(np.clip(n[np.unique(T[kind == 0]), 1], 0, 1)))
     print(f"ground: {len(P)} points; triangles road {np.sum(kind == 0)}, footway {np.sum(kind == 1)}, land {np.sum(kind == 2)}; road area {road.area / 1e6:.2f} km2, meshed {tri_area(P, T[kind == 0]) / 1e6:.2f}; steepest road spot {np.tan(np.radians(slope.max())) * 100:.0f}%, 99.9%: {np.tan(np.radians(np.percentile(slope, 99.9))) * 100:.0f}%")
     return V, T, kind
@@ -348,7 +350,7 @@ def box(m, key, at, d, along, across, y0, y1):
     m.quads(key, lo, lo[k], hi[k], hi, [np.c_[o, o], np.c_[o + .4, o], np.c_[o + .4, o + H], np.c_[o, o + H]], n)
 
 
-def markings(L, m):
+def markings(L, m, real):
     for l in L:
         if l["connector"]:
             continue
@@ -369,9 +371,9 @@ def markings(L, m):
             line(-w, .06 if not fast else .075, "white", (4, 8) if fast else (2, 4))
         elif l["two_way"]:
             line(-w + .12, .055, "yellow")
-        elif l["road"]["rank"] < 5:
+        elif l["road"]["rank"] < 2:  # city streets have no edge lines
             line(-w + .05, .06, "white")
-        if l["right"] is None and l["road"]["rank"] < 5:
+        if l["right"] is None and l["road"]["rank"] < 2:
             line(w - .05, .06, "white")
         if l["stop"] is not None:
             q, d = p[-1], tangent(p[:, :2])[-1]; r = np.array([-d[1], d[0]])
@@ -380,7 +382,7 @@ def markings(L, m):
                 c = [np.array([[v[0], q[2] + .02, v[1]]]) for v in c]
                 m.quads(("white", "VIS", 1, 300), *c, [np.array([[0, 0]]), np.array([[1, 0]]), np.array([[1, 1.]]), np.array([[0, 1.]])])
             bar(-.4, 0, 0, w)
-            for off in np.arange(-w + .3, w, .8):
+            for off in np.arange(-w + .3, w, .8) if not real else ():  # real: crossings are drawn where they are mapped
                 bar(.8, 3.6, off, .2)
 
 
@@ -544,26 +546,27 @@ if __name__ == "__main__":
         road, walk = (shapely.clip_by_rect(g, *box_) for g in (road, walk))
     main_pts = thin(np.vstack([l["p"][:, :2] for l in L if not l["connector"]]), 6)
     avenue = thin(np.vstack([l["p"][:, :2] for l in L if not l["connector"] and 1.9 < l["road"]["rank"] < 4.6]), 5)
-    special = areas(data)
+    if net["region"] == "centro": avenue = np.vstack([avenue, detail.shopping(str(data), net)])
+    lots = [p for k, p in areas(data) if k == 5]; special = areas(data) + detail.areas(str(data), net["region"])
     houses = footprints(data, net, main_pts)
     if len(sys.argv) > 4: houses = [h for h in houses if box_[0] < h[2][0, 0] < box_[2] and box_[1] < h[2][0, 1] < box_[3]]
     models = {k: Model(k) for k in {"land": ("ground", "structures"), "city": ("city", "green", "furniture")}.get(part, ("ground", "structures", "city", "green", "furniture"))}
     if part != "city":
         ground_mesh(net, G, road, walk, lg["turns"], models["ground"], box_, thin(np.vstack([(q[:-1] + (q[1:] - q[:-1]) * f) for _, _, q in houses for f in (0, .5)]), 3), special)
-        markings(L, models["ground"])
+        zebras = detail.crossings(str(data), net["region"], net); markings(L, models["ground"], bool(zebras)); street.zebras(zebras, G, models["ground"])
         bridges(net, G, road, deck, models["structures"])
     n = spawns(L, models.get("ground", Model("unused")), np.array([-1375.0, -2195.0] if net["region"] == "centro" else [-1080.0, -2850.0]))
     if part != "land":
         raw = heights.Terrain.load(data, *np.meshgrid(np.arange(box_[0], box_[2], 15), np.arange(box_[1], box_[3], 15))) - heights.DATUM
         dsm = lambda x, z: raw[np.clip((z - box_[1]) / 15, 0, raw.shape[0] - 1).astype(int), np.clip((x - box_[0]) / 15, 0, raw.shape[1] - 1).astype(int)] - net["terrain"](x, z)
         city, items = models["city"], models["furniture"]
-        feet, info = buildings.buildings(houses, G, road, main_pts, avenue, data, dsm, landmarks.WHAT, [p for k, p in special if k == 5], city)
+        feet, info = buildings.buildings(houses, G, road, main_pts, avenue, data, dsm, landmarks.WHAT, lots, city)
         sheets = landmarks.build(info, G, main_pts, buildings.Batch(city), city)
         arch(net, G, city)
-        street.fences(road, walk, info, [p for k, p in special if k == 5], G, city)
+        street.fences(road, walk, info, lots, G, city)
         trees(data, G, road, walk, feet, main_pts, avenue, street.tree_rows(L), box_, models["green"])
-        street.car_parks([p for k, p in special if k == 5], G, road, feet, box_, items)
-        street.road_paint(L, walk, items)
+        street.car_parks(lots, G, road, feet, box_, items)
+        street.road_paint(L, walk, items); street.parked(L, detail.crossings(str(data), net["region"], net), items)
         divider(net, G, road, items)
         lamps = street.poles(L, road, items)
         sheets["cars"] = street.car_sheet()

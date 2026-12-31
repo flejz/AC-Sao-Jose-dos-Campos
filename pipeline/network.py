@@ -114,6 +114,7 @@ def load(path, region):
                 ways.append({"id": d["id"], "nodes": r, "road": None, "tags": d["tags"]})
     for q in ways:
         q["road"] = road(q["tags"], assumed)
+        if region == "centro" and q["road"]["kind"] in ("residential", "unclassified"): q["road"]["main"] = True  # here every street carries traffic
     if region == "routes":
         ways = _corridor(ways, pos)
     near = cKDTree([pos[k] for q in ways if q["road"]["main"] for k in _dense_nodes(q, pos)]) if any(q["road"]["main"] for q in ways) else None
@@ -310,6 +311,8 @@ def fit_widths(ways, ch):
 def build(data_dir, region):
     ways, pos, tags, restrictions, assumed = load(Path(data_dir) / "osm_roads.json", region)
     ch, fixed = chains(ways, pos)
+    import detail  # it needs this module
+    detail.street_widths(ways, ch, str(data_dir), region)
     assumed["narrowed to fit"] = fit_widths(ways, ch)
     return {"ways": ways, "chains": ch, "pos": fixed, "tags": tags, "restrictions": restrictions, "assumed": assumed, "region": region}
 
