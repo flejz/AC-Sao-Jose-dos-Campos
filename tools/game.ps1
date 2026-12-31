@@ -1,11 +1,14 @@
 # Starts Assetto Corsa on one of our tracks. -Views waits for the view test and closes the game; otherwise the game stays open for the player.
 # race.ini and video.ini are put back as they were. -Filter is the picture filter for this start only; without that file the player's own one stays. In a view test the steering wheel is switched off first (keyboard input, no force feedback) in controls.ini,
 # because a wheel that moves by itself can hurt someone. -Dry shows that change without starting anything.
-param([Parameter(Mandatory)]$Track,[Parameter(Mandatory)]$Mode,[Parameter(Mandatory)]$Game,$Car='hd_vwjettacup',$Skin='01',$Filter='IRIS - LCS',[switch]$Views,[switch]$Dry,$Seconds=240)
+param([Parameter(Mandatory)]$Track,[Parameter(Mandatory)]$Mode,[Parameter(Mandatory)]$Game,$Car='hd_vwjettacup',$Skin='01',$Filter='pure',[switch]$Views,[switch]$Dry,$Seconds=240)
 $ErrorActionPreference='Stop'
 if (Get-Process acs,iRacingSim* -ErrorAction SilentlyContinue) { 'FAILED: a sim is already open'; exit 1 }
 if (-not (Get-Process steam -ErrorAction SilentlyContinue)) { 'FAILED: Steam is not running'; exit 1 }
 $doc=[Environment]::GetFolderPath('MyDocuments')+'\Assetto Corsa'; $ini="$doc\cfg\race.ini"; $before=[IO.File]::ReadAllBytes($ini)
+# the map is made for the Custom Shaders Patch with Pure: say so instead of starting with the plain look
+if (-not (Test-Path "$Game\dwrite.dll")) { 'FAILED: the Custom Shaders Patch is not installed'; exit 1 }
+if ($Filter -eq 'pure' -and -not ((Test-Path "$Game\system\cfg\ppfilters\pure.ini") -and (Select-String -Path "$doc\cfg\extension\weather_fx.ini" -Pattern '^IMPLEMENTATION=Pure' -Quiet))) { 'FAILED: Pure is not switched on (its filter file, or the weather style of the patch)'; exit 1 }
 function Set-IniValue($text,$sec,$key,$val){ $m=[regex]::Match($text,"(?ms)^\[$sec\][^\r\n]*\r?\n.*?(?=^\[|\z)"); if(-not $m.Success){ return $text+"`r`n[$sec]`r`n$key=$val`r`n" }
   $b=$m.Value; if($b -match "(?m)^$key="){ $b=[regex]::Replace($b,"(?m)^$key=[^\r\n]*","$key=$val") } else { $b=[regex]::Replace($b,"^\[$sec\][^\r\n]*","[$sec]`r`n$key=$val") }
   $text.Substring(0,$m.Index)+$b+$text.Substring($m.Index+$m.Length) }
@@ -30,7 +33,12 @@ try {
   "running, peak memory $([int]($p.PeakWorkingSet64/1MB)) MB"
 } finally {
   if ($Views -and $p -and -not $p.HasExited) { Stop-Process -Id $p.Id -Force; Start-Sleep 2 }
-  [IO.File]::WriteAllBytes($ini,$before); [IO.File]::WriteAllBytes($vid,$look)
+  [IO.File]::WriteAllBytes($ini,$before)
+  if ($p -and -not $p.HasExited) {  # the game follows changes of video.ini while it runs, so the player's filter returns once it is closed
+    $mine=[regex]::Match([Text.Encoding]::UTF8.GetString($look),'(?m)^FILTER=([^\r\n]*)').Groups[1].Value
+    $back="Wait-Process -Id $($p.Id) -ErrorAction SilentlyContinue; Start-Sleep 3; `$t=[IO.File]::ReadAllText('$vid'); [IO.File]::WriteAllText('$vid',(`$t -replace '(?m)^FILTER=[^\r\n]*','FILTER=$mine'))"
+    Start-Process pwsh -WindowStyle Hidden -ArgumentList '-NoProfile','-EncodedCommand',([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($back)))
+  } else { [IO.File]::WriteAllBytes($vid,$look) }
   if (Test-Path $kept) { Copy-Item $kept $ctl -Force; Remove-Item $kept }
 }
 if ($Views) { Select-String -Path $log -Pattern 'SJCFPS|SJCSHOT|SJCDONE|⛔|Lua.*error' | ForEach-Object { $_.Line.Substring([Math]::Min(28,$_.Line.Length)) } }
