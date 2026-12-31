@@ -193,5 +193,5 @@ if __name__ == "__main__":
     for k in map(str, kinds or [*SCANS, *PALMS]):
         H, lods, pics, sheet, alpha = palm(k) if k in PALMS else grow(k, work, blender)
         Image.fromarray(np.dstack([np.clip(sheet, 0, 255), alpha]).astype("u1")).save(work / f"trees/{k}.png")
-        save(work / f"trees/{k}.zip", H, lods, pics, (45, 130, 260), dict(SPECULAR=.06, SUBSCATTERING=.6, REFLECTIVITY=.04, BRIGHTNESS=1, USE_AO_CHANNEL=.6))
+        save(work / f"trees/{k}.zip", H, lods, pics, (25, 70, 160), dict(SPECULAR=.06, SUBSCATTERING=.6, REFLECTIVITY=.04, BRIGHTNESS=1, USE_AO_CHANNEL=.6))
         h, w, back, _ = load(work / f"trees/{k}.zip"); print(f"{k}: {h} m high, {w:.1f} m wide, triangles {[sum(len(t) for *_, t in l) for l in back]}")
