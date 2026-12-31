@@ -72,10 +72,13 @@ for name, x, y, z, turn, size, width in (treefile.rows(os.environ["TREES"]) if o
             me = bpy.data.meshes.new(name); me.from_pydata(np.vstack(vv).tolist(), [], np.vstack(tt).tolist()); me.uv_layers.new().data.foreach_set("uv", np.vstack(uu).ravel()); [me.materials.append(b) for b in mats.values()]; me.polygons.foreach_set("material_index", np.concatenate(mm)); me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.normals_split_custom_set_from_vertices(np.vstack(nn).tolist()); made.append(me)
         kinds[name] = made
     lod = os.environ.get("LOD"); near = min(d); o = bpy.data.objects.new(name, kinds[name][min(int(lod) if lod else (near > 45) + (near > 130), len(kinds[name]) - 1)]); o.location = (x, -z, y); o.rotation_euler = (0, 0, math.radians(turn)); o.scale = (size * width, size * width, size); bpy.context.collection.objects.link(o)
-s = bpy.context.scene; s.world = bpy.data.worlds.new("w"); s.world.use_nodes = True; s.world.node_tree.nodes["Background"].inputs[0].default_value = (.5, .68, .95, 1); s.world.node_tree.nodes["Background"].inputs[1].default_value = .7
-sun = bpy.data.objects.new("s", bpy.data.lights.new("s", "SUN")); sun.data.energy = 3.2; sun.rotation_euler = (.75, .2, .6); bpy.context.collection.objects.link(sun)
+s = bpy.context.scene; s.world = bpy.data.worlds.new("w"); s.world.use_nodes = True; w = s.world.node_tree; sky = w.nodes["Background"]; sky.inputs[1].default_value = .9
+c_, z_, r_ = w.nodes.new("ShaderNodeTexCoord"), w.nodes.new("ShaderNodeSeparateXYZ"), w.nodes.new("ShaderNodeValToRGB"); w.links.new(c_.outputs["Generated"], z_.inputs[0]); w.links.new(z_.outputs["Z"], r_.inputs[0]); w.links.new(r_.outputs[0], sky.inputs[0])
+r_.color_ramp.elements.new(.35)
+for e, c in zip(r_.color_ramp.elements, ((.82, .88, .95, 1), (.33, .55, .9, 1), (.1, .27, .68, 1))): e.color = c  # pale at the horizon, deep above
+sun = bpy.data.objects.new("s", bpy.data.lights.new("s", "SUN")); sun.data.energy = 5.5; sun.data.color = (1, .94, .84); sun.data.angle = .01; sun.rotation_euler = (.75, .2, .6); bpy.context.collection.objects.link(sun)
 cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); cam.data.lens = 24; cam.data.clip_end = 6000; bpy.context.collection.objects.link(cam); s.camera = cam
-s.render.resolution_x, s.render.resolution_y = 1100, 620; s.view_settings.view_transform = "Standard"
+s.render.resolution_x, s.render.resolution_y = map(int, os.environ.get("SIZE", "1100x620").split("x")); s.view_settings.view_transform = "Standard"
 s.render.engine = next(e.identifier for e in s.render.bl_rna.properties["engine"].enum_items if "EEVEE" in e.identifier)
 for i, (x, y, z, dx, dz, *pitch) in enumerate(views):
     for o, seen in shown: o.hide_render = i not in seen
