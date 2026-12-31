@@ -10,7 +10,7 @@ description: Use when judging how the São José dos Campos map looks, checking 
 1. `bash tools/render.sh centro` (about 30 seconds). It draws the map from the exact place and direction of real street photos.
 2. Read `D:/ac-sjc/build/centro/render/sheet1.jpg` and the next sheets. Real photo left, map right.
 3. For each pair write down what a person from the city would notice first: missing trees, wrong wall colour, wrong shop, wrong width, missing crossing. Fix the biggest one.
-4. More places: `python tools/photos.py pick centro "X,Z;X,Z"`. All photos around one spot: `python tools/photos.py around centro X,Z`.
+4. Any other spot: `bash tools/look.sh centro OUT.jpg "X,Z,HEADING"`, several at once. More photo spots: `python tools/photos.py pick centro "X,Z;X,Z"`. All photos around one spot: `python tools/photos.py around centro X,Z`.
 
 Limits: Blender's light and sky differ from the game, so judge shapes, colours and contents, not brightness. The photos are from a wide lens, so edges bend.
 

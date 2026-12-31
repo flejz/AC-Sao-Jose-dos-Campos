@@ -6,6 +6,7 @@ import hashlib, json, struct, subprocess, tempfile
 from pathlib import Path
 
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 KEEP = Path(tempfile.gettempdir()) / "sjc-sculta"
 
@@ -27,7 +28,7 @@ def solid(script):
         q = g["nodes"][i]
         if "matrix" in q: M = M @ np.array(q["matrix"], float).reshape(4, 4).T
         else:
-            assert "rotation" not in q or np.allclose(q["rotation"], (0, 0, 0, 1)); L = np.eye(4); L[:3, :3] = np.diag(q.get("scale", (1, 1, 1))); L[:3, 3] = q.get("translation", (0, 0, 0)); M = M @ L
+            L = np.eye(4); L[:3, :3] = Rotation.from_quat(q.get("rotation", (0, 0, 0, 1))).as_matrix() * np.array(q.get("scale", (1, 1, 1))); L[:3, 3] = q.get("translation", (0, 0, 0)); M = M @ L
         for p in g["meshes"][q["mesh"]]["primitives"] if "mesh" in q else ():
             V = read(p["attributes"]["POSITION"]) @ M[:3, :3].T + M[:3, 3]; T = read(p["indices"]).reshape(-1, 3).astype(int); W = V[T].reshape(-1, 3); N = np.cross(W[1::3] - W[::3], W[2::3] - W[::3]); a = np.linalg.norm(N, axis=1); ok = a > 1e-9; N = (N[ok] / a[ok, None]).repeat(3, 0); W = W.reshape(-1, 3, 3)[ok].reshape(-1, 3)
             up = lambda v: np.c_[v[:, 0], -v[:, 2], v[:, 1]]  # the file is Y-up

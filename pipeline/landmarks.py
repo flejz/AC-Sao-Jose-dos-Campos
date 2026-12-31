@@ -203,7 +203,8 @@ def flor_do_ype(k, P):
 
 def matriz(k, P):
     """Igreja Matriz: pale blue with white trim. The front looks east, under a square bell tower with an eight-sided clock storey and a blue dome."""
-    y0, y = k.base(P); c, o = np.array([-1305.6, -2187.4]), np.array([.964, -.265]); e = np.array([.265, .964]); line = lambda g=0.0: k.outline(P, c, e, o, g); cut, glass, white = [], [], []
+    P = shapely.Polygon([(-1336.69, -2168.54), (-1297.34, -2180.39), (-1302.36, -2198.22), (-1341.33, -2186.44)])  # nave and front block, which are mapped apart
+    y0, y = k.base(P); c, o = np.array([-1298.96, -2188.16]), np.array([.964, -.265]); e = np.array([.265, .964]); line = lambda g=0.0: k.outline(P, c, e, o, g); cut, glass, white = [], [], []
     for box_, arch, l, spot in k.walls(P, c, e, o, 12):
         n = max(3, int(l // 4.6)); st = l / n
         for i in range(n):
