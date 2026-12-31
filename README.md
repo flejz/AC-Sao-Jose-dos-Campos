@@ -23,6 +23,10 @@ In the order they run:
 5. `mesh.py` builds the ground, bridges, markings, buildings, trees and lamps (`surface.py` and `textures.py` support it). `skin.py` gives them photo surfaces, and can re-skin finished models in a minute.
 6. `export.py` assembles the track, and patches a local copy of the traffic mode to run on it.
 
+`solids.py` turns [Sculta](https://github.com/wrong-nebula/sculta) scripts into parts for landmarks (the `sculta` program must be on the PATH). `detail.py`, `fronts.py` and `survey.py` add what is known street by street in the areas modelled in full detail, now the city centre.
+
+To build, compare with real photos and install, use `tools/` or the skills in `.claude/skills/`.
+
 `kn5.py` reads and writes the game's model format. To check results without the game: `simulate.py`, `sim_all.sh` and `scan.sh` run the
 traffic, `routes.py` proves the main routes connect, `render.py` renders the models in Blender, `plot.py` draws the lanes, and `overlay.py` draws them over an aerial photo.
 

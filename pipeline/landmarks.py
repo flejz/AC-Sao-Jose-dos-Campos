@@ -4,14 +4,14 @@ import shapely
 from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
-import network
+import network, solids
 from buildings import at, cap, from_box, wall
 from facades import font, png, sign_sheet, window, worn, write
 
 N, C = 8, 256  # cells per side of the painted sheet, pixels per cell
 COLOURS = dict(white=(238, 238, 234), cream=(240, 226, 190), ochre=(228, 178, 98), peach=(222, 176, 140), blue=(24, 112, 200), navy=(34, 60, 92), dark=(48, 48, 50), red=(200, 34, 40), grey=(176, 178, 180), lightblue=(176, 204, 226), slate=(70, 84, 128), yellow=(238, 204, 110),
                orange=(226, 120, 40), green=(34, 92, 66), steel=(200, 204, 208), brick=(150, 84, 62), stone=(206, 190, 160), glass=(40, 58, 74), clay=(178, 92, 60), gold=(250, 206, 40))
-CELLS = {k: i for i, k in enumerate(("tower_stripe", "tower_glass", "deck", "arch", "gate", "church", "door", "city_hall", "hotel", "bands", "mall_glass", "round", "office", "shopfront", "belfry", "ward"))}
+CELLS = {k: i for i, k in enumerate(("tower_stripe", "tower_glass", "deck", "arch", "gate", "church", "door", "city_hall", "hotel", "bands", "mall_glass", "round", "office", "shopfront", "belfry", "ward", "mural"))}
 ORDER = list(COLOURS)
 
 
@@ -39,13 +39,15 @@ def sheet():
         elif name == "office": R(0, 0, C, C, (220, 218, 210)); W(0, 70, 256, 110, panes=6, curtain=0); R(0, 180, C, 190, (170, 168, 160))
         elif name == "shopfront": R(0, 0, C, C, (230, 200, 160)); R(8, 30, C - 8, C, (78, 66, 50)); [R(i, 30, i + 5, C, (180, 150, 90)) for i in range(8, C, 60)]; [R(14 + 60 * i, 150, 60 + 60 * i, 210, tuple(int(v) for v in rng.uniform(110, 210, 3) * (1, .8, .5))) for i in range(4)]
         elif name == "ward": R(0, 0, C, C, (236, 234, 226)); R(0, 214, C, C, (60, 130, 150)); W(44, 66, 168, 100, panes=4, frame=(244, 244, 244))
+        elif name == "mural":  # mosaic of coloured pieces
+            q = rng.uniform(0, C, (90, 2)); gy, gx = np.mgrid[0:C, 0:C]; dist, near = cKDTree(q).query(np.c_[gx.ravel(), gy.ravel()], k=2); pal = np.array([(236, 224, 190), (228, 120, 96), (92, 168, 172), (240, 196, 90), (150, 120, 176), (96, 140, 90), (222, 160, 170)]); a = pal[near[:, 0] % 7]; a[dist[:, 1] - dist[:, 0] < 2.2] = (110, 104, 100); img.paste(Image.fromarray(a.reshape(C, C, 3).astype("u1")), (x, y))
     img = worn(img, 5, .5, False)
     img = img if isinstance(img, Image.Image) else Image.fromarray(np.asarray(img).astype("u1")); d = ImageDraw.Draw(img)
     for i, k in enumerate(ORDER): x, y = i % N * C, (N - 1 - i // N) * C; d.rectangle((x, y, x + C - 1, y + C - 1), fill=COLOURS[k])
     return img
 
 
-SIGNS = {"vale": ("VALE SUL SHOPPING", (238, 238, 234), (200, 34, 40)), "renner": ("RENNER", (200, 34, 40), (255, 255, 255)), "rchlo": ("RCHLO", (40, 40, 42), (255, 255, 255)), "cinema": ("CINÉPOLIS", (30, 60, 140), (255, 255, 255)), "colinas": ("COLINAS SHOPPING", (238, 238, 234), (60, 66, 70)), "green": ("GREEN TOWER", (40, 58, 74), (240, 240, 240)),
+SIGNS = {"crista": ("IGREJA CRISTÃ EVANGÉLICA", (150, 84, 62), (250, 246, 240)), "carol": ("ÓTICAS CAROL", (39, 64, 143), (255, 255, 255)), "vale": ("VALE SUL SHOPPING", (238, 238, 234), (200, 34, 40)), "renner": ("RENNER", (200, 34, 40), (255, 255, 255)), "rchlo": ("RCHLO", (40, 40, 42), (255, 255, 255)), "cinema": ("CINÉPOLIS", (30, 60, 140), (255, 255, 255)), "colinas": ("COLINAS SHOPPING", (238, 238, 234), (60, 66, 70)), "green": ("GREEN TOWER", (40, 58, 74), (240, 240, 240)),
          "tulip": ("GOLDEN TULIP", (40, 48, 90), (250, 220, 120)), "center": ("CENTERVALE SHOPPING", (190, 194, 198), (60, 60, 64)), "ype": ("PADARIA FLOR DO YPÊ", (24, 112, 200), (255, 255, 255)), "posto": ("AUTO POSTO FLOR DE YPÊ", (24, 84, 170), (250, 206, 40)), "mercado": ("MERCADO MUNICIPAL", (222, 164, 74), (90, 50, 20)), "hosp": ("HOSPITAL MUNICIPAL", (236, 234, 226), (30, 90, 120)),
          "hall": ("PREFEITURA MUNICIPAL", (240, 236, 224), (40, 60, 90)), "camara": ("CÂMARA MUNICIPAL", (220, 218, 210), (40, 50, 60)), "dimas": ("CATEDRAL SÃO DIMAS", (232, 214, 172), (90, 70, 40)), "pav": ("PAVILHÃO DE EXPOSIÇÕES", (150, 84, 62), (245, 240, 230)), "c": ("C", (190, 194, 198), (200, 34, 40)), "terminal": ("TERMINAL CENTRAL", (24, 92, 62), (255, 255, 255))}
 
@@ -91,6 +93,25 @@ class Kit:
     def bar(self, c, d, a, b, y0, y1, colour):
         """Box centred on c: a half long along d, b half wide."""
         c, d = np.asarray(c, float), np.asarray(d, float); r = np.array([-d[1], d[0]]); self.plain(shapely.Polygon([c - d * a - r * b, c + d * a - r * b, c + d * a + r * b, c - d * a + r * b]), y0, y1, colour)
+
+    def gable(self, P, y, rise, colour, over=.5):
+        """Clay roof with two slopes along the longer side of the footprint, and gable ends in the wall colour."""
+        c = shapely.get_coordinates(P.minimum_rotated_rectangle.exterior)[:4]; c = np.roll(c, -1, 0) if np.hypot(*(c[1] - c[0])) < np.hypot(*(c[2] - c[1])) else c; L, W = np.hypot(*(c[1] - c[0])), np.hypot(*(c[2] - c[1])); d, r = (c[1] - c[0]) / L, (c[2] - c[1]) / W; m = c.mean(0); a, b = L / 2 + over, W / 2 + over; f = lambda i, j, h: np.array([[*(m + d * i + r * j)[:1], h, (m + d * i + r * j)[1]]])
+        for s in (1, -1):
+            n = np.array([[r[0] * s * rise, b, r[1] * s * rise]]) / np.hypot(b, rise); w = np.hypot(b, rise) / 4; e, g = (-a, a) if s > 0 else (a, -a); self.B.add(("clay", "VIS", 1, 0), f(g, b * s, y), f(e, b * s, y), f(e, 0, y + rise), f(g, 0, y + rise), [np.array([v]) for v in ((0, w), (L / 4, w), (L / 4, 0), (0, 0))], n)
+            u = np.array([self.colour(colour)]); t = (a - over) * s; self.B.add(("marks", "VIS", 1, 0), f(t, -b * s, y), f(t, b * s, y), f(t, 0, y + rise - .15), f(t, 0, y + rise - .15), [u] * 4, np.array([[d[0] * s, 0, d[1] * s]])); self.B.add(("marks", "VIS", 1, 0), f(t, b * s, y), f(t, -b * s, y), f(t, 0, y + rise - .15), f(t, 0, y + rise - .15), [u] * 4, np.array([[-d[0] * s, 0, -d[1] * s]]))
+        return m, d, r, L, W
+
+    def place(self, script, c, e, o, y):
+        """Put a Sculta part on the map: its x runs to the right along the wall for someone facing it, y into the building, z up. Materials are colour names."""
+        x = -np.asarray(e)
+        for name, (v, n, t) in solids.solid(script).items():
+            w = lambda q: np.c_[q[:, 0] * x[0] - q[:, 1] * o[0], q[:, 2], q[:, 0] * x[1] - q[:, 1] * o[1]]
+            self.m.add(("marks", "VIS", 1, 0), w(v) + [c[0], y, c[1]], w(n), np.tile(self.colour(name), (len(v), 1)), t)
+
+    def outline(self, P, c, e, o, grow=0.0):
+        """Footprint in the coordinates of place(), as text for a script."""
+        q = shapely.get_coordinates(shapely.geometry.polygon.orient(P.buffer(grow, join_style="mitre"), 1).exterior)[:-1] - c; q = np.c_[q @ -np.asarray(e), q @ -np.asarray(o)]; a = np.roll(q, -1, 0); q = q if (q[:, 0] * a[:, 1] - a[:, 0] * q[:, 1]).sum() > 0 else q[::-1]; return "[" + ",".join(f"({i:.3f},{j:.3f})" for i, j in q) + "]"
 
     def tube(self, c, r, y0, y1, colour, top=None, sides=16):
         a = np.arange(sides) * 2 * np.pi / sides; P = shapely.Polygon(np.c_[np.cos(a), np.sin(a)] * r + c); self.plain(P, y0, y1, colour) if top is None else self.cone(c, r, top, y0, y1, colour, sides)
@@ -215,27 +236,82 @@ def pavilhao(k, P):  # not visible in any free street photo; brick like the rest
 
 
 def mario_covas(k, P):
-    """Old town hall on Praça Afonso Pena: yellow, one tall storey with paired pilasters, and a clock tower with a dome over the door."""
-    y0, y = k.base(P); k.plain(P, y0 - .6, y + 1.0, "ochre", False, True); k.plain(P.buffer(-.08, join_style="mitre"), y + 1.0, y + 7.0, "yellow", False, True); k.plain(P.buffer(.35, join_style="mitre"), y + 7.0, y + 7.45, "cream"); k.plain(P.buffer(.02, join_style="mitre"), y + 7.45, y + 8.6, "yellow", "clay")
-    F = k.fronts(P, 7)
-    for n_, (c, e, o, w) in enumerate(F[:5]):
-        bays = max(1, int(w // 4.4))
-        for j in range(bays + 1):
-            for f in (-.32, .32): k.bar(c + e * ((j - bays / 2) * w / bays * .96 + f) + o * .12, e, .17, .16, y + 1.0, y + 7.0, "cream")
+    """Old town hall on Praça Afonso Pena: yellow, one tall storey with tall windows between paired pilasters, and a clock tower with a dome over the door."""
+    y0, y = k.base(P); k.plain(P.buffer(-1.2), y0 - .6, y + .1, "ochre", False, True); c, e, o, w = max(k.fronts(P, 20), key=lambda f: f[3]); line = lambda g=0.0: k.outline(P, c, e, o, g); n = 7; step = (w - 1.2) / n
+    walls = []  # every wall long enough for windows: middle, turn and number of bays, in the coordinates of the main front
+    A, D, L, d, nn = k.ring(P)
+    for a, b, l, q, m in zip(A, D, L, d, nn[:, [0, 2]]):
+        if l > 5: v = (a + b) / 2 - c; walls.append((v @ -e, v @ -o, np.degrees(np.arctan2(-q @ -o, -q @ -e)), l, m @ o > .99))
+    cut, glass, trim = [], [], []
+    for x, z, turn, l, main in walls:
+        t = np.radians(turn); u, inn = np.array([np.cos(t), np.sin(t)]), np.array([-np.sin(t), np.cos(t)]); bays = n if main else max(1, int((l - 1) // 4.4)); s = (l - 1.2) / bays
         for j in range(bays):
-            q = c + e * ((j + .5 - bays / 2) * w / bays * .96)
-            if n_ == 0 and j == bays // 2: continue
-            k.bar(q + o * .02, e, .75, .1, y + 2.2, y + 5.4, "cream"); k.bar(q + o * .06, e, .6, .1, y + 2.35, y + 5.2, "dark" if j % 3 else "ochre")
-    c, e, o, w = F[0]; bays = max(1, int(w // 4.4)); c = c + e * ((bays // 2 + .5 - bays / 2) * w / bays * .96); k.bar(c + o * .5, e, 2.9, .7, y0 - .5, y + 9.4, "yellow"); k.bar(c + o * .62, e, 3.2, .75, y + 9.4, y + 9.9, "cream"); k.bar(c + o * 1.22, e, .95, .06, y + .9, y + 4.6, "dark")
-    for f in (-2.4, -1.7, 1.7, 2.4): k.bar(c + e * f + o * 1.25, e, .2, .18, y + .9, y + 8.6, "cream")
-    for s in range(5): k.bar(c + o * (1.5 + .35 * (4 - s)), e, 2.0, .35, y0 - .5, y + .18 * (s + 1), "grey")
-    t = c - o * 1.2; k.bar(t, e, 2.1, 2.1, y + 8.6, y + 14.2, "yellow"); k.bar(t, e, 2.45, 2.45, y + 14.2, y + 14.7, "cream"); k.bar(t + o * 2.12, e, .8, .05, y + 11.2, y + 12.8, "white"); k.bar(t + o * 2.16, e, .06, .05, y + 11.9, y + 12.6, "dark")
-    for a in (-1, 1):
-        for g in (-1, 1): k.cone(t + e * 2.1 * a + o * 2.1 * g, .28, .03, y + 14.7, y + 16.6, "cream", 8)
-    k.tube(t, 1.85, y + 14.7, y + 15.5, "cream"); k.dome(t, 1.95, y + 15.5, 2.3, "ochre"); k.tube(t, .4, y + 17.7, y + 18.8, "cream", sides=8); k.cone(t, .45, .03, y + 18.8, y + 20.6, "ochre", 8)
+            if main and j == n // 2: continue
+            q = np.array([x, z]) + u * (j + .5 - bays / 2) * s; g = lambda a, b, h, dep, up: f"box({a},{b},{h},rot=(0,0,{turn:.2f}),at=({(q + inn * dep)[0]:.3f},{(q + inn * dep)[1]:.3f},{up}))"
+            cut.append(g(1.3, .9, 3.2, 0, 3.75)); glass.append(g(1.4, .06, 3.3, .32, 3.75)); trim += [g(1.75, .34, .22, .02, 5.5), g(1.7, .4, .16, .02, 2.05), g(.07, .1, 3.2, .27, 3.75), g(1.3, .1, .07, .27, 4.5)]
+        for j in range(bays + 1):
+            for f in (-.36, .36):
+                q = np.array([x, z]) + u * np.clip((j - bays / 2) * s + f, -l / 2 + .25, l / 2 - .25); trim += [g(.36, .36, 5.3, -.02, 3.95), g(.5, .5, .3, -.02, 1.35), g(.52, .5, .28, -.02, 6.7)]
+    script = f"""
+body = extrude2d({line()}, -0.6, 8.7) | cut([{",".join(cut)}]) | mat("yellow")
+foot = extrude2d({line(.14)}, -0.6, 1.1) | mat("ochre")
+glass = union([{",".join(glass)}]) | mat("glass")
+trim = union([{",".join(trim)}]) | mat("cream")
+c1 = extrude2d({line(.3)}, 6.9, 7.15) | mat("cream")
+c2 = extrude2d({line(.55)}, 7.15, 7.45) | mat("cream")
+c3 = extrude2d({line(.18)}, 8.6, 8.85) | mat("cream")
+porch = box(6.4, 1.6, 9.2, at=(0, -0.2, 4.0)) | cut(box(1.9, 1.4, 3.7, at=(0, -0.7, 2.75))) | cut(cyl(0.95, 1.4, segs=24, axis=y), at=(0, -0.7, 4.6)) | mat("yellow")
+door = box(2, .1, 4.7, at=(0, -.25, 3.2)) | mat("dark")
+cols = [cyl(0.24, 5.6, segs=16) | move(x, -1.25, 3.9) for x in [-2.7, -1.75, 1.75, 2.7]] | add([box(.68, .68, .35, at=(x, -1.25, 1.1)) for x in [-2.7, -1.75, 1.75, 2.7]]) | add([box(.66, .66, .3, at=(x, -1.25, 6.8)) for x in [-2.7, -1.75, 1.75, 2.7]]) | mat("cream")
+beam = box(6.9, 1.9, .55, at=(0, -.55, 7.2)) | mat("cream")
+pediment = extrude2d([(-3.6, 0), (3.6, 0), (0, 1.75)], -0.9, 0.9) | rot(90, 0, 0) | move(0, -.6, 7.45) | mat("cream")
+steps = [box(4.6 - .1 * i, .4 * (5 - i), .19, at=(0, -1 - .2 * (5 - i), .1 + .19 * i)) for i in range(5)] | mat("grey")
+tower = box(4.4, 4.4, 6.6, at=(0, 2.0, 11.4)) | cut(box(1.1, .6, 1.9, at=(-1.05, -.2, 9.9))) | cut(box(1.1, .6, 1.9, at=(1.05, -.2, 9.9))) | bevel(vertical, .18) | mat("yellow")
+slits = box(3.4, .06, 2.0, at=(0, .02, 9.9)) | mat("glass")
+belt = box(4.9, 4.9, .3, at=(0, 2, 11.3)) | add(box(5.2, 5.2, .35, at=(0, 2, 14.75))) | add(box(4.8, 4.8, .2, at=(0, 2, 15.0))) | mat("cream")
+dial = cyl(.92, .16, segs=32, axis=y) | move(0, -.24, 13.0) | mat("cream")
+face = cyl(.78, .2, segs=32, axis=y) | move(0, -.25, 13.0) | mat("white")
+hands = box(.07, .24, .62, at=(0, -.26, 13.28)) | add(box(.45, .24, .07, at=(.2, -.26, 13.0))) | mat("dark")
+drum = cyl(1.85, 1.1, segs=16) | move(0, 2, 15.6) | mat("yellow")
+dome = revolve([(0, 0), (2.05, 0), (2.0, .55), (1.72, 1.25), (1.2, 1.85), (.5, 2.2), (0, 2.25)], segs=24) | move(0, 2, 16.15) | mat("ochre")
+top = cyl(.45, 1.0, segs=12) | move(0, 2, 18.8) | add(revolve([(0, 0), (.55, 0), (.3, .45), (.08, .8), (.05, 1.9), (0, 1.95)], segs=12) | move(0, 2, 19.3)) | mat("cream")
+pins = [revolve([(0, 0), (.3, 0), (.2, .35), (.28, .6), (.1, 1.0), (.04, 1.7), (0, 1.75)], segs=10) | move(x, z, 15.1) for (x, z) in [(-2.05, -.05), (2.05, -.05), (-2.05, 4.05), (2.05, 4.05)]] | mat("cream")
+"""
+    k.place(script, c, e, o, y)
 
 
-WHAT = {238085157: mario_covas, 217478039: vale_sul, 217479895: colinas, 338552105: green_tower, 338552107: tulip, 218661752: centervale, 642606579: flor_do_ype, 255230496: matriz, 255230494: mercado, 238081362: city_hall, 217497122: hospital, 487981079: dimas, 217889410: camara, 316616326: pavilhao}
+def igreja_crista(k, P):
+    """Igreja Cristã Evangélica: red walls with white-framed pointed windows, a gable to the street and a small spire."""
+    y0, y = k.base(P); k.plain(P, y0 - .6, y + 1.1, "grey", False, True); k.plain(P.buffer(-.04, join_style="mitre"), y + 1.1, y + 7.2, "brick", False); m, d, r, L, W = k.gable(P, y + 7.2, 3.6, "brick")
+    for c, e, o, w in k.fronts(P, 6)[:3]:
+        n = max(2, int(w // 2.6))
+        for j in range(n):
+            q = c + e * ((j + .5 - n / 2) * w / n); k.bar(q + o * .02, e, .55, .1, y + 1.8, y + 4.6, "white"); k.bar(q + o * .05, e, .38, .1, y + 1.95, y + 4.5, "dark"); k.cone(q + o * .02, .55, .02, y + 4.6, y + 5.6, "white", 4)
+        k.bar(c + o * .06, e, w / 2, .08, y + 6.6, y + 7.2, "white")
+    c, e, o, w = k.fronts(P, 6)[0]; k.sign("crista", c + o * .2, e, o, y + 5.75, min(w * .8, 9), .7); k.bar(c - o * 1.5, e, .7, .7, y + 9.5, y + 11.4, "white"); k.cone(c - o * 1.5, .9, .03, y + 11.4, y + 15, "white", 4)
+
+
+def sao_benedito(k, P):
+    """Igreja de São Benedito: plain white colonial church, clay roof, square tower at the corner towards Praça Afonso Pena."""
+    y0, y = k.base(P); k.plain(P, y0 - .6, y + .8, "grey", False, True); k.plain(P.buffer(-.04, join_style="mitre"), y + .8, y + 8.4, "white", False); k.plain(P.buffer(.3, join_style="mitre"), y + 8.4, y + 8.7, "cream"); k.gable(P, y + 8.7, 3.4, "white")
+    for c, e, o, w in k.fronts(P, 10)[:4]:
+        n = max(3, int(w // 4.2))
+        for j in range(n):
+            q = c + e * ((j + .5 - n / 2) * w / n)
+            for lo, hi in ((1.6, 3.4), (5.0, 6.9)): k.bar(q + o * .02, e, .7, .1, y + lo - .15, y + hi + .15, "stone"); k.bar(q + o * .05, e, .5, .1, y + lo, y + hi, "navy")
+    t = np.array([-1213.5, -1541.0]); e = np.array([.985, -.17]); k.bar(t, e, 2.9, 2.9, y0 - .5, y + 13.0, "white"); k.bar(t, e, 3.25, 3.25, y + 13.0, y + 13.35, "cream")
+    for a, o in ((e, np.array([-e[1], e[0]])), (np.array([-e[1], e[0]]), e)):
+        for s in (1, -1): k.bar(t + o * s * 2.92, a, .55, .05, y + 9.6, y + 11.8, "dark")
+    k.cone(t, 4.5, .05, y + 13.35, y + 15.6, "clay", 4); k.bar(t, e, .06, .06, y + 15.4, y + 17.2, "dark"); k.bar(t, e, .45, .06, y + 16.4, y + 16.55, "dark")
+
+
+def mural(k, P):
+    """Seventeen-storey cream block over Óticas Carol; its blind side carries the big mosaic mural."""
+    y0, y = k.base(P); top = y + 4.2 + 16 * 3; L = k.ring(P)[2]; k.plain(P.buffer(-.05), y0 - .6, top, "cream", "grey", True); k.bays(P, y + 4.2, top, "office", 6, 3, edges=[v > 12 for v in L]); k.bays(P.buffer(.03, join_style="mitre"), y + 5, top - 1, "mural", 6, 6, edges=[5 < v < 8.5 for v in k.ring(P.buffer(.03, join_style="mitre"))[2]])
+    for c, e, o, w in k.fronts(P, 5)[:3]: k.bar(c + o * .1, e, w / 2, .12, y + 2.9, y + 4.2, "navy"); k.sign("carol", c + o * .25, e, o, y + 3.0, min(w * .8, 7), 1.0)
+
+
+WHAT = {217690611: igreja_crista, 265355733: sao_benedito, 217481072: mural, 238085157: mario_covas, 217478039: vale_sul, 217479895: colinas, 338552105: green_tower, 338552107: tulip, 218661752: centervale, 642606579: flor_do_ype, 255230496: matriz, 255230494: mercado, 238081362: city_hall, 217497122: hospital, 487981079: dimas, 217889410: camara, 316616326: pavilhao}
 
 
 def build(info, G, main_pts, B, m):

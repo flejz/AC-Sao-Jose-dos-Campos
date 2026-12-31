@@ -25,7 +25,7 @@ FAR = 1500
 IDENTITY = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 # material: texture, ambient, diffuse, specular, alpha tested, drawn on top of the road
 MATERIALS = {"asphalt": ("asphalt", .32, .32, .06, 0, 0), "walk": ("walk", .3, .3, .03, 0, 0), "grass": ("grass", .3, .3, 0, 0, 0), "yard": ("yard", .3, .3, .02, 0, 0), "concrete": ("concrete", .3, .3, .04, 0, 0),
-             "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "plaza": ("walk", .3, .3, .02, 0, 0), "bike": ("red", .32, .32, .02, 0, 0), "kerb": ("concrete", .3, .3, .03, 0, 0), "zebra": ("white", .3, .28, .05, 0, 0), "steel": ("metal", .42, .42, .25, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
+             "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "plaza": ("walk", .3, .3, .02, 0, 0), "bike": ("red", .32, .32, .02, 0, 0), "kerb": ("concrete", .3, .3, .03, 0, 0), "zebra": ("white", .3, .28, .05, 0, 0), "ac": ("white", .3, .3, .05, 0, 0), "steel": ("metal", .42, .42, .25, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
              "shed": ("shed", .32, .32, .05, 0, 0), "pole": ("pole", .3, .3, .02, 0, 0), "sign_pole": ("metal", .24, .24, .1, 0, 0), "black": ("black", .3, .3, .1, 0, 0), "paint": ("paint", .32, .32, .08, 0, 0), "red": ("red", .32, .32, .03, 0, 1),
              **{k: (k, .34, .32, .06, 0, 0) for k in ("walls", "towers", "shops", "names", "green")}, "fences": ("fences", .34, .32, .02, 1, 0), "cars": ("cars", .34, .34, .25, 1, 0), "wear": ("wear", .3, .3, .02, 2, 1), "arrows": ("arrows", .34, .34, .1, 2, 1), "wires": ("wires", .3, .3, 0, 2, 0),
              **{f"sig_{c}_{p}": (f"sig_{c}", .12, .1, .1, 0, 0) for c in "ryg" for p in "ab"}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b", "palm", "ipe")}, "spray": ("tree_a", .36, .3, 0, 1, 0), "bloom": ("ipe", .36, .3, 0, 1, 0), "frond": ("palm", .36, .3, 0, 1, 0), "bark": ("pole", .3, .3, .02, 0, 0)}
@@ -71,7 +71,10 @@ class Model:
             T = T[np.linalg.norm(g, axis=1) > 1e-5]
             mid = V[T].mean(1)
             lo_, hi_ = lod if isinstance(lod, tuple) else (0, lod or DRAW.get(mat, DRAW.get(prefix, FAR)))
-            cell = np.floor(mid[:, [0, 2]] / (TILE * 2 if lo_ else TILE)).astype(int)
+            size = TILE * 2 if lo_ >= 1000 else 125.0 if lo_ or hi_ <= 300 else TILE  # the game measures to the middle of a piece: near detail comes in small pieces, and every distance grows by the reach of one
+            if 0 < lo_ < 1000: lo_ += size * .7
+            if hi_: hi_ += size * .7
+            cell = np.floor(mid[:, [0, 2]] / size).astype(int)
             _, inv = np.unique(cell, axis=0, return_inverse=True)
             for t in np.split(np.argsort(inv.ravel(), kind="stable"), np.cumsum(np.bincount(inv.ravel()))[:-1]):
                 for s in range(0, len(t), 21000):
@@ -472,7 +475,7 @@ def trees(data, G, road, walk, feet, main_pts, avenue, rows, box_, m):
     big = detail.squares(str(data), box_)  # old trees of the squares
     if big is not None: shapely.prepare(big); h = np.where(shapely.contains_xy(big, *q.T), h * 1.75, h)
     near = cKDTree(avenue).query(q)[0] < 45
-    if near.sum() and box_[2] - box_[0] < 6000: plant(q[near], y[near], h[near], a[near], kind[near], m); far = 90.0  # in full detail areas the trees along the streets are solid ones, flat ones only take over in the distance
+    if near.sum() and box_[2] - box_[0] < 6000: plant(q[near], y[near], h[near], a[near], kind[near], m); far = 95.0  # in full detail areas the trees along the streets are solid ones, flat ones only take over in the distance
     else: near[:] = False; far = 0
     for name, sel in (("tree_a", kind < .42), ("tree_b", (kind >= .42) & (kind < .84)), ("palm", (kind >= .84) & (kind < .95)), ("ipe", kind >= .95)):
         for turn in (0, np.pi / 3, 2 * np.pi / 3):
@@ -500,12 +503,12 @@ def plant(q, y, h, turn, kind, m, close=95):
                 for u0, u1, P0, P1 in ((0, .5, A, B), (.5, 1, B, C)): sprays["frond"].append((P0 - s, P1 - s, P1 + s, P0 + s, (u0, u1), [0, 1.0, 0]))
             continue
         wide = k < .42; ipe = k >= .95; H = size * (1.12 if wide else .95); fork = H * (.36 if wide else .3); R = H * (.62 if wide else .36); C = np.r_[p[0], y0 + H * (.76 if wide else .64), p[1]]; V = H * (.24 if wide else .35)
-        base, top = np.r_[p[0], y0, p[1]], np.r_[p[0] + rng.uniform(-.2, .2), y0 + fork, p[1] + rng.uniform(-.2, .2)]; limbs.append((base, top, .045 * H, .032 * H))
-        for b in range(5): f = a + b * 2 * np.pi / 5 + rng.uniform(-.3, .3); limbs.append((top, C + [np.cos(f) * R * .62, rng.uniform(-.25, .35) * V, np.sin(f) * R * .62], .02 * H, .008 * H))
-        lobes = [(np.r_[np.cos(f) * R * v, rng.uniform(-.45, .55) * V, np.sin(f) * R * v], rng.uniform(.42, .62)) for f, v in zip(a + np.arange(6) * 1.05 + rng.uniform(-.35, .35, 6), rng.uniform(.4, .78, 6))] + [(np.r_[0, V * .55, 0], .6)]  # a crown is a heap of uneven bunches, not a ball
+        base, top = np.r_[p[0], y0, p[1]], np.r_[p[0] + rng.uniform(-.2, .2), y0 + fork, p[1] + rng.uniform(-.2, .2)]; limbs.append((base, top, .03 * H, .021 * H))
+        for b in range(5): f = a + b * 2 * np.pi / 5 + rng.uniform(-.3, .3); limbs.append((top, C + [np.cos(f) * R * .62, rng.uniform(-.25, .35) * V, np.sin(f) * R * .62], .013 * H, .004 * H))
+        lobes = [(np.r_[np.cos(f) * R * v, rng.uniform(-.45, .55) * V, np.sin(f) * R * v], rng.uniform(.42, .62)) for f, v in zip(a + np.arange(8) * .785 + rng.uniform(-.3, .3, 8), rng.uniform(.4, .8, 8))] + [(np.r_[0, V * .55, 0], .6)]  # a crown is a heap of uneven bunches, not a ball
         for o, big in lobes:
-            for e in rng.normal(size=(4, 3)):
-                e /= np.linalg.norm(e); e[1] = abs(e[1]) * .9 - .25; c = C + o + e * [R * big * .5, V * big * .7, R * big * .5]; w = R * big * rng.uniform(.55, .85) * (1 if wide else 1.25); nn = e + rng.normal(0, .5, 3); nn /= np.linalg.norm(nn); s = np.cross(nn, [.3, .1, 1.0]); s /= np.linalg.norm(s); t = np.cross(s, nn); light = (o + e * R * .3) / R * .5 + [0, .7, 0]
+            for e in rng.normal(size=(5, 3)):
+                e /= np.linalg.norm(e); e[1] = abs(e[1]) * .9 - .25; c = C + o + e * [R * big * .5, V * big * .7, R * big * .5]; w = R * big * rng.uniform(.65, .95) * (1 if wide else 1.25); nn = e + rng.normal(0, .5, 3); nn /= np.linalg.norm(nn); s = np.cross(nn, [.3, .1, 1.0]); s /= np.linalg.norm(s); t = np.cross(s, nn); light = (o + e * R * .3) / R * .5 + [0, .7, 0]
                 sprays["bloom" if ipe else "spray"].append((c - s * w - t * w, c + s * w - t * w, c + s * w + t * w, c - s * w + t * w, int(rng.integers(4)), light / np.linalg.norm(light)))
     for name, parts in sprays.items():
         A, B, C, D = (np.array([x[k] for x in parts]) for k in range(4)); n = np.array([x[5] for x in parts], float)
@@ -586,7 +589,7 @@ if __name__ == "__main__":
     avenue = thin(np.vstack([l["p"][:, :2] for l in L if not l["connector"] and 1.9 < l["road"]["rank"] < 4.6]), 5)
     if net["region"] == "centro": avenue = np.vstack([avenue, detail.shopping(str(data), net)])
     lots = [p for k, p in areas(data) if k == 5]; special = areas(data) + detail.areas(str(data), net["region"])
-    known = survey.facts("buildings"); fronts.prepare(known); houses = [(n, survey.apply(t, known.get(str(n))), q) for n, t, q in footprints(data, net, main_pts)]
+    known = survey.facts("buildings"); houses = [(n, survey.apply(t, known.get(str(n))), q) for n, t, q in footprints(data, net, main_pts)]
     if len(sys.argv) > 4: houses = [h for h in houses if box_[0] < h[2][0, 0] < box_[2] and box_[1] < h[2][0, 1] < box_[3]]
     models = {k: Model(k) for k in {"land": ("ground", "structures"), "city": ("city", "green", "furniture")}.get(part, ("ground", "structures", "city", "green", "furniture"))}
     if part != "city":
@@ -607,7 +610,7 @@ if __name__ == "__main__":
         street.road_paint(L, walk, items); street.parked(L, detail.crossings(str(data), net["region"], net), items)
         divider(net, G, road, items)
         lamps = street.poles(L, road, items, detail.points(str(data), net["region"], "object--support--utility-pole"))
-        sheets["cars"] = street.car_sheet(); sheets["surveyed"] = fronts.sheet()
+        sheets["cars"] = street.car_sheet(); sheets |= fronts.sheets()
         sheets |= street.signs(L, net, buildings.named_places(data, info, main_pts, box_, landmarks.WHAT), road, items)
         for k, img in sheets.items():
             TEXTURES[f"{k}.png"] = tex.png(np.asarray(img)); MATERIALS.setdefault(k, (k, .34, .32, .06, 0, 0))
