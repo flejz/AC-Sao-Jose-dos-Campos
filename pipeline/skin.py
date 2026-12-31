@@ -126,7 +126,7 @@ def facades(jobs):
         with ProcessPoolExecutor(min(4, len(todo))) as pool:  # each takes about 1.5 GB for the largest sheets
             for k, made in zip(todo, pool.map(facade, *zip(*(jobs[k] for k in todo)))): part = where[k].with_suffix(f".{os.getpid()}"); part.write_bytes(pickle.dumps(made)); part.replace(where[k])
     for f in where.values(): os.utime(f)
-    for f in sorted(KEPT.glob("*.pkl"), key=lambda f: -f.stat().st_mtime)[60:]: f.unlink(missing_ok=True)
+    for f in sorted(KEPT.glob("*.pkl"), key=lambda f: -f.stat().st_mtime)[max(60, 2 * len(jobs)):]: f.unlink(missing_ok=True)
     print(f"facade pictures: {len(todo)} made, {len(jobs) - len(todo)} kept"); return {k: pickle.loads(f.read_bytes()) for k, f in where.items()}
 
 
