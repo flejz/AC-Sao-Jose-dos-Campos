@@ -538,8 +538,9 @@ if __name__ == "__main__":
         lamps = street.poles(L, road, items, detail.points(str(data), net["region"], "object--support--utility-pole"))
         sheets |= found; sheets["cars"] = street.car_sheet(); sheets |= fronts.sheets() | fronts.shopfront.sheets()
         sheets |= street.signs(L, net, buildings.named_places(data, info, main_pts, box_, landmarks.WHAT), road, items)
-        for k, img in sheets.items():
-            TEXTURES[f"{k}.png"] = tex.png(np.asarray(img)); MATERIALS.setdefault(k, (k, .34, .32, .06, 0, 0))
+        fronts.shopfront._sheets.clear()  # 64 MB each: let go of every sheet as soon as it is packed
+        for k in list(sheets):
+            img = sheets.pop(k); TEXTURES[f"{k}.png"] = tex.png(np.asarray(img)); MATERIALS.setdefault(k, (k, .34, .32, .06, 0, 0))
         pickle.dump({"lamps": lamps, "pits": n, "box": box_, "road": road}, open(out / "scene.pkl", "wb"))
     (out / "models").mkdir(exist_ok=True)
     for k, m in models.items():
