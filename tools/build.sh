@@ -1,0 +1,15 @@
+#!/bin/bash
+# Build an area from map data to an installable track: tools/build.sh AREA [roads|models]
+# "models" keeps the roads of the last build, which is enough after changes to buildings, trees or surfaces.
+AREA=$1; . "$(dirname "$0")/env.sh"; mkdir -p "$OUT/models"; cd "$PIPE" || exit 1; D=$WORK/data; set -o pipefail
+if [ "$2" != models ]; then
+  { "$PY" network.py $D $OUT $AREA && "$PY" heights.py $D $OUT && "$PY" lanes.py $OUT && "$PY" sweep_points.py $OUT; } > $OUT/roads.log 2>&1 || { echo "ROADS FAILED"; tail -5 $OUT/roads.log; exit 1; }
+  grep -E "chains, km|surveyed|largest gap|lanes \(" $OUT/roads.log
+fi
+rm -f $OUT/models/*.kn5
+"$PY" -u mesh.py $D $OUT land > $OUT/land.log 2>&1 & a=$!; "$PY" -u mesh.py $D $OUT city > $OUT/city.log 2>&1 & b=$!
+wait $a || { echo "LAND FAILED"; tail -5 $OUT/land.log; kill $b; exit 1; }; wait $b || { echo "CITY FAILED"; tail -5 $OUT/city.log; exit 1; }
+grep -hE "kn5|trees|poles|missing| s$" $OUT/land.log $OUT/city.log
+"$PY" export.py $OUT $WORK/ref/sp $DIST || exit 1
+"$PY" "$REPO/tools/check_starts.py" $OUT $DIST
+"$BLENDER" -b --factory-startup -P sweep.py -- $OUT 2>&1 | grep -E 'SWEEP|Error|Traceback' > $OUT/sweep.log; grep -vE "largest at|sizes" $OUT/sweep.log | cut -c1-330

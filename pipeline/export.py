@@ -13,7 +13,8 @@ from PIL import Image, ImageDraw
 
 # build folder name: track folder, mode folder, track name, mode name
 VARIANTS = {"slice": ("sjc_estrada_velha", "sjc_transito_livre", "São José dos Campos: Estrada Velha", "São José dos Campos: trânsito livre"),
-            "routes": ("sjc_rodovias", "sjc_rodovias_livre", "São José dos Campos: rodovias e Estrada Velha", "São José dos Campos: rodovias com trânsito")}
+            "routes": ("sjc_rodovias", "sjc_rodovias_livre", "São José dos Campos: rodovias e Estrada Velha", "São José dos Campos: rodovias com trânsito"),
+            "centro": ("sjc_centro", "sjc_centro_livre", "São José dos Campos: Centro", "São José dos Campos: Centro com trânsito")}
 
 SURFACES = [("ROAD", .98, 1, "", 0, 0, 0), ("CALCADA", .92, 1, "", 0, 0, 0), ("GUIA", .92, 1, "kerb.wav", 1.3, .4, .6), ("GRASS", .62, 0, "grass.wav", 0, .2, .5)]
 

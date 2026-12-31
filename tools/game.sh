@@ -1,0 +1,20 @@
+#!/bin/bash
+# tools/game.sh AREA install        copy the last build into the game
+# tools/game.sh AREA play [CAR]     start the game on it and leave it open
+# tools/game.sh AREA views          photograph every view of survey/AREA/views.json in game, next to the real photo, and measure FPS
+AREA=$1; . "$(dirname "$0")/env.sh"; T=$GAME/content/tracks/$TRACK; M=$GAME/extension/lua/new-modes/$MODE
+[ -n "$TRACK" ] && [ -n "$MODE" ] || exit 1
+open() { powershell -NoProfile -c "if(Get-Process acs -EA SilentlyContinue){exit 0}else{exit 1}"; }
+run() { pwsh -NoProfile -File "$REPO/tools/game.ps1" -Track $TRACK -Mode $MODE -Game $GAME "$@"; }
+case $2 in
+install) open && { echo "FAILED: the game is open"; exit 1; }
+  [ -f "$DIST/content/tracks/$TRACK/models.ini" ] && [ -f "$DIST/extension/lua/new-modes/$MODE/mode.lua" ] || { echo "FAILED: no complete build in $DIST"; exit 1; }
+  rm -rf "$T" "$M"; cp -r "$DIST/content" "$DIST/extension" "$GAME/" && diff -rq "$DIST/content/tracks/$TRACK" "$T" && diff -rq "$DIST/extension/lua/new-modes/$MODE" "$M" && echo "installed $TRACK";;
+play) run ${3:+-Car $3};;
+views) [ "$3" = wheel-is-clear ] || { echo "Ask first: this opens the game. Run it only after the player says it is fine now: tools/game.sh $AREA views wheel-is-clear"; exit 1; }; open && { echo "FAILED: the game is open"; exit 1; }
+  S=$OUT/views; mkdir -p "$S"; rm -f "$S"/*.jpg
+  "$PY" "$REPO/tools/pairs.py" lua "$REPO/survey/$AREA/views.json" "$S/" "$OUT/heights.pkl" > "$S/probe.lua" || exit 1
+  trap 'cp "$DIST/extension/lua/new-modes/$MODE/mode.lua" "$M/mode.lua"' EXIT; cat "$S/probe.lua" >> "$M/mode.lua"
+  run -Views; "$PY" "$REPO/tools/pairs.py" sheet "$REPO/survey/$AREA/views.json" "$S/";;
+*) sed -n 2,4p "$0"; exit 1;;
+esac

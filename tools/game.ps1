@@ -1,0 +1,34 @@
+# Starts Assetto Corsa on one of our tracks. -Views waits for the view test and closes the game; otherwise the game stays open for the player.
+# race.ini is put back as it was. In a view test the steering wheel is switched off first (keyboard input, no force feedback) in controls.ini,
+# because a wheel that moves by itself can hurt someone. -Dry shows that change without starting anything.
+param([Parameter(Mandatory)]$Track,[Parameter(Mandatory)]$Mode,[Parameter(Mandatory)]$Game,$Car='hd_vwjettacup',$Skin='01',[switch]$Views,[switch]$Dry,$Seconds=240)
+$ErrorActionPreference='Stop'
+if (Get-Process acs,iRacingSim* -ErrorAction SilentlyContinue) { 'FAILED: a sim is already open'; exit 1 }
+if (-not (Get-Process steam -ErrorAction SilentlyContinue)) { 'FAILED: Steam is not running'; exit 1 }
+$doc=[Environment]::GetFolderPath('MyDocuments')+'\Assetto Corsa'; $ini="$doc\cfg\race.ini"; $before=[IO.File]::ReadAllBytes($ini)
+function Set-IniValue($text,$sec,$key,$val){ $m=[regex]::Match($text,"(?ms)^\[$sec\][^\r\n]*\r?\n.*?(?=^\[|\z)"); if(-not $m.Success){ return $text+"`r`n[$sec]`r`n$key=$val`r`n" }
+  $b=$m.Value; if($b -match "(?m)^$key="){ $b=[regex]::Replace($b,"(?m)^$key=[^\r\n]*","$key=$val") } else { $b=[regex]::Replace($b,"^\[$sec\][^\r\n]*","[$sec]`r`n$key=$val") }
+  $text.Substring(0,$m.Index)+$b+$text.Substring($m.Index+$m.Length) }
+$r=[regex]::Replace([IO.File]::ReadAllText($ini),'(?ms)^\[(REMOTE|SESSION_\d+)\].*?(?=^\[|\z)','')
+$r+="`r`n[REMOTE]`r`nACTIVE=0`r`n[SESSION_0]`r`nNAME=Practice`r`nTYPE=1`r`nDURATION_MINUTES=600`r`nSPAWN_SET=PIT`r`n"   # never join the last online server
+foreach($kv in @(@('RACE','TRACK',$Track),@('RACE','CONFIG_TRACK',''),@('RACE','CARS','1'),@('RACE','MODEL',$Car),@('RACE','__CM_CUSTOM_MODE',$Mode),@('CAR_0','SKIN',$Skin),@('REPLAY','ACTIVE','0'),@('BENCHMARK','ACTIVE','0'))){ $r=Set-IniValue $r $kv[0] $kv[1] $kv[2] }
+$ctl="$doc\cfg\controls.ini"; $kept="$ctl.sjc-before-test"
+if (Test-Path $kept) { Copy-Item $kept $ctl -Force; Remove-Item $kept; 'wheel settings of an interrupted test put back' }
+$c=[IO.File]::ReadAllText($ctl); foreach($kv in @(@('HEADER','INPUT_METHOD','KEYBOARD'),@('STEER','FF_GAIN','0'),@('FF_TWEAKS','MIN_FF','0'))){ $c=Set-IniValue $c $kv[0] $kv[1] $kv[2] }
+foreach($s in 'FF_ENHANCEMENT'){ foreach($k in 'CURBS','ROAD','SLIPS','ABS'){ $c=Set-IniValue $c $s $k '0' } }
+$safe=$c -match '(?m)^INPUT_METHOD=KEYBOARD\s*$' -and $c -notmatch '(?m)^(FF_GAIN|MIN_FF|CURBS|ROAD|SLIPS|ABS)=(?!0\s*$)'
+if ($Dry) { "wheel off in a test: $safe"; Compare-Object ([IO.File]::ReadAllLines($ctl)) ($c -split "\r?\n") | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" }; exit 0 }
+if ($Views -and -not $safe) { 'FAILED: could not switch the wheel off, not starting'; exit 1 }
+$log="$doc\logs\custom_shaders_patch.log"; $p=$null
+try {
+  if ($Views) { Copy-Item $ctl $kept; [IO.File]::WriteAllText($ctl,$c) }
+  [IO.File]::WriteAllText($ini,$r); $p=Start-Process "$Game\acs.exe" -WorkingDirectory $Game -PassThru; Start-Sleep 25
+  if ($Views) { for($i=25; $i -lt $Seconds; $i+=3){ Start-Sleep 3; $p.Refresh(); if($p.HasExited -or (Select-String -Path $log -Pattern 'SJCDONE' -Quiet)){break} } } else { Start-Sleep 15 }
+  $p.Refresh(); if ($p.HasExited) { "FAILED: the game closed, code $($p.ExitCode)"; exit 1 }
+  "running, peak memory $([int]($p.PeakWorkingSet64/1MB)) MB"
+} finally {
+  if ($Views -and $p -and -not $p.HasExited) { Stop-Process -Id $p.Id -Force; Start-Sleep 2 }
+  [IO.File]::WriteAllBytes($ini,$before)
+  if (Test-Path $kept) { Copy-Item $kept $ctl -Force; Remove-Item $kept }
+}
+if ($Views) { Select-String -Path $log -Pattern 'SJCFPS|SJCSHOT|SJCDONE|⛔|Lua.*error' | ForEach-Object { $_.Line.Substring([Math]::Min(28,$_.Line.Length)) } }

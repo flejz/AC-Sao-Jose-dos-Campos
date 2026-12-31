@@ -14,12 +14,15 @@ from pyproj import Transformer
 from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
 
+import survey
+
 LAT0, LON0 = -23.20, -45.875
 STEP = 3.0
 _TM = Transformer.from_crs("EPSG:4326", f"+proj=tmerc +lat_0={LAT0} +lon_0={LON0} +k=1 +ellps=GRS80 +units=m", always_xy=True)
 
 # south, west, north, east
-REGIONS = {"slice": (-23.1960, -45.8930, -23.1690, -45.8310), "routes": (-23.3050, -45.9650, -23.1050, -45.7350)}
+REGIONS = {"slice": (-23.1960, -45.8930, -23.1690, -45.8310), "routes": (-23.3050, -45.9650, -23.1050, -45.7350),
+           "centro": (-23.1925, -45.8985, -23.1700, -45.8720)}  # small area where a new look is proved before the whole city gets it
 # districts of "routes" where every street is kept whole: the city centre with Vila Adyana and Jardim Esplanada
 DISTRICTS = [(-23.2130, -45.9080, -23.1760, -45.8690)]
 # districts where all roads with traffic are kept, and other streets only near them: Zona Sul
@@ -94,8 +97,9 @@ def load(path, region):
     pos = {d["id"]: (x, z) for d, x, z in zip(ids, X, Z)}
     inside = {d["id"] for d in ids if s <= d["lat"] <= n and w <= d["lon"] <= e}
     tags = {d["id"]: d["tags"] for d in ids if d.get("tags")}
-    assumed, ways = Counter(), []
+    assumed, ways = Counter(), []; known = survey.facts("streets")
     for d in data:
+        if d["type"] == "way": d["tags"] = survey.apply(d["tags"], known.get(str(d["id"])))
         if d["type"] != "way" or d["tags"].get("area") == "yes" or d["tags"].get("access") == "private" or "motorroad:proposed" in d["tags"]:
             continue
         nodes = d["nodes"][::-1] if d["tags"].get("oneway") == "-1" else d["nodes"]
@@ -114,7 +118,7 @@ def load(path, region):
         ways = _corridor(ways, pos)
     near = cKDTree([pos[k] for q in ways if q["road"]["main"] for k in _dense_nodes(q, pos)]) if any(q["road"]["main"] for q in ways) else None
     mains = {k for q in ways if q["road"]["main"] for k in q["nodes"]}
-    whole = [_box(a) for a in DISTRICTS] if region == "routes" else []
+    whole = [_box(a) for a in DISTRICTS] if region != "slice" else []
     keep = []
     for q in ways:
         if q["road"]["main"]:
