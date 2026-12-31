@@ -68,7 +68,7 @@ class Kit:
         return A, D, L, d, np.c_[d[:, 1], np.zeros(len(d)), -d[:, 0]]
 
     def base(self, P):
-        r = shapely.get_coordinates(P.exterior); y = self.G(*r.T); return float(y.min()), float(y[np.argmin(self.reach.query(r)[0])])
+        r = shapely.get_coordinates(P.exterior); y = self.G(*r.T); return float(self.G(*shapely.get_coordinates(shapely.segmentize(P.exterior, 3)).T).min()) - .4, float(y[np.argmin(self.reach.query(r)[0])])
 
     def colour(self, k):
         i = ORDER.index(k); return (i % N + .5) / N, (N - 1 - i // N + .5) / N
@@ -221,8 +221,8 @@ def matriz(k, P):
     for x in (-6.2, 6.2):  # the front is mapped in short pieces, so its windows are set by hand
         for low in (2.6, 7.4): cut.append(f"(box(1.15,1.4,1.7,at=(0,0,.85)) | add(cyl(.575,1.4,segs=20,axis=y),at=(0,0,1.7)) | move({x},.2,{low}))"); glass.append(f"box(1.3,.06,2.5,at=({x},.62,{low + 1.15}))"); white += [f"box(1.7,.7,.18,at=({x},.1,{low - .1}))", f"box(1.75,.7,.2,at=({x},.1,{low + 2.55}))"] + [f"box(.2,.6,2.4,at=({x + g},.1,{low + 1.2}))" for g in (-.72, .72)]
     script = f"""
-body = extrude2d({line()}, -0.6, 12) | cut([{",".join(cut)}]) | mat("paleblue")
-foot = extrude2d({line(.12)}, -0.6, 1.5) | mat("grey")
+body = extrude2d({line()}, {y0 - y - .6:.2f}, 12) | cut([{",".join(cut)}]) | mat("paleblue")
+foot = extrude2d({line(.12)}, {y0 - y - .6:.2f}, 1.5) | mat("grey")
 glass = union([{",".join(glass)}]) | mat("glass")
 trim = union([{",".join(white)}]) | mat("white")
 band = extrude2d({line(.14)}, 6.2, 6.5) | mat("white")
@@ -264,8 +264,8 @@ def mercado(k, P):
         trim += [box_(1.5, 1.5, 8.6, f * (l / 2 - .7), .7, 4.2) for f in (-1,)]
         trim += [box_(st * 1.15, .5, .9, 0, .1, 7.9), box_(st * .7, .45, .7, 0, .1, 8.6)]
     script = f"""
-body = extrude2d({line()}, -0.6, 7.3) | cut([{",".join(cut)}]) | mat("cream")
-foot = extrude2d({line(.1)}, -0.6, 1.3) | cut([{",".join(v for v in cut if v.startswith("(box(2.700"))}]) | mat("apricot")
+body = extrude2d({line()}, {y0 - y - .6:.2f}, 7.3) | cut([{",".join(cut)}]) | mat("cream")
+foot = extrude2d({line(.1)}, {y0 - y - .6:.2f}, 1.3) | cut([{",".join(v for v in cut if v.startswith("(box(2.700"))}]) | mat("apricot")
 dark = union([{",".join(dark)}]) | mat("dark")
 trim = union([{",".join(trim)}]) | mat("apricot")
 c1 = extrude2d({line(.28)}, 6.5, 6.75) | mat("apricot")
@@ -287,8 +287,8 @@ def biblioteca(k, P):
         trim += [box_(.6, .28, 8.4, f * (l / 2 - .3), 0, 4.4) for f in (-1, 1)] + [box_(l * .62, .9, .2, 0, -.4, 4.55), box_(l * .62, .14, .12, 0, -.78, 5.45)] + [box_(.13, .13, .8, u, -.78, 5.0) for u in np.arange(-l * .3, l * .3, .34)] + [box_(l * .3, .3, .7, 0, .05, 10.0)]
     pins = ",".join(f"({x:.2f},{z:.2f})" for *_, l, spot in k.walls(P, c, e, o, 5) for x, z in (spot(-l / 2 + .4, .3), spot(-l * .16, .3), spot(l * .16, .3)))
     script = f"""
-body = extrude2d({line()}, -0.6, 9.6) | cut([{",".join(cut)}]) | mat("cream")
-foot = extrude2d({line(.08)}, -0.6, .45) | mat("grey")
+body = extrude2d({line()}, {y0 - y - .6:.2f}, 9.6) | cut([{",".join(cut)}]) | mat("cream")
+foot = extrude2d({line(.08)}, {y0 - y - .6:.2f}, .45) | mat("grey")
 glass = union([{",".join(glass)}]) | mat("steel")
 trim = union([{",".join(trim)}]) | mat("ochre")
 c1 = extrude2d({line(.2)}, 4.2, 4.4) | mat("ochre")
@@ -348,8 +348,8 @@ def mario_covas(k, P):
             for f in (-.36, .36):
                 q = np.array([x, z]) + u * np.clip((j - bays / 2) * s + f, -l / 2 + .25, l / 2 - .25); trim += [g(.36, .36, 5.3, -.02, 3.95), g(.5, .5, .3, -.02, 1.35), g(.52, .5, .28, -.02, 6.7)]
     script = f"""
-body = extrude2d({line()}, -0.6, 8.7) | cut([{",".join(cut)}]) | mat("yellow")
-foot = extrude2d({line(.14)}, -0.6, 1.1) | mat("ochre")
+body = extrude2d({line()}, {y0 - y - .6:.2f}, 8.7) | cut([{",".join(cut)}]) | mat("yellow")
+foot = extrude2d({line(.14)}, {y0 - y - .6:.2f}, 1.1) | mat("ochre")
 glass = union([{",".join(glass)}]) | mat("glass")
 trim = union([{",".join(trim)}]) | mat("cream")
 c1 = extrude2d({line(.3)}, 6.9, 7.15) | mat("cream")
@@ -397,8 +397,8 @@ def sao_benedito(k, P):
         trim += [box_(.6, .24, 8.6, f * (l / 2 - .3), 0, 4.2) for f in (-1, 1)]
     t = np.array([-1213.5, -1541.0]) - c; x, z = t @ -np.asarray(e), t @ -np.asarray(o)
     script = f"""
-body = extrude2d({line()}, -0.6, 8.6) | cut([{",".join(cut)}]) | mat("white")
-foot = extrude2d({line(.08)}, -0.6, .7) | mat("grey")
+body = extrude2d({line()}, {y0 - y - .6:.2f}, 8.6) | cut([{",".join(cut)}]) | mat("white")
+foot = extrude2d({line(.08)}, {y0 - y - .6:.2f}, .7) | mat("grey")
 glass = union([{",".join(glass)}]) | mat("slate")
 trim = union([{",".join(trim)}]) | mat("stone")
 eaves = extrude2d({line(.4)}, 8.45, 8.75) | mat("cream")
@@ -456,8 +456,8 @@ def presbiteriana(k, P):
         trim += [box_(.5, .4, 6.6, (i - n / 2) * st, -.1, 3.2) for i in range(n + 1)]
     x = w / 2 - 2.4
     k.place(f"""
-body = extrude2d({line()}, -0.6, 7.4) | cut([{",".join(cut)}]) | mat("cream")
-foot = extrude2d({line(.08)}, -0.6, .8) | mat("grey")
+body = extrude2d({line()}, {y0 - y - .6:.2f}, 7.4) | cut([{",".join(cut)}]) | mat("cream")
+foot = extrude2d({line(.08)}, {y0 - y - .6:.2f}, .8) | mat("grey")
 glass = union([{",".join(glass)}]) | mat("slate")
 trim = union([{",".join(trim)}]) | mat("stone")
 tower = box(4.2, 4.2, 15.6, at=({x:.2f}, 1.6, 7.2)) | cut(box(1.0, 9, 2.0, at=({x:.2f}, 1.6, 12.0))) | cut(cyl(.5, 9, segs=14, axis=y), at=({x:.2f}, 1.6, 13.0)) | cut(box(9, 1.0, 2.0, at=({x:.2f}, 1.6, 12.0))) | cut(cyl(.5, 9, segs=14, axis=x), at=({x:.2f}, 1.6, 13.0)) | mat("cream")
@@ -471,8 +471,8 @@ def igreja_listrada(k, P):
     """Cream church with red stripes on its curved parapet, an arched red gate and a stepped tower."""
     y0, y = k.base(P); c, e, o, w = max(k.fronts(P, 6), key=lambda f: f[3]); line = lambda g=0.0: k.outline(P, c, e, o, g); x = -w / 2 + 1.9
     k.place(f"""
-body = extrude2d({line()}, -0.6, 6.2) | cut(box(2.6, 1.0, 2.6, at=(1.2, 0, 1.25))) | cut(cyl(1.3, 1.0, segs=24, axis=y), at=(1.2, 0, 2.55)) | cut(box(1.2, 1.0, 1.0, at=(-2.2, 0, 3.4))) | mat("cream")
-foot = extrude2d({line(.07)}, -0.6, 1.1) | cut(box(2.6, 2, 3, at=(1.2, 0, .8))) | mat("red")
+body = extrude2d({line()}, {y0 - y - .6:.2f}, 6.2) | cut(box(2.6, 1.0, 2.6, at=(1.2, 0, 1.25))) | cut(cyl(1.3, 1.0, segs=24, axis=y), at=(1.2, 0, 2.55)) | cut(box(1.2, 1.0, 1.0, at=(-2.2, 0, 3.4))) | mat("cream")
+foot = extrude2d({line(.07)}, {y0 - y - .6:.2f}, 1.1) | cut(box(2.6, 2, 3, at=(1.2, 0, .8))) | mat("red")
 gate = box(2.7, .1, 4.0, at=(1.2, .3, 1.9)) | mat("red")
 glass = box(1.3, .06, 1.1, at=(-2.2, .3, 3.4)) | mat("glass")
 stripes = [box({w - 4.4:.2f}, .2, .16, at=(1.9, -.02, 4.9 + .35 * i)) for i in range(4)] | mat("red")

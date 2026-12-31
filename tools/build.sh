@@ -15,4 +15,5 @@ grep -hE "kn5|trees|poles|missing| s$" $OUT/land.log $OUT/city.log
 { "$PY" export.py $OUT $WORK/ref/sp $DIST && "$PY" "$REPO/tools/check_starts.py" $OUT $DIST; } > $OUT/export.log 2>&1 & a=$!
 "$PY" "$REPO/tools/check_road_clear.py" $OUT > $OUT/clear.log 2>&1 & b=$!
 "$BLENDER" -b --factory-startup -P sweep.py -- $OUT 2>&1 | grep -E 'SWEEP|Error|Traceback' > $OUT/sweep.log & c=$!
-wait $a; bad=$?; wait $b $c; cat $OUT/export.log; cut -c1-260 $OUT/clear.log; grep -vE "largest at|sizes" $OUT/sweep.log | cut -c1-330; exit $bad
+"$PY" "$REPO/tools/check_floating.py" $OUT $D $AREA > $OUT/floating.log 2>&1 & d=$!
+wait $a; bad=$?; wait $b $c $d; head -12 $OUT/floating.log | cut -c1-160; cat $OUT/export.log; cut -c1-260 $OUT/clear.log; grep -vE "largest at|sizes" $OUT/sweep.log | cut -c1-330; exit $bad

@@ -111,8 +111,9 @@ def trimmed(number, tags, q, road, stats):
     P = Polygon(q)
     if not P.is_valid or P.area < 30:
         return None
-    if road.intersects(P):
-        b = P.bounds; P = P.difference(shapely.clip_by_rect(road, b[0] - 5, b[1] - 5, b[2] + 5, b[3] + 5).buffer(1.0)); stats["trimmed at a road"] += 1
+    drawn = str(number) in fronts_.shopfront.survey(); room = 0.0 if drawn else 2.0  # metres of footway kept clear; walls drawn from photos keep their length
+    if shapely.dwithin(road, P, room) if room else road.intersects(P):
+        b = P.bounds; P = P.difference(shapely.clip_by_rect(road, b[0] - 5, b[1] - 5, b[2] + 5, b[3] + 5).buffer(room or .5)); stats["set back from a road"] += 1
         P = max(shapely.get_parts(P), key=lambda q: q.area, default=None)
         if P is None or P.area < 25 or P.geom_type != "Polygon":
             return None
@@ -132,7 +133,7 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
         P = trimmed(number, t, q, road, stats)
         if P is None: continue
         rng = np.random.default_rng(number % 2 ** 32); c = q.mean(0); h, how = height(number, t, P.area, seen, dsm, rng); stats[how] += 1
-        ring = shapely.get_coordinates(P.exterior); gy = G(ring[:, 0], ring[:, 1]); y0 = gy.min() - .6; base = max(gy[np.argmin(reach.query(ring)[0])], gy.max() - .6 * h)  # ground floor level with the street, not with the top of the slope
+        ring = shapely.get_coordinates(P.exterior); gy = G(ring[:, 0], ring[:, 1]); y0 = G(*shapely.get_coordinates(shapely.segmentize(P.exterior, 3)).T).min() - 1; base = max(gy[np.argmin(reach.query(ring)[0])], gy.max() - .6 * h)  # ground floor level with the street, not with the top of the slope
         feet.append(P); kind = t.get("building", "yes"); near = reach.query(c)[0] < 130; pre, hide = "1WALL" if near else "VIS", 1500 if h > 15 else 800
         A, C = ring[:-1], ring[1:]; d = C - A; L = np.hypot(*d.T); ok = L > .05; A, C, d, L = A[ok], C[ok], d[ok], L[ok]; n = np.c_[d[:, 1], np.zeros(len(d)), -d[:, 0]] / L[:, None]
         info.append([P, base, h, number, number in special])  # last: open to the street, no wall in front
