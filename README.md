@@ -1,10 +1,11 @@
 # São José dos Campos for Assetto Corsa
 
-A drivable map of real São José dos Campos roads, with traffic. Work in progress: the first area loads and
-runs in the game with traffic, but there is no download yet.
+A drivable map of the real streets of São José dos Campos, Brazil, with traffic. The city centre is being finished first, shop by shop,
+before the rest of the city gets the same care. Work in progress: it runs in the game, but there is no download yet.
 
-There are two builds:
+There are three builds:
 
+- **City centre** (`centro`): the streets around Praça Afonso Pena in full detail, with 879 buildings drawn from street photos.
 - **Estrada Velha** (`slice`): the train station, Av. Sebastião Gualberto, Av. Juscelino Kubitschek past Morro do Regaço
   and the Hospital Municipal, and back to the Dutra, with the streets around it.
 - **Whole city** (`routes`): every street of the centre, the main roads of Zona Sul, the Dutra across the city, Tamoios, Carvalho Pinto, both ends of Estrada Velha, and Jorge Zarur
@@ -25,6 +26,8 @@ In the order they run:
 
 `solids.py` turns [Sculta](https://github.com/wrong-nebula/sculta) scripts into parts for landmarks (the `sculta` program must be on the PATH). `detail.py`, `fronts.py` and `survey.py` add what is known street by street in the areas modelled in full detail, now the city centre.
 
+`tools/street_names.py`, `street_photos.py`, `street_items.py` and `street_draw.py` are for drawing the shop fronts of a street from photos. The `survey-street` skill explains the steps.
+
 To build, compare with real photos and install, use `tools/` or the skills in `.claude/skills/`.
 
 `kn5.py` reads and writes the game's model format. To check results without the game: `simulate.py`, `sim_all.sh` and `scan.sh` run the
@@ -36,9 +39,10 @@ The city centre is modelled in much more detail than the rest, as its own small 
 
 - Street widths are measured between the buildings on both sides where the map allows it.
 - About 600 building fronts have storeys, colours and signs read from street photos of 2021 and later. Some signs may be misread, or belong to the shop next door. Buildings no photo shows borrow the look of a neighbour and carry no sign.
-- Around Praça Afonso Pena the walls of 25 buildings are drawn one by one from photos of 2021 to 2024, with their logos, canopies, shutters and windows (`survey/centro/fronts.json`). Signs nobody can read in the photos show plain bars instead of a made-up name. Where the wordmarks come from: `assets/logos/SOURCES.md`.
+- 879 buildings on the shopping streets are drawn wall by wall from photos, most of them from 2021, with their signs, canopies, shutters and windows (`survey/centro/fronts.json`). Shops that changed since then show what was there. Signs nobody can read show plain bars instead of a made-up name. What stands behind the glass is guessed from the sign: a counter in a snack bar, clothes in a clothes shop. Where the wordmarks come from: `assets/logos/SOURCES.md`.
+- Some streets have no usable photos, so their shops are not drawn: part of the pedestrian Rua Sete de Setembro, Rua Francisco Rafael, Rua Castro Alves and a few others.
 - Crossings and traffic lights stand where they are mapped. Poles stand where photos show them, or at even distances where none are known.
-- Fifteen or so landmarks are modelled one by one.
+- About twenty landmarks are modelled one by one.
 
 For the rest of the city:
 
@@ -61,7 +65,7 @@ not in this repository, because the release carries no licence for them.
 
 Roads and buildings: © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
 
-Other buildings: [Overture Maps Foundation](https://overturemaps.org), from Google Open Buildings (CC BY 4.0) and Microsoft ML Buildings (ODbL).
+Other buildings: [Overture Maps Foundation](https://overturemaps.org), from Google Open Buildings (CC BY 4.0) and Microsoft ML Buildings (ODbL). Its places list ([CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/), partly from Foursquare, Apache 2.0) helped to read shop signs in the photos.
 
 Building heights: [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/) (CC BY 4.0), 2023, corrected against mapped floor counts.
 
