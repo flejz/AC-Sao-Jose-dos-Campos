@@ -5,6 +5,8 @@ from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
 import network, solids
+from scipy.spatial import Delaunay
+
 from buildings import at, cap, from_box, wall
 from facades import font, png, sign_sheet, window, worn, write
 
@@ -39,8 +41,19 @@ def sheet():
         elif name == "office": R(0, 0, C, C, (220, 218, 210)); W(0, 70, 256, 110, panes=6, curtain=0); R(0, 180, C, 190, (170, 168, 160))
         elif name == "shopfront": R(0, 0, C, C, (230, 200, 160)); R(8, 30, C - 8, C, (78, 66, 50)); [R(i, 30, i + 5, C, (180, 150, 90)) for i in range(8, C, 60)]; [R(14 + 60 * i, 150, 60 + 60 * i, 210, tuple(int(v) for v in rng.uniform(110, 210, 3) * (1, .8, .5))) for i in range(4)]
         elif name == "ward": R(0, 0, C, C, (236, 234, 226)); R(0, 214, C, C, (60, 130, 150)); W(44, 66, 168, 100, panes=4, frame=(244, 244, 244))
-        elif name == "mural":  # mosaic of coloured pieces
-            q = rng.uniform(0, C, (90, 2)); gy, gx = np.mgrid[0:C, 0:C]; dist, near = cKDTree(q).query(np.c_[gx.ravel(), gy.ravel()], k=2); pal = np.array([(236, 224, 190), (228, 120, 96), (92, 168, 172), (240, 196, 90), (150, 120, 176), (96, 140, 90), (222, 160, 170)]); a = pal[near[:, 0] % 7]; a[dist[:, 1] - dist[:, 0] < 2.2] = (110, 104, 100); img.paste(Image.fromarray(a.reshape(C, C, 3).astype("u1")), (x, y))
+        elif name == "mural":  # graffiti: coloured triangles with black outlines, full of white eyes, and a column of windows
+            u = 4; big = Image.new("RGB", (C * u, C * u)); g = ImageDraw.Draw(big); pal = [(186, 84, 124), (84, 164, 150), (212, 180, 92), (122, 92, 146), (206, 118, 92), (92, 128, 168), (206, 150, 172), (112, 164, 108)]
+            q = rng.uniform(0, C * u, (75, 2)); q = np.vstack([q + (a * C * u, b * C * u) for a in (-1, 0, 1) for b in (-1, 0, 1)])  # repeats without a seam
+            for s in Delaunay(q).simplices:
+                r = np.round(q[s] % (C * u)).astype(int); g.polygon([tuple(v) for v in q[s]], fill=pal[int(r.sum()) % 8], outline=(24, 22, 30), width=9)
+            for a, b, r in zip(*rng.uniform(0, C * u, (2, 110)), rng.uniform(20, 46, 110)):
+                for da in (-C * u, 0, C * u):
+                    for db in (-C * u, 0, C * u): g.ellipse((a + da - r, b + db - r, a + da + r, b + db + r), fill=(240, 240, 236), outline=(24, 22, 30), width=7); g.ellipse((a + da - 5, b + db - 5, a + da + 6, b + db + 6), fill=(24, 22, 30))
+            for b in (.12, .62):
+                x0, y0 = int(.56 * C * u), int(b * C * u); w, h = int(.22 * C * u), int(.23 * C * u); g.rectangle((x0, y0, x0 + w, y0 + h), fill=(232, 230, 222))
+                for a in range(3):
+                    for c in range(2): g.rectangle((x0 + 12 + a * w // 3, y0 + 12 + c * h // 2, x0 + (a + 1) * w // 3 - 4, y0 + (c + 1) * h // 2 - 4), fill=(62, 78, 92))
+            img.paste(big.resize((C, C), Image.LANCZOS), (x, y))
         elif name == "facets":  # orange and yellow triangles
             for i in range(4):
                 for j in range(4):
@@ -412,8 +425,8 @@ cross = box(.1, .1, 1.7, at=({x:.2f}, {z:.2f}, 16.4)) | add(box(.8, .1, .1, at=(
 
 
 def mural(k, P):
-    """Seventeen-storey cream block over Óticas Carol; its blind side carries the big mosaic mural."""
-    y0, y = k.base(P); top = y + 4.2 + 16 * 3; L = k.ring(P)[2]; k.plain(P.buffer(-.05), y0 - .6, top, "cream", "grey", True); k.bays(P, y + 4.2, top, "office", 6, 3, edges=[v > 12 for v in L]); k.bays(P.buffer(.03, join_style="mitre"), y + 5, top - 1, "mural", 6, 6, edges=[5 < v < 8.5 for v in k.ring(P.buffer(.03, join_style="mitre"))[2]])
+    """Seventeen-storey cream block over Óticas Carol; both narrow sides carry the big mural."""
+    y0, y = k.base(P); top = y + 4.2 + 16 * 3; L = k.ring(P)[2]; k.plain(P.buffer(-.05), y0 - .6, top, "cream", "grey", True); k.bays(P, y + 4.2, top, "office", 6, 3, edges=[v > 12 for v in L]); Q = P.buffer(.03, join_style="mitre"); _, _, L, _, n = k.ring(Q); k.bays(Q, y + 4.2, top, "mural", 6, 6, edges=(np.abs(n[:, 0]) > .9) & (L > 3))
     for c, e, o, w in k.fronts(P, 5)[:3]: k.bar(c + o * .1, e, w / 2, .12, y + 2.9, y + 4.2, "navy"); k.sign("carol", c + o * .25, e, o, y + 3.0, min(w * .8, 7), 1.0)
 
 

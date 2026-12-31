@@ -404,8 +404,8 @@
  },
  "659226236": {
   "building:levels": "3",
-  "facade": "bands",
-  "building:colour": "#d5d5cd",
+  "facade": "blank",
+  "building:colour": "#c9c7bf",
   "facade:trim": "#3a3c40",
   "shop:front": "open",
   "_photo": "912616309405746",
@@ -1953,8 +1953,8 @@
  },
  "238085158": {
   "building:levels": "4",
-  "facade": "bands",
-  "building:colour": "#e8e8e2",
+  "facade": "blank",
+  "building:colour": "#e8e4d6",
   "facade:trim": "#d81c2c",
   "sign": "SHOPPING CENTRO",
   "sign:back": "#e8e8e2",
