@@ -80,7 +80,13 @@ def areas(data, area):
         elif h == "cycleway": out["bike"].append((BIKE, LineString(p).buffer(1.35, cap_style="flat")))
         elif h in ("footway", "path", "steps") and t.get("footway") not in ("sidewalk", "crossing") and t.get("surface") not in ("sand", "dirt", "ground", "grass"): out["path"].append((WALK, polygon(p) if t.get("area") == "yes" else LineString(p).buffer(1.1, cap_style="flat")))
         elif t.get("leisure") == "playground" and closed(p): out["path"].append((7, polygon(p)))
+    if B := bays(data, area): P = shapely.union_all([LineString(p).buffer(2.4, cap_style="flat") for p in B]).buffer(6).buffer(-5.5); out["lot"].append((LOT, P))  # the ground between the bays of a bus terminal is paved too
     return [(k, q) for s in ("green", "plaza", "lot", "path", "bike") for k, P in out[s] for q in shapely.get_parts(P) if q.area > 6]
+
+
+def bays(data, area):
+    """Bus bays of the terminals, each as its line from the lane to the platform."""
+    D = load(data, area); return [p for _, k, t, p in D["osm"] if k == "way" and t.get("highway") == "service" and t.get("psv") == "yes" and t.get("access") == "no" and len(p) < 4 and np.hypot(*(p[-1] - p[0])) < 20] if D else []
 
 
 def points(data, area, *kinds):

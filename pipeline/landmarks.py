@@ -417,20 +417,9 @@ def mural(k, P):
     for c, e, o, w in k.fronts(P, 5)[:3]: k.bar(c + o * .1, e, w / 2, .12, y + 2.9, y + 4.2, "navy"); k.sign("carol", c + o * .25, e, o, y + 3.0, min(w * .8, 7), 1.0)
 
 
-BUS = """
-body = box(11.4, 2.5, 2.55, at=(0, 0, 1.72)) | bevel(vertical, .12) | mat("white")
-skirt = box(11.45, 2.55, .75, at=(0, 0, .95)) | mat("lime")
-nose = box(1.6, 2.56, 2.3, at=(-4.9, 0, 1.8)) | mat("lime")
-glass = box(10.9, 2.54, .95, at=(-.1, 0, 2.2)) | add(box(.1, 2.2, 1.35, at=(5.7, 0, 2.05))) | add(box(.1, 2.0, .8, at=(-5.7, 0, 2.3))) | mat("glass")
-bars = [box(.09, 2.57, .95, at=(-4.4 + 1.45 * i, 0, 2.2)) for i in range(7)] | mat("white")
-wheels = [cyl(.48, .3, segs=14, axis=y) | move(p, q, .48) for (p, q) in [(-3.4, -1.12), (-3.4, 1.12), (3.5, -1.12), (3.5, 1.12)]] | mat("dark")
-hubs = [cyl(.25, .32, segs=8, axis=y) | move(p, q, .48) for (p, q) in [(-3.4, -1.13), (-3.4, 1.13), (3.5, -1.13), (3.5, 1.13)]] | mat("steel")
-roof = box(3.0, 1.7, .25, at=(-1.5, 0, 3.1)) | mat("grey")
-"""
-
-
 def terminal(k, P):
-    """Terminal Central: teal canopy on posts under rows of green vaults, the sign on the edge, buses alongside and the light green water tower."""
+    """Terminal Central: teal canopy on posts under rows of green vaults, the sign on the edge, and the light green water tower.
+    Kiosks, benches, line boards and queue rails stand on the platform; the buses in the bays come from buses.py."""
     y0, y = k.base(P); r = shapely.get_coordinates(P.minimum_rotated_rectangle.exterior)[:4]; r = np.roll(r, -1, 0) if np.hypot(*(r[1] - r[0])) < np.hypot(*(r[2] - r[1])) else r; w = np.hypot(*(r[1] - r[0])); o = (r[0] - r[3]) / np.hypot(*(r[0] - r[3])); o = o if o[0] < 0 else -o; e = np.array([-o[1], o[0]]); c = r.mean(0) + o * np.hypot(*(r[2] - r[1])) / 2  # the long side towards Avenida São José
     line = lambda g=0.0: k.outline(P, c, e, o, g); q = shapely.get_coordinates(P.exterior) - c; X, Y = q @ -np.asarray(e), q @ -np.asarray(o); x0, x1, z0, z1 = X.min(), X.max(), Y.min(), Y.max()
     n = max(2, int(round((x1 - x0) / 6.4))); step = (x1 - x0) / n; inside = P.buffer(-1.2); posts = [(a, b) for a in np.arange(x0 + step / 2, x1, step) for b in np.arange(z0 + 2, z1, 7.5) if inside.contains(shapely.Point(c + -np.asarray(e) * a - np.asarray(o) * b))]
@@ -440,9 +429,20 @@ vaults = [cyl({step / 2 - .12:.2f}, {z1 - z0:.2f}, segs=20, axis=y) | scale(1, 1
 posts = [cyl(.16, 4.2, segs=8) | move(p, q, 2.1) for (p, q) in [{",".join(f"({a:.2f},{b:.2f})" for a, b in posts)}]] | mat("steel")
 floor = extrude2d({line(-.4)}, -.4, .2) | mat("grey")
 """
-    k.place(script, c, e, o, y); core = P.buffer(-6.5); [k.plain(g, y, y + 3.4, "lime", "grey") for g in shapely.get_parts(core) if g.area > 12]
+    k.place(script, c, e, o, y); xs = lambda z, g, m=0: [(a, z) for a in np.arange(x0 + g / 2 + m, x1 - g / 2, g) if inside.contains(shapely.Point(c + -np.asarray(e) * a - np.asarray(o) * z).buffer(1.0))]; mid = (z0 + z1) / 2; L = lambda q: "[" + ",".join(f"({a:.2f},{b:.2f})" for a, b in q) + "]"
+    seat, line_ = xs(mid - 4.2, 6.4) + xs(mid + 4.2, 6.4), xs(z0 + 3.0, 6.0) + xs(z1 - 3.0, 6.0)
+    k.place(f"""
+kiosks = [box(4.2, 2.8, 2.7, at=(a, b, 1.55)) for (a, b) in {L(xs(mid, 14.0))}] | mat("cream")
+shutters = [box(3.4, 2.86, 1.2, at=(a, b, 1.75)) for (a, b) in {L(xs(mid, 14.0))}] | mat("glass")
+bands = [box(4.4, 3.0, .45, at=(a, b, 3.1)) for (a, b) in {L(xs(mid, 14.0))}] | mat("teal")
+seats = [box(2.2, .42, .07, at=(a, b, .65)) | add(box(2.2, .06, .4, at=(a, b, .95))) for (a, b) in {L(seat)}] | mat("brick")
+legs = [box(.08, .36, .44, at=(a, b, .42)) for (a, b) in {L([(a + f, b) for a, b in seat for f in (-.9, .9)])}] | mat("steel")
+boards = [box(1.5, .08, .5, at=(a, b, 3.2)) for (a, b) in {L(line_)}] | mat("navy")
+hangers = [box(.04, .04, .7, at=(a, b, 3.75)) for (a, b) in {L([(a + f, b) for a, b in line_ for f in (-.6, .6)])}] | mat("steel")
+rails = [box(.05, 2.4, .05, at=(a, b, h)) for (a, b, h) in [{",".join(f"({a + 1.9:.2f},{b:.2f},{h})" for a, b in line_ for h in (.75, 1.15))}]] | mat("yellow")
+stands = [box(.06, .06, 1.0, at=(a, b, .68)) for (a, b) in {L([(a + 1.9, b + f) for a, b in line_ for f in (-1.17, 1.17)])}] | mat("yellow")
+""", c, e, o, y)
     for c_, e_, o_, w_ in k.fronts(P, 9)[:3]: k.sign("terminal", c_ + o_ * .06, e_, o_, y + 4.12, min(w_ * .8, 9), .6)
-    for f in (-.36, 0, .36): b = c + e * w * f + o * 3.4; k.place(BUS, b, e, o, float(k.G(*b[:, None])[0]))
     t = np.array([-1358.0, -2281.5]); g = float(k.G(*t[:, None])[0]); k.tube(t, 2.3, g, g + 9.5, "mint")
 
 
