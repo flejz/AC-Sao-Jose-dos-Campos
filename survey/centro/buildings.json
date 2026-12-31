@@ -1150,17 +1150,6 @@
   "shop:front": "glass",
   "_photo": "331838535557285"
  },
- "478141203": {
-  "building:levels": "2",
-  "facade": "windows",
-  "building:colour": "#f0dc9c",
-  "facade:trim": "#c89a40",
-  "sign": "Biblioteca Pública Cassiano Ricardo",
-  "sign:back": "#f0dc9c",
-  "sign:colour": "#4a3a20",
-  "shop:front": "none",
-  "_photo": "141989568318217"
- },
  "658818371": {
   "building:levels": "3",
   "facade": "windows",

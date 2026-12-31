@@ -60,7 +60,7 @@ def zebras(C, G, m):
     B.flush(); print(f"zebra crossings: {len(C)}")
 
 
-def parked(L, C, m):
+def parked(L, C, m, kit=None):
     """Cars parked along the kerb where the street is wide enough, clear of corners and crossings."""
     rng = np.random.default_rng(12); Q, D = [], []; near = cKDTree([c[0] for c in C]) if C else None
     for l in L:
@@ -73,7 +73,8 @@ def parked(L, C, m):
             q, d, r, _ = along(l["p"], t); q = q.copy(); q[:, :2] += r * off
             if near is not None: k = near.query(q[:, :2])[0] > 7.5; q, d = q[k], d[k]
             Q.append(q); D.append(d)
-    if Q: cars(np.vstack(Q), np.vstack(D), rng, m)
+    if Q and kit: import props; props.cars(kit, np.vstack(Q), np.vstack(D), rng)
+    elif Q: cars(np.vstack(Q), np.vstack(D), rng, m)
     print(f"cars parked at the kerb: {sum(map(len, Q))}")
 
 

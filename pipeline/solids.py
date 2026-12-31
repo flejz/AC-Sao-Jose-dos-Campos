@@ -35,9 +35,12 @@ def solid(script):
         for c in q.get("children", ()): walk(c, M)
 
     for i in g["scenes"][g.get("scene", 0)]["nodes"]: walk(i, np.eye(4))
-    return {k: (np.vstack([p[0] for p in v]), np.vstack([p[1] for p in v]), np.arange(sum(len(p[0]) for p in v)).reshape(-1, 3)) for k, v in parts.items()}
+    out = {}
+    for k, v in parts.items():
+        q, t = np.unique(np.round(np.hstack([np.vstack([p[0] for p in v]), np.vstack([p[1] for p in v])]), 4), axis=0, return_inverse=True); out[k] = (q[:, :3], q[:, 3:], t.reshape(-1, 3))  # corners with the same direction are stored once
+    return out
 
 
 if __name__ == "__main__":
     p = solid('a = box(2, 1, 3, at=(0, 0, 1.5)) | mat("yellow")\nb = box(1, 1, 1, at=(0, 5, .5)) | mat("dark")'); v, n, t = p["yellow"]
-    assert np.allclose(v.min(0), (-1, -.5, 0)) and np.allclose(v.max(0), (1, .5, 3)) and len(t) == 12 and np.allclose(p["dark"][0].mean(0), (0, 5, .5), atol=.3); print("ok")
+    assert len(v) == 24 and np.allclose(v.min(0), (-1, -.5, 0)) and np.allclose(v.max(0), (1, .5, 3)) and len(t) == 12 and np.allclose(p["dark"][0].mean(0), (0, 5, .5), atol=.01); print("ok")

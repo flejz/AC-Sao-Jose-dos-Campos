@@ -12,7 +12,7 @@ import shapely
 from scipy.spatial import Delaunay, cKDTree
 from shapely import LineString, Polygon
 
-import buildings, detail, facades, fronts, survey, heights, kn5, landmarks, network, skin, street
+import buildings, detail, facades, fronts, survey, heights, kn5, landmarks, network, props, skin, street
 import textures as tex
 from lanes import length, right, tangent
 from network import width
@@ -607,7 +607,7 @@ if __name__ == "__main__":
         street.fences(road, walk, info, lots, G, city)
         trees(data, G, road, walk, feet, main_pts, avenue, street.tree_rows(L), box_, models["green"])
         street.car_parks(lots, G, road, feet, box_, items)
-        street.road_paint(L, walk, items); street.parked(L, detail.crossings(str(data), net["region"], net), items)
+        street.road_paint(L, walk, items); zebra = detail.crossings(str(data), net["region"], net); kit = landmarks.Kit(None, items, G, None, {}) if zebra else None; street.parked(L, zebra, items, kit); props.furniture(kit, str(data), net, G, road, zebra)
         divider(net, G, road, items)
         lamps = street.poles(L, road, items, detail.points(str(data), net["region"], "object--support--utility-pole"))
         sheets["cars"] = street.car_sheet(); sheets |= fronts.sheets()
