@@ -115,7 +115,7 @@ def facade(png_bytes, seed):
     a = np.where(wall[..., None], a * (.6 + .4 * p)[..., None], a * .8)
     n = relief(gaussian_filter(wall.astype(float), 1.2) * 1.6 + q * wall * 1.2 + gaussian_filter(lum, 1) / 255 * 1.1, 1.6)
     g = gaussian_filter(glass.astype(float), .8); maps = np.dstack([.06 + .9 * g, .12 + .85 * g, .02 + .95 * g]) * 255
-    half = lambda v: np.asarray(Image.fromarray(np.clip(v, 0, 255).astype("u1")).resize((w // 2, h // 2), Image.BOX), float) if h > 4096 else v  # relief and shine need less detail than colour
+    half = lambda v: np.asarray(Image.fromarray(np.clip(v, 0, 255).astype("u1")).resize((w // 2, h // 2), Image.BOX), float) if h >= 4096 else v  # relief and shine need less detail than colour
     return dds(a), dds(half(n)), dds(half(maps))
 
 
