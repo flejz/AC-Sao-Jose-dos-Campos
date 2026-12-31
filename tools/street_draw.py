@@ -1,0 +1,81 @@
+"""Drafts of shop fronts (made with street_items.py): look at them, put them into the survey, find a place to photograph them from.
+
+python -X utf8 tools/street_draw.py draw AREA TAG [BUILDING ...]    every wall flat on WORK/drafts/flat_TAG_N.jpg; reports what does not fit and walls that are not there
+python -X utf8 tools/street_draw.py merge AREA TAG ...              into survey/AREA/fronts.json; buildings with a model of their own are skipped
+python -X utf8 tools/street_draw.py spots AREA BUILDING ...         camera places on the road for tools/look.sh
+"""
+import json,math,os,pickle,re,sys
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+import numpy as np
+ROOT = Path(__file__).resolve().parent.parent; WORK = Path(os.environ.get("SJC_WORK", "D:/ac-sjc")); DRAFTS = WORK / "drafts"  # one JSON file of fronts per street
+sys.path[:0]=[str(ROOT/'pipeline')]
+
+
+def job(a):
+    import shopfront; k,w,L=a; w=dict(w); w['items']=list(w['items'])
+    if 'part' in w: L=w['part'][1]-w['part'][0]
+    class Stub:
+        def add(self,*a): pass
+    try:
+        shopfront.build(Stub(),{**w,'items':list(w['items'])},np.array([a[2],0.]),np.array([0.,0.]),np.array([0.,1.]),0.,1500)
+        return k,shopfront.picture(w,L,w['h'])[0].convert('RGB'),L
+    except Exception as e: return k,f'{type(e).__name__}: {e}',L
+
+
+def draw(area,n,*only):
+    import shapely,detail,buildings,shopfront
+    from PIL import Image,ImageDraw
+    F=json.loads((DRAFTS/f'fronts_{n}.json').read_text(encoding='utf8')); F={k:v for k,v in F.items() if not only or k in only}
+    OSM={str(i):(t,p) for i,k,t,p in detail.load(str(WORK/'data'),area)['osm'] if 'building' in t and len(p)>3}; road=pickle.load(open(WORK/'build'/area/'scene.pkl','rb'))['road']; shapely.prepare(road); shopfront.survey().update(F); J=[]
+    for k,b in F.items():
+        Pn=buildings.trimmed(k,*OSM[k],road,Counter())
+        if Pn is None: print(k,'LEFT OUT'); continue
+        r=shapely.get_coordinates(Pn.exterior); d=r[1:]-r[:-1]; L=np.hypot(*d.T); d=d[L>.05]; L=L[L>.05]; nn=np.c_[d[:,1],0*L,-d[:,0]]/L[:,None]
+        try: f=shopfront.faces(b,d,L,nn)
+        except AssertionError as e: print(k,e); continue
+        J+=[(k,w,float(L[i])) for i,w in f.items()]
+    with ProcessPoolExecutor(3) as x: O=list(x.map(job,J))
+    [print(k,L,o) for k,o,L in O if isinstance(o,str)]; O=[o for o in O if not isinstance(o[1],str)]
+    X=Y=row=0; sh=Image.new('RGB',(2000,1500),(90,120,160)); no=0
+    def out():
+        p=DRAFTS/f'flat_{n}_{no}.jpg'; sh.save(p,quality=88); print(p)
+    for k,i,L in O:
+        z=34/96; i=i.resize((max(1,int(i.width*z)),max(1,int(i.height*z))),Image.LANCZOS)
+        if X+i.width>1995: X=0; Y+=row+22; row=0
+        if Y+i.height+18>1500: out(); no+=1; sh=Image.new('RGB',(2000,1500),(90,120,160)); X=Y=row=0
+        sh.paste(i,(X,Y+16)); ImageDraw.Draw(sh).text((X+2,Y+2),f'{k} {L:.1f}m',fill='yellow'); X+=i.width+10; row=max(row,i.height)
+    out()
+
+
+def dump(F):
+    j=lambda v: json.dumps(v,ensure_ascii=False); out=[]
+    for k,b in F.items():
+        W=[]
+        for w in b["walls"]:
+            head=", ".join(f"{j(a)}: {j(v)}" for a,v in w.items() if a not in ("items","blades")); s=f"  {{{head}, \"items\": [\n   "+",\n   ".join(j(i) for i in w["items"])+"]"
+            W.append(s+(f", \"blades\": {j(w['blades'])}" if "blades" in w else "")+"}")
+        head=", ".join(f"{j(a)}: {j(v)}" for a,v in b.items() if a!="walls"); out.append(f" {j(k)}: {{{head}, \"walls\": [\n"+",\n".join(W)+"]}")
+    return "{\n"+",\n".join(out)+"\n}\n"
+
+
+def merge(area,*tags):
+    f=ROOT/'survey'/area/'fronts.json'; F=json.loads(f.read_text(encoding='utf8')) if f.exists() else {}; n=len(F); L=(ROOT/'pipeline/landmarks.py').read_text(encoding='utf8'); own=set(re.findall(r'(\d{6,}): \w+',L[L.index('WHAT = {'):].split('}')[0]))
+    for t in tags:
+        for k,v in json.loads((DRAFTS/f'fronts_{t}.json').read_text(encoding='utf8')).items():
+            if k in own: print('has its own model, skipped:',k); continue
+            if k in F and F[k]!=v: print('replaced:',k)
+            F[k]=v
+    t=dump(F); assert json.loads(t)==F; f.write_text(t,encoding='utf8',newline='\n'); print(n,'->',len(F))
+
+
+def spots(area,*ids):
+    import detail
+    ch=pickle.load(open(WORK/'build'/area/'heights.pkl','rb'))['chains']; P=np.vstack([c['xz'] for c in ch]); D=np.vstack([np.gradient(c['xz'],axis=0) for c in ch]); D/=np.maximum(np.hypot(*D.T),1e-9)[:,None]
+    O={str(i):p for i,k,t,p in detail.load(str(WORK/'data'),area)['osm'] if k=='way' and str(i) in ids}
+    for a in ids:
+        c=O[a].mean(0); k=np.hypot(*(P-c).T).argmin(); q=P[k]-D[k]*20; q=P[np.hypot(*(P-q).T).argmin()]; v=c-q; print(f"{q[0]:.1f},{q[1]:.1f},{math.degrees(math.atan2(v[0],-v[1]))%360:.0f},6")
+
+
+if __name__=='__main__': {'draw':draw,'merge':merge,'spots':spots}[sys.argv[1]](*sys.argv[2:])
