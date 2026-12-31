@@ -423,26 +423,27 @@ def terminal(k, P):
     y0, y = k.base(P); r = shapely.get_coordinates(P.minimum_rotated_rectangle.exterior)[:4]; r = np.roll(r, -1, 0) if np.hypot(*(r[1] - r[0])) < np.hypot(*(r[2] - r[1])) else r; w = np.hypot(*(r[1] - r[0])); o = (r[0] - r[3]) / np.hypot(*(r[0] - r[3])); o = o if o[0] < 0 else -o; e = np.array([-o[1], o[0]]); c = r.mean(0) + o * np.hypot(*(r[2] - r[1])) / 2  # the long side towards Avenida São José
     line = lambda g=0.0: k.outline(P, c, e, o, g); q = shapely.get_coordinates(P.exterior) - c; X, Y = q @ -np.asarray(e), q @ -np.asarray(o); x0, x1, z0, z1 = X.min(), X.max(), Y.min(), Y.max()
     n = max(2, int(round((x1 - x0) / 6.4))); step = (x1 - x0) / n; inside = P.buffer(-1.2); posts = [(a, b) for a in np.arange(x0 + step / 2, x1, step) for b in np.arange(z0 + 2, z1, 7.5) if inside.contains(shapely.Point(c + -np.asarray(e) * a - np.asarray(o) * b))]
+    a_ = np.arange(x0, x1, 2.0); rise = np.polyfit(a_, k.G(*(np.asarray(c)[:, None] - np.asarray(e)[:, None] * a_ - np.asarray(o)[:, None] * (z0 + z1) / 2)) - y, 1); mids = [x0 + step * (i + .5) for i in range(n)]; levels = [float(np.polyval(rise, a)) for a in mids]; top = max(levels)  # the ground falls 1.6 m along the platform: the floor steps down with it under a level roof
     script = f"""
-deck = extrude2d({line()}, 4.1, 4.75) | mat("teal")
-vaults = [cyl({step / 2 - .12:.2f}, {z1 - z0:.2f}, segs=20, axis=y) | scale(1, 1, .62) | move(x, {(z0 + z1) / 2:.2f}, 4.7) for x in [{",".join(f"{x0 + step * (i + .5):.2f}" for i in range(n))}]] | intersect(extrude2d({line(-.3)}, 4.72, 8)) | mat("green")
-posts = [cyl(.16, 4.2, segs=8) | move(p, q, 2.1) for (p, q) in [{",".join(f"({a:.2f},{b:.2f})" for a, b in posts)}]] | mat("steel")
-floor = extrude2d({line(-.4)}, -.4, .2) | mat("grey")
+deck = extrude2d({line()}, {top + 4.1:.2f}, {top + 4.75:.2f}) | mat("teal")
+vaults = [cyl({step / 2 - .12:.2f}, {z1 - z0:.2f}, segs=20, axis=y) | scale(1, 1, .62) | move(x, {(z0 + z1) / 2:.2f}, {top + 4.7:.2f}) for x in [{",".join(f"{x0 + step * (i + .5):.2f}" for i in range(n))}]] | intersect(extrude2d({line(-.3)}, {top + 4.72:.2f}, {top + 8:.2f})) | mat("green")
+posts = [cyl(.16, {top - min(levels) + 4.6:.2f}, segs=8) | move(p, q, {(top + min(levels) + 3.8) / 2:.2f}) for (p, q) in [{",".join(f"({a:.2f},{b:.2f})" for a, b in posts)}]] | mat("steel")
+floor = [box({step:.2f}, {z1 - z0 + 4:.2f}, 1.2, at=(x, {(z0 + z1) / 2:.2f}, h - .4)) for (x, h) in [{",".join(f"({a:.2f},{h:.2f})" for a, h in zip(mids, levels))}]] | intersect(extrude2d({line(-.4)}, {min(levels) - 2:.2f}, {top + 2:.2f})) | mat("grey")
 """
-    k.place(script, c, e, o, y); xs = lambda z, g, m=0: [(a, z) for a in np.arange(x0 + g / 2 + m, x1 - g / 2, g) if inside.contains(shapely.Point(c + -np.asarray(e) * a - np.asarray(o) * z).buffer(1.0))]; mid = (z0 + z1) / 2; L = lambda q: "[" + ",".join(f"({a:.2f},{b:.2f})" for a, b in q) + "]"
+    k.place(script, c, e, o, y); xs = lambda z, g, m=0: [(a, z) for a in np.arange(x0 + g / 2 + m, x1 - g / 2, g) if inside.contains(shapely.Point(c + -np.asarray(e) * a - np.asarray(o) * z).buffer(1.0))]; mid = (z0 + z1) / 2; floor_ = lambda a: levels[int(np.clip((a - x0) // step, 0, n - 1))]; L = lambda q: "[" + ",".join(f"({a:.2f},{b:.2f},{floor_(a):.2f})" for a, b in q) + "]"
     seat, line_ = xs(mid - 4.2, 6.4) + xs(mid + 4.2, 6.4), xs(z0 + 3.0, 6.0) + xs(z1 - 3.0, 6.0)
     k.place(f"""
-kiosks = [box(4.2, 2.8, 2.7, at=(a, b, 1.55)) for (a, b) in {L(xs(mid, 14.0))}] | mat("cream")
-shutters = [box(3.4, 2.86, 1.2, at=(a, b, 1.75)) for (a, b) in {L(xs(mid, 14.0))}] | mat("glass")
-bands = [box(4.4, 3.0, .45, at=(a, b, 3.1)) for (a, b) in {L(xs(mid, 14.0))}] | mat("teal")
-seats = [box(2.2, .42, .07, at=(a, b, .65)) | add(box(2.2, .06, .4, at=(a, b, .95))) for (a, b) in {L(seat)}] | mat("brick")
-legs = [box(.08, .36, .44, at=(a, b, .42)) for (a, b) in {L([(a + f, b) for a, b in seat for f in (-.9, .9)])}] | mat("steel")
-boards = [box(1.5, .08, .5, at=(a, b, 3.2)) for (a, b) in {L(line_)}] | mat("navy")
-hangers = [box(.04, .04, .7, at=(a, b, 3.75)) for (a, b) in {L([(a + f, b) for a, b in line_ for f in (-.6, .6)])}] | mat("steel")
-rails = [box(.05, 2.4, .05, at=(a, b, h)) for (a, b, h) in [{",".join(f"({a + 1.9:.2f},{b:.2f},{h})" for a, b in line_ for h in (.75, 1.15))}]] | mat("yellow")
-stands = [box(.06, .06, 1.0, at=(a, b, .68)) for (a, b) in {L([(a + 1.9, b + f) for a, b in line_ for f in (-1.17, 1.17)])}] | mat("yellow")
+kiosks = [box(4.2, 2.8, 2.7, at=(a, b, g + 1.55)) for (a, b, g) in {L(xs(mid, 14.0))}] | mat("cream")
+shutters = [box(3.4, 2.86, 1.2, at=(a, b, g + 1.75)) for (a, b, g) in {L(xs(mid, 14.0))}] | mat("glass")
+bands = [box(4.4, 3.0, .45, at=(a, b, g + 3.1)) for (a, b, g) in {L(xs(mid, 14.0))}] | mat("teal")
+seats = [box(2.2, .42, .07, at=(a, b, g + .65)) | add(box(2.2, .06, .4, at=(a, b, g + .95))) for (a, b, g) in {L(seat)}] | mat("brick")
+legs = [box(.08, .36, .44, at=(a, b, g + .42)) for (a, b, g) in {L([(a + f, b) for a, b in seat for f in (-.9, .9)])}] | mat("steel")
+boards = [box(1.5, .08, .5, at=(a, b, g + 3.2)) for (a, b, g) in {L(line_)}] | mat("navy")
+hangers = [box(.04, .04, .7, at=(a, b, g + 3.75)) for (a, b, g) in {L([(a + f, b) for a, b in line_ for f in (-.6, .6)])}] | mat("steel")
+rails = [box(.05, 2.4, .05, at=(a, b, h)) for (a, b, h) in [{",".join(f"({a + 1.9:.2f},{b:.2f},{h + floor_(a + 1.9):.2f})" for a, b in line_ for h in (.75, 1.15))}]] | mat("yellow")
+stands = [box(.06, .06, 1.0, at=(a, b, g + .68)) for (a, b, g) in {L([(a + 1.9, b + f) for a, b in line_ for f in (-1.17, 1.17)])}] | mat("yellow")
 """, c, e, o, y)
-    for c_, e_, o_, w_ in k.fronts(P, 9)[:3]: k.sign("terminal", c_ + o_ * .06, e_, o_, y + 4.12, min(w_ * .8, 9), .6)
+    for c_, e_, o_, w_ in k.fronts(P, 9)[:3]: k.sign("terminal", c_ + o_ * .06, e_, o_, y + top + 4.12, min(w_ * .8, 9), .6)
     t = np.array([-1358.0, -2281.5]); g = float(k.G(*t[:, None])[0]); k.tube(t, 2.3, g, g + 9.5, "mint")
 
 
