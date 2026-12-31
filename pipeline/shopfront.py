@@ -11,7 +11,7 @@ out    how far an item stands out of the wall in metres, negative when it is set
 
 Every wall is one picture. The same picture is cut along the edges of the items and moved in and out, so depth costs few triangles and no extra material.
 """
-import hashlib, io, json, os, pickle
+import hashlib, inspect, io, json, os, pickle, re
 from functools import lru_cache
 from pathlib import Path
 
@@ -25,8 +25,8 @@ from facades import shade, worn
 ROOT = Path(__file__).resolve().parent.parent
 PX, SHEET, GAP = 96, 4096, 8  # pixels a metre, size of a sheet, empty pixels kept around each picture
 FONTS = {"bold": "arialbd", "black": "ariblk", "plain": "arial", "italic": "arialbi", "slab": "georgiab", "serif": "timesbd", "script": "segoescb", "round": "trebucbd", "heavy": "impact", "wide": "verdanab", "slant": "seguibli", "narrow": "framd"}
-KEPT = Path(os.environ.get("SJC_WORK", "D:/ac-sjc")) / "build/kept/fronts"; CODE = "".join((Path(__file__).parent / f"{n}.py").read_text(encoding="utf8") for n in ("shopfront", "facades", "logos"))
-_sheets, _shelf = [], [0, 0, 0]  # pictures so far; x, y and height of the row being filled
+KEPT = Path(os.environ.get("SJC_WORK", "D:/ac-sjc")) / "build/kept/fronts"; CODE = "".join((Path(__file__).parent / f"{n}.py").read_text(encoding="utf8") for n in ("facades", "logos"))
+_sheets, _shelves, _used = [], [], []  # pictures so far; rows as [sheet, x, y, height]; height in use on every sheet
 
 
 def rgb(c): return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
@@ -50,10 +50,15 @@ def place(img):
     """Put a picture on a sheet; returns the sheet number and its corner. The fourth channel marks glass, which reflects."""
     if img.mode == "RGB": img = img.convert("RGBA"); img.putalpha(0)
     w, h = img.width + 2 * GAP, img.height + 2 * GAP; assert w <= SHEET and h <= SHEET, f"wall picture of {img.size} is too large"
-    if _shelf[0] + w > SHEET: _shelf[:] = [0, _shelf[1] + _shelf[2], 0]
-    if not _sheets or _shelf[1] + h > SHEET: _sheets.append(Image.new("RGBA", (SHEET, SHEET), (150, 150, 148, 0))); _shelf[:] = [0, 0, 0]
-    x, y = _shelf[0], _shelf[1]; a = np.pad(np.asarray(img), ((GAP, GAP), (GAP, GAP), (0, 0)), "edge"); _sheets[-1].paste(Image.fromarray(a), (x, y)); _shelf[0] += w; _shelf[2] = max(_shelf[2], h)
-    return len(_sheets) - 1, x + GAP, y + GAP
+    new = len(_sheets) - 6  # only the last few sheets are filled up, so that a sheet stays with one part of town
+    fits = [s for s in _shelves if s[0] >= new and s[1] + w <= SHEET and h <= s[3] <= h * 1.35]
+    if fits: s = min(fits, key=lambda s: s[3])
+    else:
+        n = next((n for n in range(max(new, 0), len(_sheets)) if _used[n] + h <= SHEET), None)
+        if n is None: n = len(_sheets); _sheets.append(Image.new("RGBA", (SHEET, SHEET), (150, 150, 148, 0))); _used.append(0)
+        s = [n, 0, _used[n], h]; _used[n] += h; _shelves.append(s)
+    n, x, y, _ = s; s[1] += w; a = np.pad(np.asarray(img), ((GAP, GAP), (GAP, GAP), (0, 0)), "edge"); _sheets[n].paste(Image.fromarray(a), (x, y))
+    return n, x + GAP, y + GAP
 
 
 def sheets(): return {f"surveyed_f{n}": s for n, s in enumerate(_sheets)}
@@ -87,6 +92,53 @@ def put(img, t, box, pad=.06, stretch=False):
     t = t.resize(size, Image.LANCZOS); img.paste(t, (int((x0 + x1 - t.width) / 2), int((y0 + y1 - t.height) / 2)), t)
 
 
+INSIDE = dict(  # what stands behind the glass, by words on the signs of that shop
+    shelves=r"livraria|\bsebo\b|papelaria|farma|drog|tecido|armarinho|ferrag|presentes|utilidades|perfum|óptica|[oó]tica|joias|jóias|bijut|eletr[oôó]|m[oó]veis p|m[oó]veis store|celular|brinquedo",
+    cars=r"estacion|parking|\bpark\b|lava r|pneus|motos",
+    food=r"lanch|past[eé]l|restaurante|\bcaf[eé]|mcdonald|subway|salgad|padaria|doce|chocol|sorvet|a[cç]a[ií]|\bbar\b|adega|pizza|burg|espet|cachorro|culin[aá]ria|parmegiana|cacau|sabor|delícia|petiscaria",
+    office=r"banco|bradesco|santander|ita[uú]|caixa|cr[eé]dit|cred|odonto|dent|sorri|cl[ií]nic|advoc|cart[oó]rio|registro|im[oó]veis|imobili|consult|laborat|exame|curso|microcamp|hotel|igreja|assembleia|crefisa|losango|\bbmg\b|mapfre|sa[uú]de|santa casa|despachante|tattoo|cabelei|barbearia|inss|sebrae|sabesp|prefeitura|resolve",
+    clothes=r"moda|jeans|confec|lingerie|roupa|boutique|cal[cç]ad|sapat|trajes|noivas|surf|fashion|\bkids\b|beb[eê]|riachuelo|pernambucanas|elegância|malh|morena flor|tennis|modas|outlet s|teddy")
+
+
+def inside(e, items):
+    """The kind of room behind a shop window: decided by the lowest sign over it that says something, else by all signs of the wall together."""
+    said = lambda i: str(i.get("t") or i.get("name") or "").lower().replace("_", " ").replace("\n", " "); a = e["at"]; over = sorted((i for i in items if said(i) and min(i["at"][2], a[2]) - max(i["at"][0], a[0]) > .3), key=lambda i: i["at"][1])
+    for text in [*map(said, over), "".join(said(i) for i in sorted(over, key=lambda i: i["at"][0])), *([] if over else [" ".join(map(said, items))])]:
+        for kind, words in INSIDE.items():
+            if re.search(words, text): return kind
+    return "shelves"
+
+
+def interior(d, r, e, m, rng):
+    x0, y0, x1, y1 = r; w, h = x1 - x0, y1 - y0; kind = e.get("inside", "shelves"); B = lambda a, b, c, q, f: max(0, a) <= min(w, c) and d.rectangle((max(x0, x0 + a), y0 + b * h, min(x1, x0 + c), y0 + q * h), fill=f)
+    goods = [rgb(v) for v in e.get("goods", ["#c8b490", "#a04038", "#48688c", "#d8d4c8", "#6c8850", "#e0b040"])]; some = lambda: goods[int(rng.integers(len(goods)))]
+    wall = dict(shelves=(58, 56, 54), cars=(40, 40, 42), food=(96, 78, 62), office=(150, 148, 142), clothes=(104, 98, 92))[kind]; d.rectangle(r, fill=wall); B(0, 0, w, .2, shade(wall, .8) if kind == "office" else (92, 90, 86) if kind != "cars" else (52, 52, 54)); B(0, .84, w, 1, (84, 80, 74) if kind != "office" else (128, 124, 116))
+    for i in np.arange(.4 * m, w, (1.3 if kind != "cars" else 3) * m): B(i, .08, i + .8 * m, .12, (250, 248, 236))
+    if kind == "shelves":
+        for s in range(4):
+            y = .36 + s * .15; x = 0
+            while x < w: u = rng.uniform(.12, .4) * m; B(x, y - rng.uniform(.07, .125), x + u, y, shade(some(), rng.uniform(.5, .95))); x += u + rng.uniform(0, .08) * m
+            B(0, y, w, y + 5 / h, (120, 116, 108))
+    elif kind == "food":  # menu boards over a counter with a glass case, tables in front
+        for x in np.arange(.2 * m, w - .5 * m, 1.25 * m):
+            B(x, .25, x + 1.1 * m, .4, (28, 28, 30)); B(x + .06 * m, .265, x + .45 * m, .385, shade(some(), .95)); [B(x + .52 * m, .275 + q * .035, x + rng.uniform(.8, 1.02) * m, .288 + q * .035, (214, 208, 190)) for q in range(3)]
+        B(0, .56, w, .84, (88, 58, 40)); B(0, .5, w, .57, (196, 206, 206)); B(0, .55, w, .565, (222, 218, 208)); [B(x, .515, x + .16 * m, .55, shade((214, 150, 70), rng.uniform(.6, 1.1))) for x in np.arange(.1 * m, w, .24 * m)]
+        for x in np.arange(.5 * m, w - .6 * m, 1.7 * m): B(x, .72, x + .75 * m, .735, (206, 200, 186)); B(x + .34 * m, .735, x + .4 * m, .97, (60, 58, 56)); [B(x + q * m, .66, x + (q + .05) * m, .97, (120, 44, 36)) for q in (-.2, .92)]; [B(x + (q - .3 * (q > 0) + .0) * m, .8, x + (q + .3 * (q < 0) + .05) * m, .82, (120, 44, 36)) for q in (-.2, .92)]
+    elif kind == "clothes":  # two rails of clothes, one above the other, and dummies in front
+        for top, long in ((.27, .22), (.57, .22)):
+            B(0, top, w, top + 6 / h, (190, 190, 188)); x = .1 * m
+            while x < w - .1 * m: u = rng.uniform(.07, .15) * m; B(x, top + .02, x + u, top + long * rng.uniform(.7, 1.05), shade(some(), rng.uniform(.6, 1.05))); x += u + .02 * m
+        for x in np.arange(.55 * m, w - .3 * m, 1.9 * m):
+            c, c2 = shade(some(), 1), shade(some(), .7); s = .1 * m; cy = y0 + .43 * h; d.ellipse((x0 + x - s, cy - s, x0 + x + s, cy + s * 1.3), fill=(216, 196, 176)); d.polygon([(x0 + x - .22 * m, y0 + .5 * h), (x0 + x + .22 * m, y0 + .5 * h), (x0 + x + .17 * m, y0 + .7 * h), (x0 + x - .17 * m, y0 + .7 * h)], fill=c); B(x - .15 * m, .7, x - .02 * m, .95, c2); B(x + .02 * m, .7, x + .15 * m, .95, c2)
+    elif kind == "office":  # a counter with screens, a row of chairs, posters
+        for x in np.arange(.3 * m, w - .7 * m, 1.8 * m): B(x, .29, x + .62 * m, .47, (232, 230, 224)); B(x + .05 * m, .3, x + .57 * m, .4, shade(some(), 1))
+        B(0, .62, w * .55, .84, (206, 202, 194)); B(0, .6, w * .55, .625, (96, 92, 88)); [B(x, .52, x + .42 * m, .6, (36, 38, 42)) for x in np.arange(.35 * m, w * .55 - .5 * m, 1.2 * m)]
+        for x in np.arange(w * .6, w - .5 * m, .62 * m): B(x, .6, x + .48 * m, .74, (52, 74, 108)); B(x, .75, x + .48 * m, .78, (44, 62, 92)); B(x + .2 * m, .78, x + .27 * m, .9, (70, 70, 72))
+    elif kind == "cars":  # a dark hall with the backs of parked cars
+        for x in np.arange(.4 * m, w - 1.9 * m, 2.5 * m):
+            c = shade([(176, 178, 180), (60, 62, 66), (206, 206, 202), (120, 34, 32), (52, 66, 92)][int(rng.integers(5))], .62); d.polygon([(x0 + x + .3 * m, y0 + .56 * h), (x0 + x + 1.4 * m, y0 + .56 * h), (x0 + x + 1.6 * m, y0 + .7 * h), (x0 + x + .1 * m, y0 + .7 * h)], fill=(24, 26, 30)); B(x, .69, x + 1.7 * m, .87, c); [B(x + q * m, .72, x + (q + .24) * m, .77, (150, 30, 28)) for q in (.05, 1.41)]; [B(x + q * m, .87, x + (q + .22) * m, .93, (16, 16, 18)) for q in (.12, 1.36)]
+
+
 def paint(img, e, box, rng):
     d = ImageDraw.Draw(img); x0, y0, x1, y1 = box; w, h = x1 - x0, y1 - y0; k = e["k"]; c = rgb(e.get("c", "#c8c6c0")); m = PX * 2; r = (x0, y0, x1 - 1, y1 - 1)
     if k in ("panel", "canopy", "text", "logo"):
@@ -108,14 +160,8 @@ def paint(img, e, box, rng):
                 q = (x0 + t + i * (w - t) / n, y0 + t + j * (h - t) / o, x0 + (i + 1) * (w - t) / n, y0 + (j + 1) * (h - t) / o); b = shade(g, rng.uniform(.75, 1.2)); d.rectangle(q, fill=b)
                 if rng.random() < e.get("curtain", .3): d.rectangle((q[0], q[1], q[2], q[1] + (q[3] - q[1]) * rng.uniform(.3, 1)), fill=shade((186, 180, 166), rng.uniform(.55, .9)))
                 else: a = (q[2] - q[0]) * .5; d.polygon([(q[0], q[1]), (q[0] + a, q[1]), (q[0], min(q[3], q[1] + a * 2))], fill=shade(b, 1.35))
-    elif k == "shop":  # open or behind glass: lit ceiling, shelves with goods, dark floor
-        rng = np.random.default_rng(int(x0) + int(w)); d.rectangle(r, fill=(58, 56, 54)); d.rectangle((x0, y0, x1, y0 + h * .2), fill=(92, 90, 86)); d.rectangle((x0, y1 - h * .16, x1, y1), fill=(84, 80, 74))
-        for i in np.arange(.4 * m, w, 1.3 * m): d.rectangle((x0 + i, y0 + h * .08, x0 + min(i + .8 * m, w), y0 + h * .12), fill=(250, 248, 236))
-        goods = [rgb(v) for v in e.get("goods", ["#c8b490", "#a04038", "#48688c", "#d8d4c8", "#6c8850", "#e0b040"])]
-        for s in range(4):
-            y = y0 + h * (.36 + s * .15); x = x0
-            while x < x1: u = rng.uniform(.12, .4) * m; v = h * rng.uniform(.07, .125); d.rectangle((x, y - v, min(x + u, x1), y), fill=shade(goods[int(rng.integers(len(goods)))], rng.uniform(.5, .95))); x += u + rng.uniform(0, .08) * m
-            d.rectangle((x0, y, x1, y + 5), fill=(120, 116, 108))
+    elif k == "shop":  # open or behind glass
+        interior(d, r, e, m, np.random.default_rng(int(x0) + int(w)))
         if e.get("glazed"):
             n = max(1, round(w / m / 1.4)); f = rgb(e["glazed"]); [d.rectangle((x0 + i * w / n - 5, y0, x0 + i * w / n + 5, y1), fill=f) for i in range(n + 1)]; d.rectangle((x0, y0 + h * .2, x1, y0 + h * .2 + 9), fill=f)
     elif k == "louvre":
@@ -133,7 +179,7 @@ def paint(img, e, box, rng):
 
 def picture(spec, L, H, seed=0):
     """The painted wall, its items and the cells of equal depth: (image, x edges, y edges, depth of each cell)."""
-    items = expand(spec["items"], L, H); s = PX * 2; W, T = max(2, round(L * PX)), max(2, round(H * PX)); img = Image.new("RGB", (2 * W, 2 * T), rgb(spec["paint"])); rng = np.random.default_rng(seed)
+    items = expand(spec["items"], L, H); items = [{"inside": inside(e, items), **e} if e["k"] == "shop" else e for e in items]; s = PX * 2; W, T = max(2, round(L * PX)), max(2, round(H * PX)); img = Image.new("RGB", (2 * W, 2 * T), rgb(spec["paint"])); rng = np.random.default_rng(seed)
     if spec.get("joints"): paint(img, {"k": "panel", "c": spec["paint"], "joints": spec["joints"]}, (0, 0, 2 * W, 2 * T), rng)
     img = worn(img, 7 + seed % 97, .3)
     for e in items: a = e["at"]; paint(img, e, tuple(int(round(v)) for v in (a[0] * s, 2 * T - a[3] * s, a[2] * s, 2 * T - a[1] * s)), rng)
@@ -151,22 +197,38 @@ def picture(spec, L, H, seed=0):
 
 def kept(*job):
     """picture(), kept on disk under a hash of the wall and of the code that draws it: a build only draws the walls that changed."""
-    f = KEPT / f"{hashlib.sha256((CODE + json.dumps(job, sort_keys=True)).encode()).hexdigest()[:32]}.pkl"
+    code = CODE + str((PX, FONTS, INSIDE)) + "".join(map(inspect.getsource, (picture, paint, inside, interior, expand, lettering, put, logo))); f = KEPT / (hashlib.sha256((code + json.dumps(job, sort_keys=True)).encode()).hexdigest()[:32] + ".pkl")
     if f.exists(): os.utime(f); png, *rest = pickle.loads(f.read_bytes()); return Image.open(io.BytesIO(png)), *rest
     img, *rest = picture(*job); b = io.BytesIO(); img.save(b, "png", compress_level=1); KEPT.mkdir(parents=True, exist_ok=True); part = f.with_suffix(f".{os.getpid()}"); part.write_bytes(pickle.dumps((b.getvalue(), *rest))); part.replace(f)
-    for old in sorted(KEPT.glob("*.pkl"), key=lambda f: -f.stat().st_mtime)[2000:]: old.unlink(missing_ok=True)
+    try:
+        for old in sorted(KEPT.glob("*.pkl"), key=lambda f: -f.stat().st_mtime)[4000:]: old.unlink(missing_ok=True)
+    except FileNotFoundError: pass  # another process is tidying up at the same moment
     return img, *rest
+
+
+def shrunk(img, w, h):
+    """Smaller picture. Each channel alone: the fourth holds gloss, not transparency, and a plain resize would blacken all that is dull."""
+    return Image.merge(img.mode, [c.resize((w, h), Image.LANCZOS) for c in img.split()])
+
+
+DEEP = .5  # m; steps deeper than this get one colour on their sides
 
 
 def build(B, spec, A, C, n, base, hide, seed=0):
     """Add one wall that runs from A to C, A being on the right for someone in front of it. n: (x, z) pointing to the street."""
     if spec.get("part"): a, b = spec["part"]; u = (A - C) / np.hypot(*(A - C)); A, C = C + u * b + n * .04, C + u * a + n * .04
-    L = float(np.hypot(*(C - A))); H = spec["h"]; img, X, Y, D, items = kept(spec, round(L, 3), H, seed); fit = min(1, (SHEET - 2 * GAP) / img.width); img = img if fit == 1 else img.resize((SHEET - 2 * GAP, img.height), Image.LANCZOS)  # a wall over 42 m gets fewer pixels along it
-    number, px, py = place(img); key = (f"surveyed_f{number}", "VIS", 1, hide); along = (A - C) / L
-    P = lambda x, y, o: np.stack([C[0] + along[0] * x + n[0] * o, base + y, C[1] + along[1] * x + n[1] * o], -1).reshape(-1, 3); uv = lambda x, y: np.stack([(px + np.clip(x * PX * fit, .5, img.width - .5)) / SHEET, (py + np.clip((H - y) * PX, .5, img.height - .5)) / SHEET], -1).reshape(-1, 2)
+    L = float(np.hypot(*(C - A))); H = spec["h"]; img, X, Y, D, items = kept(spec, round(L, 3), H, seed); fine = .5 if H > 14 or not any(k["k"] in ("text", "logo", "shop") for k in items) else 1; fit = min(fine, (SHEET - 2 * GAP) / img.width); img = img if fit == 1 else shrunk(img, max(2, int(img.width * fit)), max(2, int(img.height * fine)))  # towers, houses and side walls have little to read: half the pixels; a wall over 42 m gets fewer along it
+    number, px, py = place(img); key = (f"surveyed_f{number}", "VIS", 1, hide); near = (*key[:3], 250); along = (A - C) / L
+    P = lambda x, y, o: np.stack([C[0] + along[0] * x + n[0] * o, base + y, C[1] + along[1] * x + n[1] * o], -1).reshape(-1, 3); uv = lambda x, y: np.stack([(px + np.clip(x * PX * fit, .5, img.width - .5)) / SHEET, (py + np.clip((H - y) * PX * fine, .5, img.height - .5)) / SHEET], -1).reshape(-1, 2)
     face = lambda v: np.array([[v[0], v[1], v[2]]], float); a1 = lambda *v: tuple(np.array([float(k)]) for k in v)
 
-    def quad(c, t, nn): B.add(key, *(P(*a1(*k)) for k in c), [uv(*a1(*k)) for k in t], face(nn))
+    def quad(c, t, nn, key=key): B.add(key, *(P(*a1(*k)) for k in c), [uv(*a1(*k)) for k in t], face(nn))
+
+    pixels = np.asarray(img.convert("RGB")).astype(int)
+
+    def typical(xs, ys):
+        """The place among these with the most ordinary colour: a deep side painted from one line of the picture would be all streaks."""
+        c = pixels[np.clip((H - ys) * PX * fine, 0, img.height - 1).astype(int), np.clip(xs * PX * fit, 0, img.width - 1).astype(int)]; k = int(np.argmin(np.abs(c - np.median(c, 0)).sum(1))); return float(xs[k]), float(ys[k])
 
     done = np.zeros(D.shape, bool); g = .7 / PX
     for j in range(D.shape[0]):
@@ -181,12 +243,12 @@ def build(B, spec, A, C, n, base, hide, seed=0):
         for i in range(D.shape[1] + 1):
             a, b = E[j + 1, i], E[j + 1, i + 1]
             if a == b: continue
-            x = X[i]; s = 1 if a > b else -1; u = np.clip(x - s * e, 0, L); quad([(x, Y[j], min(a, b)), (x, Y[j], max(a, b)), (x, Y[j + 1], max(a, b)), (x, Y[j + 1], min(a, b))], [(u, Y[j]), (u, Y[j]), (u, Y[j + 1]), (u, Y[j + 1])], (along[0] * s, 0, along[1] * s))
+            x = X[i]; s = 1 if a > b else -1; u = np.clip(x - s * e, 0, L); quad([(x, Y[j], min(a, b)), (x, Y[j], max(a, b)), (x, Y[j + 1], max(a, b)), (x, Y[j + 1], min(a, b))], [typical(np.full(40, u), np.linspace(Y[j], Y[j + 1], 40))] * 4 if abs(a - b) > DEEP else [(u, Y[j]), (u, Y[j]), (u, Y[j + 1]), (u, Y[j + 1])], (along[0] * s, 0, along[1] * s), key if abs(a - b) > .3 else near)
     for i in range(D.shape[1]):
         for j in range(D.shape[0] + 1):
             a, b = E[j, i + 1], E[j + 1, i + 1]
             if a == b or j == 0 and b < 0: continue
-            y = Y[j]; s = 1 if a > b else -1; v = np.clip(y - s * e, 0, H); quad([(X[i], y, min(a, b)), (X[i + 1], y, min(a, b)), (X[i + 1], y, max(a, b)), (X[i], y, max(a, b))], [(X[i], v), (X[i + 1], v), (X[i + 1], v), (X[i], v)], (0, s, 0))
+            y = Y[j]; s = 1 if a > b else -1; v = np.clip(y - s * e, 0, H); quad([(X[i], y, min(a, b)), (X[i + 1], y, min(a, b)), (X[i + 1], y, max(a, b)), (X[i], y, max(a, b))], [typical(np.linspace(X[i], X[i + 1], 40), np.full(40, v))] * 4 if abs(a - b) > DEEP else [(X[i], v), (X[i + 1], v), (X[i + 1], v), (X[i], v)], (0, s, 0), key if abs(a - b) > .3 else near)
     for k in items:
         if k["k"] == "awning":  # cloth from the wall down to a front edge
             x0, y0, x1, y1 = k["at"]; o = k.get("out", 1.3); lip = y0 + .24 * (y1 - y0); up = np.array([n[0] * .5, .86, n[1] * .5])
