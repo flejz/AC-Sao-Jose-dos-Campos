@@ -107,11 +107,6 @@ def tiled_roof(B, P, y, rng, far):
     return True
 
 
-def quiet(c):
-    """A loud colour belongs to the shop it was seen on: a building that only borrows it gets a pale shade of it."""
-    v = [int(c[i:i + 2], 16) for i in (1, 3, 5)]; g = max(v); k = min(1, .22 * g / max(g - min(v), 1)); return "#" + "".join(f"{round((g - (g - x) * k) * (1 if k == 1 else .4) + (0 if k == 1 else .6 * 214)):02x}" for x in v)
-
-
 def trimmed(number, tags, q, road, stats):
     P = Polygon(q); drawn = str(number) in fronts_.shopfront.survey()
     if not P.is_valid or P.area < (15 if drawn else 30):
@@ -149,7 +144,7 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
         far = 1500 if h > 15 else 800
         if not t.get("facade") and LOOKS and P.area < 3000 and near and kind not in ("church", "chapel", "school", "hospital", "train_station", "industrial") and reach.query(c)[0] < 60:  # not in any photo: dressed like a surveyed neighbour, without a sign
             d2 = np.hypot(*(LOOKS[0] - c).T); lv = max(1, int(round((h - .7) / 3))); alike = np.flatnonzero((np.abs(LOOKS[2] - lv) <= max(1, lv * .35)) & (d2 < 500)); alike = alike[np.argsort(d2[alike])][:14]
-            if len(alike): u = LOOKS[1][alike[int(rng.integers(len(alike)))]]; shops = busy.query(ring)[0].min() < 12 and not kind in ("house", "apartments", "residential"); t = {**t, **{k_: v for k_, v in u.items() if k_ in ("facade", "building:colour", "facade:trim", "shop:front")}, "building:levels": str(lv)}; t["building:colour"] = quiet(t.get("building:colour", "#cecac0")); t["shop:front"] = t.get("shop:front", "shutter") if shops else "none"
+            if len(alike): u = LOOKS[1][alike[int(rng.integers(len(alike)))]]; shops = busy.query(ring)[0].min() < 12 and not kind in ("house", "apartments", "residential"); t = {**t, **{k_: v for k_, v in u.items() if k_ in ("facade", "building:colour", "facade:trim", "shop:front")}, "building:levels": str(lv)}; t["building:colour"] = fronts_.quiet(t.get("building:colour", "#cecac0")); t["shop:front"] = t.get("shop:front", "shutter") if shops else "none"
         if t.get("facade") or str(number) in fronts_.shopfront.survey():
             t = {"facade": "blank", **t}; toward = (reach.query((A + C) / 2 + n[:, [0, 2]] * 6)[0] < 10) & (L > 1.5); tall, sign = fronts_.front(B, m, t, P, A, C, d / L[:, None], L, n, base, y0, toward, rng, far, pre, hide, (wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H), number); info[-1][2] = tall; info[-1][4] = True
             if sign: SURVEYED_SIGNS.append(sign)
@@ -191,7 +186,7 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
 
 def ring_wall(B, A, C, n, L, y, h, far):
     """Parapet, seen from both sides."""
-    for s in (1, -1): wall(B, ("slab", "VIS", 1, min(far, 700)), *((A, C) if s > 0 else (C, A)), y, y + h, 0, L / 4, .2, 0, n * s)
+    for s in (1, -1): wall(B, ("slab", "VIS", 1, far if s > 0 else 250), *((A, C) if s > 0 else (C, A)), y, y + h, 0, L / 4, .2, 0, n * s)
 
 
 def from_box(B, mid, d, a, b, y0, y1, far, key="slab", pre="VIS"):
