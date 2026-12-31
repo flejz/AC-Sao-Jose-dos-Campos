@@ -80,6 +80,11 @@ HYDRANT = 'body = cyl(.12, .7, segs=10) | move(0, 0, .35) | add(sphere(.13, segs
 RANK = 'post = [cyl(.05, 2.6, segs=8) | move(p, 0, 1.3) for p in [-2.2, 2.2]] | mat("steel")\nroof = box(5.2, 2.2, .12, at=(0, 0, 2.65)) | mat("blue")\nboard = box(1.6, .08, .5, at=(0, -1.06, 2.95)) | mat("gold")'
 
 
+# "EU (heart) SJC" beside the church of São Benedito: bars (x from the middle, bottom, width, height) of each colour
+_bars = lambda name, ink, B: f"{name} = " + " | add(".join(f"box({w}, .4, {h}, at=({x + w / 2:.3f}, 0, {y + h / 2:.3f}))" + ")" * (i > 0) for i, (x, y, w, h) in enumerate(B)) + f' | mat("{ink}")\n'
+LETTERS = _bars("eu", "yellow", [(-3.6, 0, .32, 1.9), (-3.6, 0, 1.0, .34), (-3.6, .78, .85, .32), (-3.6, 1.56, 1.0, .34), (-2.4, .15, .32, 1.75), (-1.6, .15, .32, 1.75), (-2.3, 0, .92, .34)]) + _bars("sjc", "lightblue", [(.62, 0, .95, .34), (.62, .78, .95, .32), (.62, 1.56, .95, .34), (.62, .8, .32, 1.05), (1.25, .05, .32, 1.0), (1.72, 0, .75, .34), (2.15, .05, .32, 1.85), (1.72, .05, .3, .6), (2.65, .05, .32, 1.8), (2.65, 0, .95, .34), (2.65, 1.56, .95, .34)]) + 'heart = loft([(.1, [(-.04,-.2),(.04,-.2),(.04,.2),(-.04,.2)]), (1.2, [(-.8,-.2),(.8,-.2),(.8,.2),(-.8,.2)])]) | add(cyl(.42, .4, segs=20, axis=y) | move(-.4, 0, 1.3)) | add(cyl(.42, .4, segs=20, axis=y) | move(.4, 0, 1.3)) | move(-.35, 0, 0) | mat("red")\n'
+
+
 def build(kit, L, data, net, G, road, m):
     """Returns the texture sheets it needs."""
     area = net["region"]; D = detail.load(data, area)
@@ -129,6 +134,7 @@ def build(kit, L, data, net, G, road, m):
     count["cameras"] = len(q)
     at_ = lambda f: np.array([p.mean(0) for _, k, t, p in D["osm"] if f(t)]).reshape(-1, 2); north = lambda q: np.tile([0., 1.], (len(q), 1)); put = lambda s, q, lod: props.scatter(kit, s, q, north(q), G(*q.T) + .1, lod) if len(q) else 0
     q = at_(lambda t: t.get("amenity") == "fountain"); room = shapely.distance(shapely.points(q), road) if len(q) else q; count["fountains"] = put(FOUNTAIN, q[room > 7.5], 400) if len(q) else 0; count["obelisks"] = put(OBELISK, at_(lambda t: t.get("historic") == "monument"), 500); count["busts"] = put(BUST, at_(lambda t: t.get("artwork_type") in ("statue", "bust")), 200)
+    if area == "centro": q = np.array([[-1201., -1549.]]); props.scatter(kit, LETTERS, q, np.array([[-.95, .31]]), G(*q.T) + .1, 400)
     q, d, r, y = beside(at_(lambda t: t.get("amenity") == "taxi"), 1.4, 30); q, ok = props.fits(road, q, r, 2.7, 1.2); count["taxi ranks"] = props.scatter(kit, RANK, q[ok], r[ok], G(*q[ok].T) + .14, 250) if ok.any() else 0
     lamps = walls = 0
     for _, k, t, p in D["osm"]:  # gardens of the squares: low brick edge with openings, and lamps with two globes
