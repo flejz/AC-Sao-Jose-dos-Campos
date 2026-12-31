@@ -13,6 +13,8 @@ QUERIES = {
     "roads": f'(way["highway"~"^({ROADS}|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"]({BBOX});)->.r;.r out body;node(w.r);out body;rel(bw.r)["type"="restriction"];out body;',
     "buildings": f'way["building"]({BBOX});out tags geom;',
     "context": f'(way["natural"~"water|wood|scrub|wetland|grassland"]({BBOX});way["waterway"]({BBOX});way["landuse"]({BBOX});way["leisure"~"park|pitch|garden"]({BBOX});way["railway"="rail"]({BBOX});way["amenity"="fuel"]({BBOX});way["barrier"]({BBOX});node["highway"~"street_lamp|speed_camera|bus_stop"]({BBOX});node["natural"="tree"]({BBOX}););out tags geom;',
+    "places": "(" + "".join(f'nwr["name"]["{k}"]({BBOX});' for k in ("shop", "amenity", "tourism", "historic", "leisure", "office", "building", "man_made")) + ");out tags center;",
+    "parking": f'(way["amenity"="parking"]["parking"!~"underground|multi-storey|rooftop"]({BBOX}););out tags geom;',
 }
 HOSTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
 

@@ -18,7 +18,7 @@ for f in Path(src).glob("*.kn5"):
     for a in m["materials"]:
         b = bpy.data.materials.new(a["name"]); b.use_nodes = True; t = b.node_tree; p = t.nodes["Principled BSDF"]; p.inputs["Roughness"].default_value = .9
         i = t.nodes.new("ShaderNodeTexImage"); i.image = bpy.data.images.load(str(tmp / a["samples"][0][2]), check_existing=True); t.links.new(i.outputs["Color"], p.inputs["Base Color"])
-        if a["alpha_test"]: t.links.new(i.outputs["Alpha"], p.inputs["Alpha"])
+        if a["alpha_test"] or a["blend"]: t.links.new(i.outputs["Alpha"], p.inputs["Alpha"])
         mats.append(b)
     for n in m["root"]["children"]:
         if n["type"] != 2 or not n["renderable"]: continue

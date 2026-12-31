@@ -1,8 +1,8 @@
 """Build the track's models from the solved road network.
 
-Usage: python pipeline/mesh.py D:/ac-sjc/data D:/ac-sjc/build/slice [land|city]     (the two halves can run at the same time)
+Usage: python pipeline/mesh.py D:/ac-sjc/data D:/ac-sjc/build/slice [land|city [X0,Z0,X1,Z1]]     (the two halves can run at the same time; the box builds only that area, for a quick look)
 """
-import json, pickle, sys, time
+import hashlib, inspect, json, pickle, sys, time
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -12,7 +12,7 @@ import shapely
 from scipy.spatial import Delaunay, cKDTree
 from shapely import LineString, Polygon
 
-import heights, kn5, network
+import buildings, facades, heights, kn5, landmarks, network, street
 import textures as tex
 from lanes import length, right, tangent
 from network import width
@@ -23,8 +23,10 @@ KERB = 0.14
 IDENTITY = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 # material: texture, ambient, diffuse, specular, alpha tested, drawn on top of the road
 MATERIALS = {"asphalt": ("asphalt", .32, .32, .06, 0, 0), "walk": ("walk", .3, .3, .03, 0, 0), "grass": ("grass", .3, .3, 0, 0, 0), "yard": ("yard", .3, .3, .02, 0, 0), "concrete": ("concrete", .3, .3, .04, 0, 0),
-             "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
-             **{k: (k, .32, .32, .05, 0, 0) for k in ("tower_a", "tower_b", "office", "house_a", "house_b", "shed")}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b")}}
+             "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
+             "shed": ("shed", .32, .32, .05, 0, 0), "pole": ("pole", .3, .3, .02, 0, 0), "sign_pole": ("metal", .24, .24, .1, 0, 0), "black": ("black", .3, .3, .1, 0, 0), "paint": ("paint", .32, .32, .08, 0, 0), "red": ("red", .32, .32, .03, 0, 1),
+             **{k: (k, .34, .32, .06, 0, 0) for k in ("walls", "towers", "shops", "names", "green")}, "fences": ("fences", .34, .32, .02, 1, 0), "cars": ("cars", .34, .34, .25, 1, 0), "wear": ("wear", .3, .3, .02, 2, 1), "arrows": ("arrows", .34, .34, .1, 2, 1), "wires": ("wires", .3, .3, 0, 2, 0),
+             **{f"sig_{c}_{p}": (f"sig_{c}", .12, .1, .1, 0, 0) for c in "ryg" for p in "ab"}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b", "palm", "ipe")}}
 
 
 class Model:
@@ -79,7 +81,7 @@ class Model:
                     tan /= np.linalg.norm(tan, axis=1)[:, None]
                     out = np.hstack([v, nn, U[use], tan]).astype("<f4")
                     top = MATERIALS[mat][5] or mat.startswith("tree")
-                    root["children"].append({"type": 2, "name": f"{prefix}_{mat}_{serial}", "active": 1, "flags": (0 if MATERIALS[mat][5] else 1, int(shown), 0), "vertices": out.tobytes(), "indices": idx.ravel().astype("<u2").tobytes(),
+                    root["children"].append({"type": 2, "name": f"{prefix}_{mat}_{serial}", "active": 1, "flags": (0 if MATERIALS[mat][5] or MATERIALS[mat][4] == 2 else 1, int(shown), int(MATERIALS[mat][4] == 2)), "vertices": out.tobytes(), "indices": idx.ravel().astype("<u2").tobytes(),
                                              "material": order[mat], "layer": 0, "lod_in": 0.0, "lod_out": float(lod), "sphere": (*map(float, c), float(np.linalg.norm(v - c, axis=1).max())), "renderable": int(shown), "children": []})
                     serial += 1
         images = {MATERIALS[m][0] + ".png" for m in mats}
@@ -87,8 +89,8 @@ class Model:
         materials = []
         for m in mats:
             t, amb, dif, spec, cut, paint = MATERIALS[m]
-            props = [("ksAmbient", amb), ("ksDiffuse", dif), ("ksSpecular", spec), ("ksSpecularEXP", 14.0), ("ksAlphaRef", 0.5 if cut else 0.0), ("ksEmissive", 0.0)]
-            materials.append({"name": m, "shader": "ksPerPixelAT" if cut else "ksPerPixel", "blend": 0, "alpha_test": cut, "depth": 0, "props": [(k, (v,) + (0.0,) * 9) for k, v in props], "samples": [("txDiffuse", 0, t + ".png")]})
+            props = [("ksAmbient", amb), ("ksDiffuse", dif), ("ksSpecular", spec), ("ksSpecularEXP", 14.0), ("ksAlphaRef", 0.5 if cut == 1 else 0.0), ("ksEmissive", 0.0)]
+            materials.append({"name": m, "shader": "ksPerPixelAT" if cut == 1 else "ksPerPixel", "blend": int(cut == 2), "alpha_test": int(cut == 1), "depth": 0, "props": [(k, (v,) + (0.0,) * 9) for k, v in props], "samples": [("txDiffuse", 0, t + ".png")]})
         return kn5.dumps({"version": 5, "extra": None, "textures": [(1, i, everything[i]) for i in sorted(images)], "materials": materials, "root": root})
 
 
@@ -174,10 +176,23 @@ def footprints(data, net, main_pts):
     return out
 
 
-def ground_mesh(net, G, road, walk, turns, m, box, built):
+def areas(data):
+    """Mapped car parks, water and sports courts, as (kind of ground, polygon)."""
+    out = []
+    for f in ("osm_parking.json", "osm_context.json"):
+        for e in json.loads((data / f).read_text(encoding="utf8"))["elements"]:
+            t = e.get("tags", {}); kind = 5 if t.get("amenity") == "parking" else 6 if t.get("natural") == "water" else 7 if t.get("leisure") == "pitch" and t.get("sport") != "soccer" else 0
+            if kind and len(e.get("geometry") or ()) > 3:
+                P = Polygon(np.c_[network.project([q["lon"] for q in e["geometry"]], [q["lat"] for q in e["geometry"]])])
+                if P.is_valid and P.area > 60: out.append((kind, P))
+    return out
+
+
+def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     decks, tunnels = list(spans(net, False)), list(spans(net, True))
     rims = [LineString(p).buffer(h + e, cap_style="flat") for runs, e in ((decks, 1.0), (tunnels, 0.3)) for p, _, h in runs]
     edge = thin(np.vstack([ring_points(road, 2.5), ring_points(walk, 5.0)] + [ring_points(r, 2.5) for r in rims]), 0.25)
+    shore = thin(np.vstack([ring_points(p, 4.0) for _, p in special]), 2)
     rails = []
     for c in net["chains"]:
         R = right(tangent(c["xz"]))
@@ -197,11 +212,14 @@ def ground_mesh(net, G, road, walk, turns, m, box, built):
         grid.append(g[(d > lo) & (d <= hi)])
     grid = np.vstack(grid)
     grid = grid[~shapely.contains_xy(road, *grid.T)]
-    P = np.vstack([edge, rails, grid])
+    shore = shore[(near_edge.query(shore)[0] > 1.5) & ~shapely.contains_xy(road, *shore.T)]; grid = grid[cKDTree(shore).query(grid)[0] > 2]
+    P = np.vstack([edge, rails, grid, shore])
     T = Delaunay(P).simplices
     mid = P[T].mean(1)
     kind = np.where(shapely.contains_xy(road, *mid.T), 0, np.where(shapely.contains_xy(walk, *mid.T), 1, 2))
     kind[(kind == 2) & (cKDTree(built).query(mid)[0] < 8)] = 4
+    at_, p_ = shapely.STRtree(shapely.points(mid)).query([p for _, p in special], predicate="contains")[::-1]
+    land = kind[at_] >= 2; kind[at_[land]] = np.array([k for k, _ in special])[p_[land]]
     y = G(P[:, 0], P[:, 1])
     gap = G.edge.copy()
     deck = under(P, decks, 1.05)
@@ -223,6 +241,7 @@ def ground_mesh(net, G, road, walk, turns, m, box, built):
     m.add(("walk", "1CALCADA", 1, 0), up, n, P / 3, T[kind == 1])
     m.add(("grass", "1GRASS", 1, 0), up, n, P / 6, T[kind == 2])
     m.add(("yard", "1CALCADA", 1, 0), up, n, P / 6, T[kind == 4])
+    for k, mat, surface in ((5, "lot", "1CALCADA"), (6, "water", "1GRASS"), (7, "court", "1CALCADA")): m.add((mat, surface, 1, 0), up, n, P / 6, T[kind == k])
     e = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
     side = np.tile(kind == 0, 3)
     third = np.r_[T[:, 2], T[:, 0], T[:, 1]]
@@ -360,58 +379,6 @@ def markings(L, m):
                 bar(.8, 3.6, off, .2)
 
 
-def buildings(els, G, road, main_pts, dsm, box_, m):
-    reach = cKDTree(main_pts)
-    shapely.prepare(road)
-    stats = Counter()
-    feet = []
-    for number, t, q in els:
-        if t.get("tower:type") == "monument":  # legs of the Arco, see arch()
-            continue
-        c = q.mean(0); P = Polygon(q)
-        if not P.is_valid or P.area < 30:
-            continue
-        if road.intersects(P):
-            b = P.bounds
-            P = P.difference(shapely.clip_by_rect(road, b[0] - 5, b[1] - 5, b[2] + 5, b[3] + 5).buffer(1.0)); stats["trimmed at a road"] += 1
-            P = max(shapely.get_parts(P), key=lambda q: q.area, default=None)
-            if P is None or P.area < 25 or P.geom_type != "Polygon":
-                continue
-        P = shapely.geometry.polygon.orient(P.simplify(0.15), 1)
-        rng = np.random.default_rng(number % 2 ** 32)
-        try:
-            h = float(str(t.get("height", "")).replace("m", "")); stats["height tag"] += 1
-        except ValueError:
-            try:
-                h = float(t["building:levels"]) * 3.0 + 0.8; stats["levels tag"] += 1
-            except (KeyError, ValueError):
-                seen = float(dsm(np.array([c[0]]), np.array([c[1]]))[0]) if P.area > 250 else 0
-                if seen > 9:
-                    h = min(seen * 1.25, 75); stats["satellite"] += 1
-                else:
-                    h = rng.uniform(5.5, 8.5) if P.area > 400 else rng.uniform(3.2, 6.6); stats["guessed"] += 1
-        ring = shapely.get_coordinates(P.exterior)
-        gy = G(ring[:, 0], ring[:, 1])
-        y0, y1 = gy.min() - .6, gy.max() + h
-        d = np.diff(ring, axis=0); L = np.hypot(*d.T)
-        n = np.c_[d[:, 1], np.zeros(len(d)), -d[:, 0]] / np.maximum(L, 1e-6)[:, None]
-        big = P.area > 900
-        mat = ("shed" if h < 13 and big else "office" if h > 12 and (big or t.get("building") in ("office", "commercial")) else rng.choice(["tower_a", "tower_b"]) if h > 9 else rng.choice(["house_a", "house_b"]))
-        per = 12.0
-        A, B = ring[:-1], ring[1:]
-        v = lambda q, y: np.c_[q[:, 0], np.full(len(q), y), q[:, 1]]
-        near = reach.query(c)[0] < 130
-        u0 = np.r_[0, np.cumsum(L)[:-1]] / per; top, bot = np.zeros(len(L)), np.full(len(L), (y1 - y0) / per)
-        far = 1500 if h > 15 else 800
-        m.quads((mat, "1WALL" if near else "VIS", 1, 0 if near else far), v(A, y0), v(B, y0), v(B, y1), v(A, y1), [np.c_[u0, bot], np.c_[u0 + L / per, bot], np.c_[u0 + L / per, top], np.c_[u0, top]], n)
-        r = ring[:-1]
-        tri = mapbox_earcut.triangulate_float64(r, np.array([len(r)], "u4")).reshape(-1, 3)
-        m.add(("clay" if mat.startswith("house") else "slab", "VIS", 1, far), v(r, y1), np.tile([0, 1.0, 0], (len(r), 1)), r / 4, tri)
-        feet.append(P)
-    print(f"buildings: {len(feet)}; heights from {dict(stats)}")
-    return feet
-
-
 def arch(net, G, m):
     """Arco da Inovação: concrete arch over two crossing decks, hung from it by stays. Feet and height are mapped; leg sizes and stay count are judged from photos."""
     feet, top = np.array([[-3186.6, 622.9], [-3160.3, 593.2]]), 100.0
@@ -463,7 +430,7 @@ def arch(net, G, m):
     return low
 
 
-def trees(data, G, road, walk, feet, main_pts, box_, m):
+def trees(data, G, road, walk, feet, main_pts, avenue, rows, box_, m):
     ctx = json.loads((data / "osm_context.json").read_text(encoding="utf8"))["elements"]
     rng = np.random.default_rng(5)
     reach = cKDTree(main_pts)
@@ -484,18 +451,18 @@ def trees(data, G, road, walk, feet, main_pts, box_, m):
             q = rng.uniform(b[:2], b[2:], (int(k * (b[2] - b[0]) * (b[3] - b[1]) / P.area) if P.area > 1 else 0, 2))[:200000]
             shapely.prepare(P)
             spots.append(q[shapely.contains_xy(P, *q.T)] if len(q) else q)
-    a = rng.uniform(0, 2 * np.pi, len(main_pts)); r = rng.uniform(9, 45, len(main_pts))  # street trees OSM does not map
-    spots.append((main_pts + np.c_[np.cos(a), np.sin(a)] * r[:, None])[rng.random(len(main_pts)) < 0.16])
-    q = thin(np.vstack(spots), 4.5)
+    a = rng.uniform(0, 2 * np.pi, len(main_pts)); r = rng.uniform(5, 34, len(main_pts))  # street trees OSM does not map
+    spots.append((main_pts + np.c_[np.cos(a), np.sin(a)] * r[:, None])[rng.random(len(main_pts)) < 0.3])
+    q = thin(np.vstack([rows, *spots]), 4.5)
     q = q[reach.query(q)[0] < 300]
-    clear = road.buffer(1.6); shapely.prepare(clear)
+    clear = road.buffer(.6); shapely.prepare(clear)
     keep = ~shapely.contains_xy(clear, *q.T)
     q = q[keep]
     hit = shapely.STRtree([f.buffer(1.5) for f in feet]).query(shapely.points(q), predicate="within")[0] if feet else []
     q = np.delete(q, hit, 0)
     y = G(q[:, 0], q[:, 1]) - .15
-    h = rng.uniform(5, 10.5, len(q)); a = rng.uniform(0, np.pi, len(q)); kind = rng.random(len(q)) < .5
-    for name, sel in (("tree_a", kind), ("tree_b", ~kind)):
+    h = rng.uniform(5, 10.5, len(q)); a = rng.uniform(0, np.pi, len(q)); kind = rng.random(len(q)); kind[cKDTree(avenue).query(q)[0] > 40] *= .93  # palms and flowering ipês mostly line the avenues
+    for name, sel in (("tree_a", kind < .42), ("tree_b", (kind >= .42) & (kind < .84)), ("palm", (kind >= .84) & (kind < .95)), ("ipe", kind >= .95)):
         for turn in (0, np.pi / 2):
             d = np.c_[np.cos(a + turn), np.sin(a + turn)][sel] * h[sel][:, None] / 2; p, b, t = q[sel], y[sel], (y + h)[sel]
             A, B = p - d, p + d; v = lambda s, yy: np.c_[s[:, 0], yy, s[:, 1]]; o = np.zeros(len(p))
@@ -508,29 +475,9 @@ def trees(data, G, road, walk, feet, main_pts, box_, m):
     print(f"trees: {len(q)}")
 
 
-def furniture(net, L, lights, G, road, m):
-    """Street lamps, traffic light poles, and the concrete divider of the motorway."""
+def divider(net, G, road, m):
+    """Concrete divider of the motorway."""
     shapely.prepare(road)
-    lamps = []
-    for l in L:
-        if l["connector"] or l["right"] is not None or l["road"]["layer"]:
-            continue
-        s = length(l["p"])
-        for t in np.arange(12, s[-1] - 6, 36):
-            p = np.array([np.interp(t, s, l["p"][:, k]) for k in range(3)]); i = min(np.searchsorted(s, t), len(s) - 2)
-            d = tangent(l["p"][:, :2])[i]; r = np.array([-d[1], d[0]])
-            q = p[:2] + r * (l["road"]["lane"] / 2 + l["road"]["right"] + .7)
-            if not road.contains(shapely.Point(q)):
-                lamps.append((q, d, r, p[2]))
-    for q, d, r, y in lamps:
-        box(m, ("metal", "VIS", 1, 450), q, d, .07, .07, y - .3, y + 9)
-        box(m, ("metal", "VIS", 1, 450), q - r * 1.3, d, .07, 1.3, y + 8.9, y + 9.02)
-    n = 0
-    for l in L:
-        if l["stop"] is not None and l["right"] is None:
-            p, d = l["p"][-1], tangent(l["p"][:, :2])[-1]; r = np.array([-d[1], d[0]])
-            q = p[:2] + r * (l["road"]["lane"] / 2 + .8) + d
-            box(m, ("metal", "VIS", 1, 350), q, d, .09, .09, p[2] - .2, p[2] + 5.6); box(m, ("metal", "VIS", 1, 350), q - r * 2.2, d, .07, 2.2, p[2] + 5.4, p[2] + 5.55); box(m, ("metal", "VIS", 1, 350), q - r * 4, d, .15, .2, p[2] + 4.7, p[2] + 5.7); n += 1
     wall = 0.0
     for c in net["chains"]:
         lay = layers(net, c); r0 = [net["ways"][w]["road"] for w, _ in c["owner"]]
@@ -544,8 +491,7 @@ def furniture(net, L, lights, G, road, m):
                 A, B = q[a:b + 1], q[a:b + 1] - R[lo + a:lo + b + 1] * .4
                 v = lambda P, h: np.c_[P[:, 0], y[a:b + 1] + h, P[:, 1]]; ss = s[lo + a:lo + b + 1]
                 strip(m, ("concrete", "1WALL", 1, 0), v(A, 0), v(A, .85), ss); strip(m, ("concrete", "VIS", 1, 0), v(A, .85), v(B, .85), ss); strip(m, ("concrete", "1WALL", 1, 0), v(B, .85), v(B, 0), ss); wall += ss[-1] - ss[0]
-    print(f"lamps: {len(lamps)}, light poles: {n}, motorway divider: {wall / 1000:.1f} km")
-    return lamps
+    print(f"motorway divider: {wall / 1000:.1f} km")
 
 
 def spawns(L, m, near):
@@ -574,28 +520,52 @@ if __name__ == "__main__":
     t0 = time.time()
     net = pickle.load(open(out / "heights.pkl", "rb")); lg = pickle.load(open(out / "lanes.pkl", "rb"))
     L = lg["lanes"]
-    TEXTURES = tex.make()
+    part = sys.argv[3] if len(sys.argv) > 3 else "all"
+    TEXTURES = {**tex.make(), **facades.make()}
     settle(net)
     G = Ground(net)
     xz = np.vstack([c["xz"] for c in net["chains"]])
     box_ = (*(xz.min(0) - 500), *(xz.max(0) + 500))
+    stamp = hashlib.md5(b"".join([inspect.getsource(polygons).encode(), (out / "heights.pkl").read_bytes(), (out / "lanes.pkl").read_bytes()])).hexdigest(); kept = out / "shapes.pkl"
+    was, shapes = pickle.load(open(kept, "rb")) if kept.exists() else (None, None)
+    if was != stamp:
+        shapes = polygons(net, lg["turns"], L)
+        if part != "city" or not kept.exists(): pickle.dump((stamp, shapes), open(kept, "wb"))
+    road, walk, deck = shapes
+    if len(sys.argv) > 4:
+        box_ = tuple(map(float, sys.argv[4].split(",")))
+        for l in L:
+            c = l["p"][len(l["p"]) // 2]
+            if not (box_[0] < c[0] < box_[2] and box_[1] < c[1] < box_[3]): l.update(connector=True, stop=None)
+        road, walk = (shapely.clip_by_rect(g, *box_) for g in (road, walk))
     main_pts = thin(np.vstack([l["p"][:, :2] for l in L if not l["connector"]]), 6)
-    road, walk, deck = polygons(net, lg["turns"], L)
+    avenue = thin(np.vstack([l["p"][:, :2] for l in L if not l["connector"] and 1.9 < l["road"]["rank"] < 4.6]), 5)
+    special = areas(data)
     houses = footprints(data, net, main_pts)
-    part = sys.argv[3] if len(sys.argv) > 3 else "all"
+    if len(sys.argv) > 4: houses = [h for h in houses if box_[0] < h[2][0, 0] < box_[2] and box_[1] < h[2][0, 1] < box_[3]]
     models = {k: Model(k) for k in {"land": ("ground", "structures"), "city": ("city", "green", "furniture")}.get(part, ("ground", "structures", "city", "green", "furniture"))}
     if part != "city":
-        ground_mesh(net, G, road, walk, lg["turns"], models["ground"], box_, thin(np.vstack([(q[:-1] + (q[1:] - q[:-1]) * f) for _, _, q in houses for f in (0, .5)]), 3))
+        ground_mesh(net, G, road, walk, lg["turns"], models["ground"], box_, thin(np.vstack([(q[:-1] + (q[1:] - q[:-1]) * f) for _, _, q in houses for f in (0, .5)]), 3), special)
         markings(L, models["ground"])
         bridges(net, G, road, deck, models["structures"])
     n = spawns(L, models.get("ground", Model("unused")), np.array([-1080.0, -2850.0]))
     if part != "land":
         raw = heights.Terrain.load(data, *np.meshgrid(np.arange(box_[0], box_[2], 15), np.arange(box_[1], box_[3], 15))) - heights.DATUM
         dsm = lambda x, z: raw[np.clip((z - box_[1]) / 15, 0, raw.shape[0] - 1).astype(int), np.clip((x - box_[0]) / 15, 0, raw.shape[1] - 1).astype(int)] - net["terrain"](x, z)
-        feet = buildings(houses, G, road, main_pts, dsm, box_, models["city"])
-        arch(net, G, models["city"])
-        trees(data, G, road, walk, feet, main_pts, box_, models["green"])
-        lamps = furniture(net, L, lg["lights"], G, road, models["furniture"])
+        city, items = models["city"], models["furniture"]
+        feet, info = buildings.buildings(houses, G, road, main_pts, avenue, data, dsm, landmarks.WHAT, [p for k, p in special if k == 5], city)
+        sheets = landmarks.build(info, G, main_pts, buildings.Batch(city), city)
+        arch(net, G, city)
+        street.fences(road, walk, info, [p for k, p in special if k == 5], G, city)
+        trees(data, G, road, walk, feet, main_pts, avenue, street.tree_rows(L), box_, models["green"])
+        street.car_parks([p for k, p in special if k == 5], G, road, feet, box_, items)
+        street.road_paint(L, walk, items)
+        divider(net, G, road, items)
+        lamps = street.poles(L, road, items)
+        sheets["cars"] = street.car_sheet()
+        sheets |= street.signs(L, net, buildings.named_places(data, info, main_pts, box_, landmarks.WHAT), road, items)
+        for k, img in sheets.items():
+            TEXTURES[f"{k}.png"] = tex.png(np.asarray(img)); MATERIALS.setdefault(k, (k, .34, .32, .06, 0, 0))
         pickle.dump({"lamps": lamps, "pits": n, "box": box_, "road": road}, open(out / "scene.pkl", "wb"))
     (out / "models").mkdir(exist_ok=True)
     for k, m in models.items():

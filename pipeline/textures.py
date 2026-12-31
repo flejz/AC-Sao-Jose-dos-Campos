@@ -28,24 +28,7 @@ def plain(color, scales, seed, n=512):
     return np.array(color, float)[None, None] + noise(n, scales, seed)[..., None]
 
 
-def facade(wall, glass, seed, cols=4, rows=4, n=512, wide=0.5, tall=0.5, balcony=False):
-    rng = np.random.default_rng(seed)
-    img = plain(wall, [(1, 3), (40, 4)], seed, n)
-    w, h = n // cols, n // rows
-    for r in range(rows):
-        img[r * h:r * h + 3] *= 0.86
-        for c in range(cols):
-            x0, y0 = int((c + (1 - wide) / 2) * w), int((r + 0.22) * h)
-            x1, y1 = int(x0 + wide * w), int(y0 + tall * h)
-            img[y0 - 3:y1 + 3, x0 - 3:x1 + 3] = np.array(wall) * 0.72
-            img[y0:y1, x0:x1] = np.array(glass) * rng.uniform(0.7, 1.35) + np.linspace(18, -12, y1 - y0)[:, None, None]
-            img[y0:y1, (x0 + x1) // 2 - 1:(x0 + x1) // 2 + 1] = np.array(wall) * 0.6
-            if balcony and c % 2:
-                img[y1 - 6:y1 + 14, x0 - 10:x1 + 10] = np.array(wall) * 0.9
-    return png(img)
-
-
-def tree(seed, n=512):
+def tree(seed, n=512, tint=(62, 88, 38)):
     rng = np.random.default_rng(seed)
     y, x = np.mgrid[0:n, 0:n] / n
     mask = np.zeros((n, n))
@@ -59,7 +42,7 @@ def tree(seed, n=512):
     leaf = noise(n, [(2, 1), (5, 0.8)], seed)
     alpha = np.where((mask > 0.02) & (mask + leaf * 0.28 > 0.3), 255, 0)
     trunk = (np.abs(x - 0.5 - 0.02 * np.sin(y * 9)) < 0.016 + 0.012 * y) & (y > 0.45)
-    rgb = np.array([62, 88, 38.0])[None, None] + (shade + leaf * 13)[..., None] * np.array([0.8, 1, 0.5])
+    rgb = np.array(tint, float)[None, None] + (shade + leaf * 13)[..., None] * np.array([0.8, 1, 0.5])
     rgb[trunk & (alpha == 0)] = [84, 70, 56]
     return png(rgb, np.where(trunk, 255, alpha))
 
@@ -80,8 +63,7 @@ def make():
     return {
         "asphalt.png": png(asphalt), "walk.png": png(walk), "grass.png": png(grass), "concrete.png": png(concrete), "clay.png": png(clay), "slab.png": png(slab), "yard.png": png(yard),
         "white.png": png(white), "yellow.png": png(yellow), "metal.png": png(plain((112, 116, 118), [(1, 5)], 9, 128)),
-        "tower_a.png": facade((206, 200, 186), (72, 88, 102), 11, balcony=True), "tower_b.png": facade((184, 158, 132), (62, 74, 86), 12, wide=0.6),
-        "office.png": facade((120, 132, 142), (66, 92, 116), 13, wide=0.9, tall=0.66), "house_a.png": facade((214, 196, 160), (58, 62, 66), 14, 3, 4, wide=0.34, tall=0.4),
-        "house_b.png": facade((176, 190, 188), (58, 62, 66), 15, 3, 4, wide=0.34, tall=0.4), "shed.png": png(plain((176, 178, 176), [(1, 4), (40, 6)], 16) * (0.93 + 0.07 * np.sign(np.sin(x / n * 2 * np.pi * 32)))[..., None]),
+        "shed.png": png(plain((176, 178, 176), [(1, 4), (40, 6)], 16) * (0.93 + 0.07 * np.sign(np.sin(x / n * 2 * np.pi * 32)))[..., None]),
+        "lot.png": png(plain((104, 102, 100), [(0.8, 7), (3, 5), (50, 9)], 17)), "water.png": png(plain((62, 76, 62), [(3, 3), (30, 5)], 18)), "court.png": png(plain((132, 96, 74), [(1, 6), (20, 7)], 19)),
         "tree_a.png": tree(21), "tree_b.png": tree(22),
     }
