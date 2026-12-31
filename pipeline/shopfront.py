@@ -11,7 +11,7 @@ out    how far an item stands out of the wall in metres, negative when it is set
 
 Every wall is one picture. The same picture is cut along the edges of the items and moved in and out, so depth costs few triangles and no extra material.
 """
-import json
+import hashlib, io, json, os, pickle
 from functools import lru_cache
 from pathlib import Path
 
@@ -25,6 +25,7 @@ from facades import shade, worn
 ROOT = Path(__file__).resolve().parent.parent
 PX, SHEET, GAP = 96, 4096, 8  # pixels a metre, size of a sheet, empty pixels kept around each picture
 FONTS = {"bold": "arialbd", "black": "ariblk", "plain": "arial", "italic": "arialbi", "slab": "georgiab", "serif": "timesbd", "script": "segoescb", "round": "trebucbd", "heavy": "impact", "wide": "verdanab", "slant": "seguibli", "narrow": "framd"}
+KEPT = Path(os.environ.get("SJC_WORK", "D:/ac-sjc")) / "build/kept/fronts"; CODE = "".join((Path(__file__).parent / f"{n}.py").read_text(encoding="utf8") for n in ("shopfront", "facades", "logos"))
 _sheets, _shelf = [], [0, 0, 0]  # pictures so far; x, y and height of the row being filled
 
 
@@ -148,10 +149,19 @@ def picture(spec, L, H, seed=0):
     img = Image.fromarray(np.clip(a_ * np.asarray(Image.fromarray(dark.astype("f4")).resize((dark.shape[1] * q, dark.shape[0] * q), Image.BILINEAR))[:T, :W, None], 0, 255).astype("u1")); img.putalpha(mask); return img, X, Y, D, items
 
 
+def kept(*job):
+    """picture(), kept on disk under a hash of the wall and of the code that draws it: a build only draws the walls that changed."""
+    f = KEPT / f"{hashlib.sha256((CODE + json.dumps(job, sort_keys=True)).encode()).hexdigest()[:32]}.pkl"
+    if f.exists(): os.utime(f); png, *rest = pickle.loads(f.read_bytes()); return Image.open(io.BytesIO(png)), *rest
+    img, *rest = picture(*job); b = io.BytesIO(); img.save(b, "png", compress_level=1); KEPT.mkdir(parents=True, exist_ok=True); part = f.with_suffix(f".{os.getpid()}"); part.write_bytes(pickle.dumps((b.getvalue(), *rest))); part.replace(f)
+    for old in sorted(KEPT.glob("*.pkl"), key=lambda f: -f.stat().st_mtime)[2000:]: old.unlink(missing_ok=True)
+    return img, *rest
+
+
 def build(B, spec, A, C, n, base, hide, seed=0):
     """Add one wall that runs from A to C, A being on the right for someone in front of it. n: (x, z) pointing to the street."""
     if spec.get("part"): a, b = spec["part"]; u = (A - C) / np.hypot(*(A - C)); A, C = C + u * b + n * .04, C + u * a + n * .04
-    L = float(np.hypot(*(C - A))); H = spec["h"]; img, X, Y, D, items = picture(spec, L, H, seed); fit = min(1, (SHEET - 2 * GAP) / img.width); img = img if fit == 1 else img.resize((SHEET - 2 * GAP, img.height), Image.LANCZOS)  # a wall over 42 m gets fewer pixels along it
+    L = float(np.hypot(*(C - A))); H = spec["h"]; img, X, Y, D, items = kept(spec, round(L, 3), H, seed); fit = min(1, (SHEET - 2 * GAP) / img.width); img = img if fit == 1 else img.resize((SHEET - 2 * GAP, img.height), Image.LANCZOS)  # a wall over 42 m gets fewer pixels along it
     number, px, py = place(img); key = (f"surveyed_f{number}", "VIS", 1, hide); along = (A - C) / L
     P = lambda x, y, o: np.stack([C[0] + along[0] * x + n[0] * o, base + y, C[1] + along[1] * x + n[1] * o], -1).reshape(-1, 3); uv = lambda x, y: np.stack([(px + np.clip(x * PX * fit, .5, img.width - .5)) / SHEET, (py + np.clip((H - y) * PX, .5, img.height - .5)) / SHEET], -1).reshape(-1, 2)
     face = lambda v: np.array([[v[0], v[1], v[2]]], float); a1 = lambda *v: tuple(np.array([float(k)]) for k in v)
