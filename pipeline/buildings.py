@@ -107,15 +107,20 @@ def tiled_roof(B, P, y, rng, far):
     return True
 
 
+def quiet(c):
+    """A loud colour belongs to the shop it was seen on: a building that only borrows it gets a pale shade of it."""
+    v = [int(c[i:i + 2], 16) for i in (1, 3, 5)]; g = max(v); k = min(1, .22 * g / max(g - min(v), 1)); return "#" + "".join(f"{round((g - (g - x) * k) * (1 if k == 1 else .4) + (0 if k == 1 else .6 * 214)):02x}" for x in v)
+
+
 def trimmed(number, tags, q, road, stats):
-    P = Polygon(q)
-    if not P.is_valid or P.area < 30:
+    P = Polygon(q); drawn = str(number) in fronts_.shopfront.survey()
+    if not P.is_valid or P.area < (15 if drawn else 30):
         return None
-    drawn = str(number) in fronts_.shopfront.survey(); room = 0.0 if drawn else 2.0  # metres of footway kept clear; walls drawn from photos keep their length
+    room = 0.0 if drawn else 2.0  # metres of footway kept clear; walls drawn from photos keep their length
     if shapely.dwithin(road, P, room) if room else road.intersects(P):
         b = P.bounds; P = P.difference(shapely.clip_by_rect(road, b[0] - 5, b[1] - 5, b[2] + 5, b[3] + 5).buffer(room or .5)); stats["set back from a road"] += 1
         P = max(shapely.get_parts(P), key=lambda q: q.area, default=None)
-        if P is None or P.area < 25 or P.geom_type != "Polygon":
+        if P is None or P.area < (15 if drawn else 25) or P.geom_type != "Polygon":
             return None
     return shapely.geometry.polygon.orient(P.simplify(.15), 1)
 
@@ -144,7 +149,7 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
         far = 1500 if h > 15 else 800
         if not t.get("facade") and LOOKS and P.area < 3000 and near and kind not in ("church", "chapel", "school", "hospital", "train_station", "industrial") and reach.query(c)[0] < 60:  # not in any photo: dressed like a surveyed neighbour, without a sign
             d2 = np.hypot(*(LOOKS[0] - c).T); lv = max(1, int(round((h - .7) / 3))); alike = np.flatnonzero((np.abs(LOOKS[2] - lv) <= max(1, lv * .35)) & (d2 < 500)); alike = alike[np.argsort(d2[alike])][:14]
-            if len(alike): u = LOOKS[1][alike[int(rng.integers(len(alike)))]]; shops = busy.query(ring)[0].min() < 12 and not kind in ("house", "apartments", "residential"); t = {**t, **{k_: v for k_, v in u.items() if k_ in ("facade", "building:colour", "facade:trim", "shop:front")}, "building:levels": str(lv)}; t["shop:front"] = t.get("shop:front", "shutter") if shops else "none"
+            if len(alike): u = LOOKS[1][alike[int(rng.integers(len(alike)))]]; shops = busy.query(ring)[0].min() < 12 and not kind in ("house", "apartments", "residential"); t = {**t, **{k_: v for k_, v in u.items() if k_ in ("facade", "building:colour", "facade:trim", "shop:front")}, "building:levels": str(lv)}; t["building:colour"] = quiet(t.get("building:colour", "#cecac0")); t["shop:front"] = t.get("shop:front", "shutter") if shops else "none"
         if t.get("facade") or str(number) in fronts_.shopfront.survey():
             t = {"facade": "blank", **t}; toward = (reach.query((A + C) / 2 + n[:, [0, 2]] * 6)[0] < 10) & (L > 1.5); tall, sign = fronts_.front(B, m, t, P, A, C, d / L[:, None], L, n, base, y0, toward, rng, far, pre, hide, (wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H), number); info[-1][2] = tall; info[-1][4] = True
             if sign: SURVEYED_SIGNS.append(sign)
@@ -221,7 +226,7 @@ def canopy(B, m, P, A, C, L, n, base, t, high):
 def named_places(data, info, main_pts, box, special):
     """Real places from OpenStreetMap matched to the wall that faces the closest street: (text, colours, middle of the wall, direction, normal, sill height, width)."""
     E = json.loads((data / "osm_places.json").read_text(encoding="utf8"))["elements"]; pts = [(e.get("center") or e) for e in E]; x, z = network.project([p["lon"] for p in pts], [p["lat"] for p in pts]); P = np.c_[x, z]
-    reach = cKDTree(main_pts); tree = shapely.STRtree([i[0] for i in info]); known = fronts_.survey.facts("buildings"); done = {n for n, i in enumerate(info) if known.get(str(i[3]), {}).get("facade")}; used, out = set(), list(SURVEYED_SIGNS)  # those have their sign from the photo
+    reach = cKDTree(main_pts); tree = shapely.STRtree([i[0] for i in info]); known = fronts_.survey.facts("buildings"); done = {n for n, i in enumerate(info) if known.get(str(i[3]), {}).get("facade") or str(i[3]) in fronts_.shopfront.survey()}; used, out = set(), list(SURVEYED_SIGNS)  # those have their sign from the photo
     for e, p in zip(E, P):
         t = e["tags"]
         if not (box[0] < p[0] < box[2] and box[1] < p[1] < box[3]) or t.get("leisure") == "park" or t.get("tourism") in ("artwork", "information") or t.get("man_made") or t.get("amenity") in ("parking", "bus_station", "toilets", "bench", "atm", "fountain", "taxi"): continue
