@@ -133,6 +133,11 @@ def fleet(dst):
         out.append(f" {{id = '{k}', focos = {{farol = {{1.06, 0.88, 5.6, 0.09}}, lanterna = {{1.09, 1.16, -6.57, 0.07}}, freio = {{1.09, 1.61, -6.57, 0.09}}}}, tipo = 3, comp = 12.4, larg = 2.54, alt = 3.4, frente = 5.8, tras = 6.6, eixos = 6.1, bitola = 2.2, raio = 0.49, vmax = {get('vmax')}, peso = {weight * share:.3f}, cota = {round(cap * share) + 2}, "
                    f"lods = {{'{k}.kn5', '{k}_b.kn5', '{k}_c.kn5'}}, troca = {{22, 70}}, cores = {{{{255, 255, 255}}}}, pesos_cores = {{1}}, placas = {{}}, provisorio = false, juntas = true}},")
     f.write_text(s.replace(row[0], "\n".join(out)), encoding="utf8"); [q.unlink() for q in (dst / "carros").glob("br_bus*.kn5")]
+    from lupa import luajit21
+    cars = list(luajit21.LuaRuntime().execute(f.read_text(encoding="utf8")).values()); cars = cars if "id" in dict(cars[0].items() if hasattr(cars[0], "items") else {}) else [c for t in cars if hasattr(t, "values") for c in t.values()]; ids = [c["id"] for c in cars if hasattr(c, "items") and c["id"]]
+    lost = [n for c in cars if hasattr(c, "items") and c["lods"] for n in c["lods"].values() if not (dst / "carros" / n).exists()]
+    if lost or "br_bus" in ids or not set(FLEET) <= set(ids): raise SystemExit(f"traffic models are wrong: missing files {lost}, models {ids}")
+    print(f"traffic: {len(ids)} models, all files there")
 
 
 def mode(build, sp, dist, L):

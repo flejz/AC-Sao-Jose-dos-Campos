@@ -25,6 +25,7 @@ SCANS = {"sibipiruna": ("jacaranda_tree", 11.0, 1.0, 420, (1.12, 1.22, .74), (26
          "street": ("tree_small_02", 8.0, 1.05, 340, (1.42, 1.36, .82), (1800, 700, 350)),
          "oiti": ("island_tree_01", 8.0, .92, 420, (.98, 1.18, .74), (1800, 700, 400)),
          "ficus": ("island_tree_02", 7.0, 1.0, 420, (1.08, 1.22, .74), (1800, 700, 400))}
+SCANS |= {f"{k}_alta": SCANS[k] for k in ("sibipiruna", "street")}  # the same trees pruned high, for the edge of the road
 # kind: height, trunk radius at the foot and under the crown, leaves, leaf length, droop, leaflets of one side, ring marks
 PALMS = {"imperial": (16.0, .34, .2, 26, 3.9, .75, 1.0), "jeriva": (9.0, .16, .11, 22, 3.4, 1.25, 1.35)}
 
@@ -120,7 +121,7 @@ def grow(kind, work, blender):
         r = subprocess.run([str(blender), "-b", "--factory-startup", "-P", str(Path(__file__).with_name("thin_wood.py")), "--", str(a), str(b), *(str(int(c * share)) for c in wood)], capture_output=True, text=True)
         if not b.exists(): raise SystemExit(r.stdout[-1500:] + r.stderr[-1500:])
         woods[name] = dict(np.load(b)); a.unlink(); b.unlink()
-    use = np.flatnonzero(ok & (C[:, 1] - 1.3 * rms > CLEAR * H)); near = np.abs(rms[use, None] / rms[pick][None] - 1) + rng.random((len(use), COLS)) * .5; rep = near.argmin(1); rad = half[rep] * rms[use] / rms[pick][rep]; lods = []
+    use = np.flatnonzero(ok & (C[:, 1] - 1.3 * rms > (.46 if kind.endswith("_alta") else CLEAR) * H)); near = np.abs(rms[use, None] / rms[pick][None] - 1) + rng.random((len(use), COLS)) * .5; rep = near.argmin(1); rad = half[rep] * rms[use] / rms[pick][rep]; lods = []
     edge = np.linalg.norm((C[use] - axis) / np.maximum(np.quantile(np.abs(C[use] - axis), .97, 0), 1e-6), axis=1); order = rng.permutation(len(use))
     for lod, (part, sides, big) in enumerate(((1, (0, 1, 2), 1.18), (.75, (0, 1), 1.3), (.4, (1, 0), 1.65))):
         s = np.sort(order[:int(len(use) * part)]); i = np.concatenate([s] * len(sides)); v = np.repeat(sides, len(s)); P, uv = cards(C[use][i], rad[i] * big, out[use][i], rep[i] + v * COLS, v, rng.random(len(i)) < .5, np.random.default_rng(9 + lod))
