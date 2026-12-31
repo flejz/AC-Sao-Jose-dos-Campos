@@ -23,7 +23,7 @@ import logos
 from facades import shade, worn
 
 ROOT = Path(__file__).resolve().parent.parent
-PX, SHEET, GAP = 72, 4096, 8  # pixels a metre, size of a sheet, empty pixels kept around each picture
+PX, SHEET, GAP = 96, 4096, 8  # pixels a metre, size of a sheet, empty pixels kept around each picture
 FONTS = {"bold": "arialbd", "black": "ariblk", "plain": "arial", "italic": "arialbi", "slab": "georgiab", "serif": "timesbd", "script": "segoescb", "round": "trebucbd", "heavy": "impact", "wide": "verdanab", "slant": "seguibli", "narrow": "framd"}
 _sheets, _shelf = [], [0, 0, 0]  # pictures so far; x, y and height of the row being filled
 
@@ -134,9 +134,9 @@ def picture(spec, L, H, seed=0):
     """The painted wall, its items and the cells of equal depth: (image, x edges, y edges, depth of each cell)."""
     items = expand(spec["items"], L, H); s = PX * 2; W, T = max(2, round(L * PX)), max(2, round(H * PX)); img = Image.new("RGB", (2 * W, 2 * T), rgb(spec["paint"])); rng = np.random.default_rng(seed)
     if spec.get("joints"): paint(img, {"k": "panel", "c": spec["paint"], "joints": spec["joints"]}, (0, 0, 2 * W, 2 * T), rng)
-    img = worn(img, 7 + seed % 97, .6)
+    img = worn(img, 7 + seed % 97, .3)
     for e in items: a = e["at"]; paint(img, e, tuple(int(round(v)) for v in (a[0] * s, 2 * T - a[3] * s, a[2] * s, 2 * T - a[1] * s)), rng)
-    img = worn(img.resize((W, T), Image.LANCZOS), 11 + seed % 89, .35); solid = [e for e in items if "out" in e and e["k"] not in ("awning", "blade")]
+    img = worn(img.resize((W, T), Image.LANCZOS), 11 + seed % 89, .2); solid = [e for e in items if "out" in e and e["k"] not in ("awning", "blade")]
     X = np.unique(np.round([0, L] + [v for e in solid for v in (e["at"][0], e["at"][2])], 3)); Y = np.unique(np.round([0, H] + [v for e in solid for v in (e["at"][1], e["at"][3])], 3)); D = np.zeros((len(Y) - 1, len(X) - 1)); mx, my = (X[1:] + X[:-1]) / 2, (Y[1:] + Y[:-1]) / 2
     for e in solid: a = e["at"]; D[np.ix_((my > a[1]) & (my < a[3]), (mx > a[0]) & (mx < a[2]))] = e["out"]
     px = lambda v, E: np.clip(np.searchsorted(E, v, side="right") - 1, 0, len(E) - 2); q = 8; depth = D[np.ix_(px(H - (np.arange(T // q + 1) + .5) * q / PX, Y), px((np.arange(W // q + 1) + .5) * q / PX, X))]  # soft shade in corners, more of it under things that stand out
@@ -151,8 +151,9 @@ def picture(spec, L, H, seed=0):
 def build(B, spec, A, C, n, base, hide, seed=0):
     """Add one wall that runs from A to C, A being on the right for someone in front of it. n: (x, z) pointing to the street."""
     if spec.get("part"): a, b = spec["part"]; u = (A - C) / np.hypot(*(A - C)); A, C = C + u * b + n * .04, C + u * a + n * .04
-    L = float(np.hypot(*(C - A))); H = spec["h"]; img, X, Y, D, items = picture(spec, L, H, seed); number, px, py = place(img); key = (f"surveyed_f{number}", "VIS", 1, hide); along = (A - C) / L
-    P = lambda x, y, o: np.stack([C[0] + along[0] * x + n[0] * o, base + y, C[1] + along[1] * x + n[1] * o], -1).reshape(-1, 3); uv = lambda x, y: np.stack([(px + np.clip(x * PX, .5, img.width - .5)) / SHEET, (py + np.clip((H - y) * PX, .5, img.height - .5)) / SHEET], -1).reshape(-1, 2)
+    L = float(np.hypot(*(C - A))); H = spec["h"]; img, X, Y, D, items = picture(spec, L, H, seed); fit = min(1, (SHEET - 2 * GAP) / img.width); img = img if fit == 1 else img.resize((SHEET - 2 * GAP, img.height), Image.LANCZOS)  # a wall over 42 m gets fewer pixels along it
+    number, px, py = place(img); key = (f"surveyed_f{number}", "VIS", 1, hide); along = (A - C) / L
+    P = lambda x, y, o: np.stack([C[0] + along[0] * x + n[0] * o, base + y, C[1] + along[1] * x + n[1] * o], -1).reshape(-1, 3); uv = lambda x, y: np.stack([(px + np.clip(x * PX * fit, .5, img.width - .5)) / SHEET, (py + np.clip((H - y) * PX, .5, img.height - .5)) / SHEET], -1).reshape(-1, 2)
     face = lambda v: np.array([[v[0], v[1], v[2]]], float); a1 = lambda *v: tuple(np.array([float(k)]) for k in v)
 
     def quad(c, t, nn): B.add(key, *(P(*a1(*k)) for k in c), [uv(*a1(*k)) for k in t], face(nn))
