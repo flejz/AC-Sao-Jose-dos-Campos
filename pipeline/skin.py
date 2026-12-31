@@ -70,11 +70,11 @@ def share(n, *cuts):
 
 
 def mosaic(n=1024):
-    """Pedra portuguesa: small light and dark stones laid in waves, 4 m across."""
+    """Pedra portuguesa: small light and dark stones laid in slanting stripes as around the city squares."""
     rng = np.random.default_rng(17); k = 96; c = n / k; y, x = np.mgrid[0:n, 0:n]; i, j = np.meshgrid(np.arange(k), np.arange(k)); P = np.c_[((i + .5 + rng.uniform(-.3, .3, i.shape)) * c).ravel(), ((j + .5 + rng.uniform(-.3, .3, i.shape)) * c).ravel()]
     from scipy.spatial import cKDTree
     d, s = cKDTree(P % n, boxsize=n).query(np.c_[x.ravel(), y.ravel()], k=2); gap = (d[:, 1] - d[:, 0]).reshape(n, n); s = s[:, 0].reshape(n, n)
-    dark = np.sin(P[:, 1] / n * 4 * np.pi + 1.5 * np.sin(P[:, 0] / n * 4 * np.pi)) > .45; col = np.where(dark[:, None], (74, 74, 76), (188, 182, 170)) + rng.normal(0, 9, (len(P), 1))
+    dark = np.sin((P[:, 0] + P[:, 1]) / n * 8 * np.pi) > 0; col = np.where(dark[:, None], (74, 74, 76), (188, 182, 170)) + rng.normal(0, 9, (len(P), 1))
     return np.clip(col[s] * np.clip(.45 + gap / 2.2, 0, 1)[..., None], 0, 255)
 
 
@@ -136,7 +136,7 @@ def sprays(bloom=None, n=1024):
         for f in np.arange(9) * 2 * np.pi / 9: d.line((256, 256, 256 + np.cos(f) * 170, 256 + np.sin(f) * 170), fill=(84, 72, 56, 255), width=4)
         for layer in range(4):
             for _ in range(700):
-                f, r = rng.uniform(0, 2 * np.pi), min(abs(rng.normal(0, .5)), 1) * 225; q = np.asarray(cut[int(rng.integers(9))].rotate(rng.uniform(0, 360), expand=True)).astype(float); lit = .5 + .2 * layer + rng.uniform(-.12, .12)
+                f, r = rng.uniform(0, 2 * np.pi), 0; r = rng.uniform() ** .7 * (160 + 34 * np.sin(3 * f + k) + 28 * np.sin(7 * f + 2 * k)); q = np.asarray(cut[int(rng.integers(9))].rotate(rng.uniform(0, 360), expand=True)).astype(float); lit = .5 + .2 * layer + rng.uniform(-.12, .12)
                 q[..., :3] = np.clip((q[..., :3].mean(2, keepdims=True) * np.array(bloom) if bloom else q[..., :3] * (.5, .52, .42)) * lit, 0, 255); q = Image.fromarray(q.astype("u1")); cell.alpha_composite(q, (int(np.clip(256 + np.cos(f) * r - q.width / 2, 0, 511 - q.width)), int(np.clip(256 + np.sin(f) * r - q.height / 2, 0, 511 - q.height))))
         img.paste(cell, (k % 2 * 512, k // 2 * 512))
     a = np.asarray(img).astype(float); solid = a[..., 3] > 100; w = gaussian_filter(solid.astype(float), 6); fill = np.dstack([gaussian_filter(a[..., c] * solid, 6) / np.maximum(w, 1e-3) for c in range(3)])
@@ -187,7 +187,7 @@ def skin(model):
         k = m["name"]
         if k in GROUND: (new, mats), scale[i] = ground(), GROUND[k] / SPAN; shader, p, s = mats[k]
         elif k in solids()[1]: new, mats = solids(); shader, p, s = mats[k]
-        elif k in ("walls", "towers", "shops"):
+        elif k in ("walls", "towers", "shops", "surveyed"):
             new = dict(zip((f"f_{k}.dds", f"fn_{k}.dds", f"fm_{k}.dds"), facade(T[f"{k}.png"], 5))) | {"flat.dds": dds(np.full((8, 8, 3), 255.0))}
             shader, p, s = "ksPerPixelMultiMap", dict(ksAmbient=.2, ksDiffuse=.19, ksSpecular=.42, ksSpecularEXP=70, ksAlphaRef=0, ksEmissive=0, fresnelC=.05, fresnelEXP=3.2, fresnelMaxLevel=.6, isAdditive=1, useDetail=0, detailUVMultiplier=1, shadowBiasMult=0, nmObjectSpace=0, sunSpecular=0, sunSpecularEXP=0), [("txDiffuse", f"f_{k}"), ("txNormal", f"fn_{k}"), ("txMaps", f"fm_{k}"), ("txDetail", "flat")]
         elif k in TREES:

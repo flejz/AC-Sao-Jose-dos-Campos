@@ -1,1 +1,207 @@
-{}
+{
+ "238085155": {
+  "building:levels": "16",
+  "facade": "windows",
+  "building:colour": "#d8cdb0",
+  "facade:trim": "#e8e2d0",
+  "shop:front": "glass",
+  "_photo": "795007748125061"
+ },
+ "658818404": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#9a9a9c",
+  "facade:trim": "#808084",
+  "sign": "RONG",
+  "sign:back": "#6e6e72",
+  "sign:colour": "#f0c8d0",
+  "_photo": "1081032752738753"
+ },
+ "655422064": {
+  "building:levels": "3",
+  "facade": "panel",
+  "building:colour": "#b9bcbe",
+  "facade:trim": "#d0d2d4",
+  "sign": "Santander",
+  "sign:back": "#cc1f26",
+  "sign:colour": "#ffffff",
+  "shop:front": "glass",
+  "_photo": "4842132569209276"
+ },
+ "655422063": {
+  "building:levels": "3",
+  "facade": "panel",
+  "building:colour": "#e2571e",
+  "facade:trim": "#23306e",
+  "sign": "LOJAS CEM",
+  "sign:back": "#23306e",
+  "sign:colour": "#ffffff",
+  "shop:front": "open",
+  "_photo": "5205854449449138"
+ },
+ "655422062": {
+  "building:levels": "3",
+  "facade": "panel",
+  "building:colour": "#e8e6e2",
+  "facade:trim": "#2a3a80",
+  "sign": "CASAS BAHIA",
+  "sign:back": "#f0eeea",
+  "sign:colour": "#2a3a80",
+  "shop:front": "glass",
+  "_photo": "1022892561632635"
+ },
+ "238085159": {
+  "building:levels": "9",
+  "facade": "bands",
+  "building:colour": "#b5ae9c",
+  "facade:trim": "#8e8a7e",
+  "sign": "PRÓ DIGITAL",
+  "sign:back": "#3a2a56",
+  "sign:colour": "#f0d040",
+  "shop:front": "shutter",
+  "awning": "#4a2f6e",
+  "_photo": "151905340608070"
+ },
+ "658818191": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#a9aaac",
+  "facade:trim": "#e59a22",
+  "sign": "DROGARIA 15",
+  "sign:back": "#d8262c",
+  "sign:colour": "#ffffff",
+  "shop:front": "glass",
+  "_photo": "490846845776250"
+ },
+ "658818189": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#5e5552",
+  "facade:trim": "#8c8480",
+  "sign": "BARBAL",
+  "sign:back": "#1c1a1a",
+  "sign:colour": "#c04038",
+  "_photo": "142385644926557"
+ },
+ "658818193": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#8d9690",
+  "facade:trim": "#3c7a58",
+  "sign": "MODAS",
+  "sign:back": "#1f6e4c",
+  "sign:colour": "#d8e8dc",
+  "_photo": "496299302076490"
+ },
+ "658818195": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#8a8a8a",
+  "facade:trim": "#b01c2c",
+  "sign": "MPA",
+  "sign:back": "#b01c2c",
+  "sign:colour": "#ffffff",
+  "awning": "#7a1620",
+  "_photo": "494304608978102"
+ },
+ "658818197": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#c9c9c6",
+  "facade:trim": "#a83844",
+  "sign": "VILLA ROMA",
+  "sign:back": "#a83844",
+  "sign:colour": "#f4e4e0",
+  "_photo": "1089085088596396"
+ },
+ "658818201": {
+  "building:levels": "3",
+  "facade": "panel",
+  "building:colour": "#e09a20",
+  "facade:trim": "#e0502c",
+  "sign": "CREFISA",
+  "sign:back": "#d8402c",
+  "sign:colour": "#ffffff",
+  "shop:front": "open",
+  "_photo": "1010814709872856"
+ },
+ "658818205": {
+  "building:levels": "4",
+  "facade": "grid",
+  "building:colour": "#9b938a",
+  "facade:trim": "#a89f94",
+  "sign": "NOVA MANIA",
+  "sign:back": "#1d2a58",
+  "sign:colour": "#c89a3a",
+  "shop:front": "open",
+  "_photo": "287728833399999"
+ },
+ "658818208": {
+  "building:levels": "4",
+  "facade": "panel",
+  "building:colour": "#c4c4c4",
+  "facade:trim": "#a8a8aa",
+  "sign": "RIACHUELO",
+  "sign:back": "#3a3a3c",
+  "sign:colour": "#e8e8e8",
+  "shop:front": "glass",
+  "_photo": "292876219466426"
+ },
+ "658818206": {
+  "building:levels": "3",
+  "facade": "panel",
+  "building:colour": "#232326",
+  "facade:trim": "#3a3a40",
+  "sign": "MORENA FLOR",
+  "sign:back": "#1c1c1f",
+  "sign:colour": "#d8d8dc",
+  "shop:front": "open",
+  "_photo": "1123396128453956"
+ },
+ "658818394": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#b2a48e",
+  "facade:trim": "#7a7266",
+  "sign": "MIAMOR",
+  "sign:back": "#b8c820",
+  "sign:colour": "#c81e50",
+  "shop:front": "open",
+  "awning": "#e0a818",
+  "_photo": "931258904245043"
+ },
+ "658818412": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#8f8c88",
+  "facade:trim": "#a03040",
+  "sign": "HLN",
+  "sign:back": "#1a1a1c",
+  "sign:colour": "#e8e8e8",
+  "shop:front": "open",
+  "_photo": "1310970129407886"
+ },
+ "658818400": {
+  "building:levels": "4",
+  "facade": "blank",
+  "building:colour": "#c9c5ba",
+  "facade:trim": "#9c988e",
+  "sign": "TITTI",
+  "sign:back": "#c8283c",
+  "sign:colour": "#ffffff",
+  "shop:front": "open",
+  "awning": "#26262c",
+  "_photo": "289871903106901"
+ },
+ "219695538": {
+  "building:levels": "2",
+  "facade": "glass",
+  "building:colour": "#c0202a",
+  "facade:trim": "#d8d8d4",
+  "sign": "HABIB'S",
+  "sign:back": "#c0202a",
+  "sign:colour": "#f4d030",
+  "shop:front": "none",
+  "_photo": "383625739781783"
+ }
+}

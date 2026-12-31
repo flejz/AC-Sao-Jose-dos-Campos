@@ -9,13 +9,16 @@ import io, json, math, os, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw
 from pyproj import Transformer
 
 ROOT = Path(__file__).resolve().parent.parent; WORK = Path(os.environ.get("SJC_WORK", "D:/ac-sjc"))
 sys.path.insert(0, str(ROOT / "pipeline")); import network
 BACK = Transformer.from_crs(network._TM.target_crs, "EPSG:4326", always_xy=True)
-FIELDS = "id,captured_at,computed_geometry,computed_compass_angle,camera_parameters,camera_type,width,height,creator,quality_score"
+# "geometry" is the camera's own GPS: 2-3 m from the street here, while Mapillary's computed positions are up to 10 m off
+FIELDS = "id,captured_at,geometry,computed_compass_angle,camera_parameters,camera_type,width,height,creator,quality_score,sequence"
+LAG = {"yaf1": 2.7}  # seconds by which the GPS of a camera runs behind its pictures, measured on shop fronts whose place is known
 
 
 def api(path, **k):
@@ -28,11 +31,19 @@ def api(path, **k):
 
 
 def near(x, z, r):
+    """Photos around a point, at their GPS position moved on by the lag of the camera."""
+    x0, z0, r0 = x, z, r; r = r + 45
     (w, s), (e, n) = BACK.transform(x - r, -(z + r)), BACK.transform(x + r, -(z - r)); out = []
     for i in api("images", bbox=f"{w},{s},{e},{n}", fields=FIELDS, limit=2000)["data"]:
-        if "computed_geometry" not in i or i.get("camera_type") not in ("perspective", "fisheye", "brown"): continue
-        a, b = network.project(*i["computed_geometry"]["coordinates"]); i["x"], i["z"] = float(a), float(b); out.append(i)
-    return out
+        if "computed_compass_angle" not in i or i.get("camera_type") not in ("perspective", "fisheye", "brown"): continue
+        a, b = network.project(*i["geometry"]["coordinates"]); i["x"], i["z"] = float(a), float(b); out.append(i)
+    runs = {}
+    for i in out: runs.setdefault(i["sequence"], []).append(i)
+    for L in runs.values():
+        lag = LAG.get((L[0].get("creator") or {}).get("username"), 0) * 1000; L.sort(key=lambda i: i["captured_at"]); t = np.array([i["captured_at"] for i in L], float); P = np.array([[i["x"], i["z"]] for i in L])
+        for i, now in zip(L, t):
+            j = min(np.searchsorted(t, now + lag), len(t) - 1); gap = np.interp(now + lag, t, np.arange(len(t))); i["x"], i["z"] = (float(np.interp(gap, np.arange(len(t)), P[:, k])) for k in (0, 1)); i["sure"] = bool(t[j] - now < 3 * lag + 1)
+    return [i for i in out if i["sure"] and math.hypot(i["x"] - x0, i["z"] - z0) < r0 * 1.42]
 
 
 # upward slope of the camera, judged from the horizon in the photos; the tilt Mapillary computes jumps between 2 and 30 degrees for one and the same car camera

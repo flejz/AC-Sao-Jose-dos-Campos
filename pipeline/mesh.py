@@ -12,7 +12,7 @@ import shapely
 from scipy.spatial import Delaunay, cKDTree
 from shapely import LineString, Polygon
 
-import buildings, detail, facades, heights, kn5, landmarks, network, skin, street
+import buildings, detail, facades, fronts, survey, heights, kn5, landmarks, network, skin, street
 import textures as tex
 from lanes import length, right, tangent
 from network import width
@@ -500,12 +500,13 @@ def plant(q, y, h, turn, kind, m, close=95):
                 for u0, u1, P0, P1 in ((0, .5, A, B), (.5, 1, B, C)): sprays["frond"].append((P0 - s, P1 - s, P1 + s, P0 + s, (u0, u1), [0, 1.0, 0]))
             continue
         wide = k < .42; ipe = k >= .95; H = size * (1.12 if wide else .95); fork = H * (.36 if wide else .3); R = H * (.62 if wide else .36); C = np.r_[p[0], y0 + H * (.76 if wide else .64), p[1]]; V = H * (.24 if wide else .35)
-        base, top = np.r_[p[0], y0, p[1]], np.r_[p[0] + rng.uniform(-.2, .2), y0 + fork, p[1] + rng.uniform(-.2, .2)]; limbs.append((base, top, .045 * H, .032 * H)); n = 24 if wide else 20
+        base, top = np.r_[p[0], y0, p[1]], np.r_[p[0] + rng.uniform(-.2, .2), y0 + fork, p[1] + rng.uniform(-.2, .2)]; limbs.append((base, top, .045 * H, .032 * H))
         for b in range(5): f = a + b * 2 * np.pi / 5 + rng.uniform(-.3, .3); limbs.append((top, C + [np.cos(f) * R * .62, rng.uniform(-.25, .35) * V, np.sin(f) * R * .62], .02 * H, .008 * H))
-        g = np.arange(n) + .5; up = 1 - 1.55 * g / n; ph = g * 2.39996 + a; e = np.c_[np.cos(ph) * np.sqrt(np.maximum(1 - up ** 2, 0)), up, np.sin(ph) * np.sqrt(np.maximum(1 - up ** 2, 0))]
-        for o in e:
-            c = C + o * [R, V, R] * rng.uniform(.62, .95); w = R * rng.uniform(.5, .68) if wide else R * rng.uniform(.68, .9); nn = o * [1, 1.3, 1] + rng.normal(0, .35, 3); nn /= np.linalg.norm(nn); s = np.cross(nn, [.3, .1, 1.0]); s /= np.linalg.norm(s); t = np.cross(s, nn); f = rng.uniform(0, 2 * np.pi); s, t = s * np.cos(f) + t * np.sin(f), t * np.cos(f) - s * np.sin(f)
-            i = int(rng.integers(4)); light = o * .6 + [0, .75, 0]; sprays["bloom" if ipe else "spray"].append((c - s * w - t * w, c + s * w - t * w, c + s * w + t * w, c - s * w + t * w, i, light / np.linalg.norm(light)))
+        lobes = [(np.r_[np.cos(f) * R * v, rng.uniform(-.45, .55) * V, np.sin(f) * R * v], rng.uniform(.42, .62)) for f, v in zip(a + np.arange(6) * 1.05 + rng.uniform(-.35, .35, 6), rng.uniform(.4, .78, 6))] + [(np.r_[0, V * .55, 0], .6)]  # a crown is a heap of uneven bunches, not a ball
+        for o, big in lobes:
+            for e in rng.normal(size=(4, 3)):
+                e /= np.linalg.norm(e); e[1] = abs(e[1]) * .9 - .25; c = C + o + e * [R * big * .5, V * big * .7, R * big * .5]; w = R * big * rng.uniform(.55, .85) * (1 if wide else 1.25); nn = e + rng.normal(0, .5, 3); nn /= np.linalg.norm(nn); s = np.cross(nn, [.3, .1, 1.0]); s /= np.linalg.norm(s); t = np.cross(s, nn); light = (o + e * R * .3) / R * .5 + [0, .7, 0]
+                sprays["bloom" if ipe else "spray"].append((c - s * w - t * w, c + s * w - t * w, c + s * w + t * w, c - s * w + t * w, int(rng.integers(4)), light / np.linalg.norm(light)))
     for name, parts in sprays.items():
         A, B, C, D = (np.array([x[k] for x in parts]) for k in range(4)); n = np.array([x[5] for x in parts], float)
         if name == "frond": u = np.array([x[4] for x in parts]); o = np.zeros(len(u)); uv = [np.c_[u[:, 0], o], np.c_[u[:, 1], o], np.c_[u[:, 1], o + 1], np.c_[u[:, 0], o + 1]]
@@ -585,7 +586,7 @@ if __name__ == "__main__":
     avenue = thin(np.vstack([l["p"][:, :2] for l in L if not l["connector"] and 1.9 < l["road"]["rank"] < 4.6]), 5)
     if net["region"] == "centro": avenue = np.vstack([avenue, detail.shopping(str(data), net)])
     lots = [p for k, p in areas(data) if k == 5]; special = areas(data) + detail.areas(str(data), net["region"])
-    houses = footprints(data, net, main_pts)
+    known = survey.facts("buildings"); fronts.prepare(known); houses = [(n, survey.apply(t, known.get(str(n))), q) for n, t, q in footprints(data, net, main_pts)]
     if len(sys.argv) > 4: houses = [h for h in houses if box_[0] < h[2][0, 0] < box_[2] and box_[1] < h[2][0, 1] < box_[3]]
     models = {k: Model(k) for k in {"land": ("ground", "structures"), "city": ("city", "green", "furniture")}.get(part, ("ground", "structures", "city", "green", "furniture"))}
     if part != "city":
@@ -606,7 +607,7 @@ if __name__ == "__main__":
         street.road_paint(L, walk, items); street.parked(L, detail.crossings(str(data), net["region"], net), items)
         divider(net, G, road, items)
         lamps = street.poles(L, road, items, detail.points(str(data), net["region"], "object--support--utility-pole"))
-        sheets["cars"] = street.car_sheet()
+        sheets["cars"] = street.car_sheet(); sheets["surveyed"] = fronts.sheet()
         sheets |= street.signs(L, net, buildings.named_places(data, info, main_pts, box_, landmarks.WHAT), road, items)
         for k, img in sheets.items():
             TEXTURES[f"{k}.png"] = tex.png(np.asarray(img)); MATERIALS.setdefault(k, (k, .34, .32, .06, 0, 0))

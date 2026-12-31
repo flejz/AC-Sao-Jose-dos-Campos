@@ -214,7 +214,28 @@ def pavilhao(k, P):  # not visible in any free street photo; brick like the rest
         k.sign("pav", c + o * .1, e, o, y + 6.5, min(16, w * .8), 1.4)
 
 
-WHAT = {217478039: vale_sul, 217479895: colinas, 338552105: green_tower, 338552107: tulip, 218661752: centervale, 642606579: flor_do_ype, 255230496: matriz, 255230494: mercado, 238081362: city_hall, 217497122: hospital, 487981079: dimas, 217889410: camara, 316616326: pavilhao}
+def mario_covas(k, P):
+    """Old town hall on Praça Afonso Pena: yellow, one tall storey with paired pilasters, and a clock tower with a dome over the door."""
+    y0, y = k.base(P); k.plain(P, y0 - .6, y + 1.0, "ochre", False, True); k.plain(P.buffer(-.08, join_style="mitre"), y + 1.0, y + 7.0, "yellow", False, True); k.plain(P.buffer(.35, join_style="mitre"), y + 7.0, y + 7.45, "cream"); k.plain(P.buffer(.02, join_style="mitre"), y + 7.45, y + 8.6, "yellow", "clay")
+    F = k.fronts(P, 7)
+    for n_, (c, e, o, w) in enumerate(F[:5]):
+        bays = max(1, int(w // 4.4))
+        for j in range(bays + 1):
+            for f in (-.32, .32): k.bar(c + e * ((j - bays / 2) * w / bays * .96 + f) + o * .12, e, .17, .16, y + 1.0, y + 7.0, "cream")
+        for j in range(bays):
+            q = c + e * ((j + .5 - bays / 2) * w / bays * .96)
+            if n_ == 0 and j == bays // 2: continue
+            k.bar(q + o * .02, e, .75, .1, y + 2.2, y + 5.4, "cream"); k.bar(q + o * .06, e, .6, .1, y + 2.35, y + 5.2, "dark" if j % 3 else "ochre")
+    c, e, o, w = F[0]; bays = max(1, int(w // 4.4)); c = c + e * ((bays // 2 + .5 - bays / 2) * w / bays * .96); k.bar(c + o * .5, e, 2.9, .7, y0 - .5, y + 9.4, "yellow"); k.bar(c + o * .62, e, 3.2, .75, y + 9.4, y + 9.9, "cream"); k.bar(c + o * 1.22, e, .95, .06, y + .9, y + 4.6, "dark")
+    for f in (-2.4, -1.7, 1.7, 2.4): k.bar(c + e * f + o * 1.25, e, .2, .18, y + .9, y + 8.6, "cream")
+    for s in range(5): k.bar(c + o * (1.5 + .35 * (4 - s)), e, 2.0, .35, y0 - .5, y + .18 * (s + 1), "grey")
+    t = c - o * 1.2; k.bar(t, e, 2.1, 2.1, y + 8.6, y + 14.2, "yellow"); k.bar(t, e, 2.45, 2.45, y + 14.2, y + 14.7, "cream"); k.bar(t + o * 2.12, e, .8, .05, y + 11.2, y + 12.8, "white"); k.bar(t + o * 2.16, e, .06, .05, y + 11.9, y + 12.6, "dark")
+    for a in (-1, 1):
+        for g in (-1, 1): k.cone(t + e * 2.1 * a + o * 2.1 * g, .28, .03, y + 14.7, y + 16.6, "cream", 8)
+    k.tube(t, 1.85, y + 14.7, y + 15.5, "cream"); k.dome(t, 1.95, y + 15.5, 2.3, "ochre"); k.tube(t, .4, y + 17.7, y + 18.8, "cream", sides=8); k.cone(t, .45, .03, y + 18.8, y + 20.6, "ochre", 8)
+
+
+WHAT = {238085157: mario_covas, 217478039: vale_sul, 217479895: colinas, 338552105: green_tower, 338552107: tulip, 218661752: centervale, 642606579: flor_do_ype, 255230496: matriz, 255230494: mercado, 238081362: city_hall, 217497122: hospital, 487981079: dimas, 217889410: camara, 316616326: pavilhao}
 
 
 def build(info, G, main_pts, B, m):

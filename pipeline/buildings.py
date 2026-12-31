@@ -8,12 +8,14 @@ import shapely
 from scipy.spatial import cKDTree
 from shapely import Polygon
 
+import fronts as fronts_
 import network
 from facades import BAY, SHOPS, STOREY, TOWERS, WALL_ROWS, WALL_U
 
 # height read by satellite -> real height, from 3,490 buildings whose number of floors is mapped (3 m a floor)
 SEEN, TRUE = (0, 5, 7, 9, 14, 22.5, 52.5, 67, 79.5, 91.5, 100), (2.8, 3.2, 3.8, 6.8, 11.5, 18.8, 33.8, 45.8, 54.8, 72.8, 82)
 SHOP_H, SHOP_W = 3.6, 6.0
+SURVEYED_SIGNS = []  # filled by buildings(), lettered with the other real places
 
 # colours of well-known chains and kinds of place: background, lettering
 BRANDS = [("drogasil", (200, 30, 40), (255, 255, 255)), ("raia", (0, 120, 110), (255, 255, 255)), ("farma ?conde", (0, 84, 166), (255, 255, 255)), ("drogaria|farm[aá]cia", (240, 240, 240), (200, 30, 40)), ("ita[uú]", (240, 120, 20), (20, 40, 120)), ("bradesco", (204, 20, 50), (255, 255, 255)), ("santander", (236, 0, 0), (255, 255, 255)),
@@ -137,6 +139,10 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
         if shade or kind == "roof" or t.get("amenity") == "fuel":
             canopy(B, m, P, A, C, L, n, base, t, 2.7 if shade else 5.0); continue
         far = 1500 if h > 15 else 800
+        if t.get("facade"):
+            toward = (reach.query((A + C) / 2 + n[:, [0, 2]] * 6)[0] < 10) & (L > 1.5); tall, sign = fronts_.front(B, m, t, P, A, C, d / L[:, None], L, n, base, y0, toward, rng, far, pre, hide, (wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H)); info[-1][2] = tall; info[-1][4] = True
+            if sign: SURVEYED_SIGNS.append(sign)
+            continue
         homes = kind in ("house", "detached", "residential", "apartments", "terrace", "semidetached_house")
         toward = busy.query((A + C) / 2 + n[:, [0, 2]] * 6)[0] < 11; shop = toward & (L > 4) & (not homes) & (h < 60)
         if kind in ("retail", "commercial", "supermarket"): shop |= (busy.query((A + C) / 2 + n[:, [0, 2]] * 10)[0] < 45) & (L > 5)
@@ -209,13 +215,14 @@ def canopy(B, m, P, A, C, L, n, base, t, high):
 def named_places(data, info, main_pts, box, special):
     """Real places from OpenStreetMap matched to the wall that faces the closest street: (text, colours, middle of the wall, direction, normal, sill height, width)."""
     E = json.loads((data / "osm_places.json").read_text(encoding="utf8"))["elements"]; pts = [(e.get("center") or e) for e in E]; x, z = network.project([p["lon"] for p in pts], [p["lat"] for p in pts]); P = np.c_[x, z]
-    reach = cKDTree(main_pts); tree = shapely.STRtree([i[0] for i in info]); used, out = set(), []
+    reach = cKDTree(main_pts); tree = shapely.STRtree([i[0] for i in info]); known = fronts_.survey.facts("buildings"); done = {n for n, i in enumerate(info) if known.get(str(i[3]), {}).get("facade")}; used, out = set(), list(SURVEYED_SIGNS)  # those have their sign from the photo
     for e, p in zip(E, P):
         t = e["tags"]
         if not (box[0] < p[0] < box[2] and box[1] < p[1] < box[3]) or t.get("leisure") == "park" or t.get("tourism") in ("artwork", "information") or t.get("man_made") or t.get("amenity") in ("parking", "bus_station", "toilets", "bench", "atm", "fountain", "taxi"): continue
         k = tree.query_nearest(shapely.Point(p), max_distance=28, return_distance=False)
         if not len(k) or info[k[0]][3] in special: continue
         F, base, h, number, _ = info[k[0]]; r = shapely.get_coordinates(F.exterior); a, b = r[:-1], r[1:]; L = np.hypot(*(b - a).T); mid = (a + b) / 2; n = np.c_[(b - a)[:, 1], -(b - a)[:, 0]] / np.maximum(L, 1e-6)[:, None]
+        if k[0] in done: continue
         s = reach.query(mid + n * 5)[0] + np.where(L < 3.5, 60, 0) + .4 * np.hypot(*(mid - p).T); order = [i for i in np.argsort(s) if (k[0], i) not in used and s[i] < 90]
         if not order: continue
         i = order[0]; used.add((k[0], i)); big = t.get("shop") in ("supermarket", "mall", "department_store") or t.get("amenity") in ("hospital", "university", "school") or F.area > 2500; w = min(L[i] * .8, 11 if big else 6.5)
