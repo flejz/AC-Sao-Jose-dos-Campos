@@ -173,7 +173,7 @@ def save(path, H, lods, pics, far, shade):
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for i, l in enumerate(lods):
             b = io.BytesIO(); b.write(struct.pack("<IBI", 1, 0, len(order)))
-            for n in order: b.write(struct.pack("<I", xxhash.xxh32(files[n]).intdigest() or 1) + bytes([len(n)]) + n.encode())
+            for n in order: b.write(struct.pack("<I", xxhash.xxh32(files[n]).intdigest() or 1) + struct.pack("<I", len(n)) + n.encode())
             for name, P, N, uv, ao, tri in l:
                 v = np.zeros(len(P), POINT); v["p"] = P / [wide, H, wide]; v["n"] = N; v["uv"] = uv; v["ao"] = 255; v["ao"][:, 0] = ao; v["ao"][:, 3] = 0
                 if tri is None: v, tri = np.unique(v, return_inverse=True); tri = tri.reshape(-1, 3)

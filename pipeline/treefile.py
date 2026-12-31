@@ -11,9 +11,9 @@ def load(path):
     with zipfile.ZipFile(path) as z:
         ini = {l.split("=")[0].strip() + str(k if l.startswith(("MODEL", "DIST")) else ""): l.split("=")[1].strip() for k, s in enumerate(z.read("tree.ini").decode().split("[")) for l in s.splitlines() if "=" in l}; lods = []
         for m in (v for k, v in ini.items() if k.startswith("MODEL")):
-            d = z.read(m); _, fixed, n = struct.unpack_from("<IBI", d); o, names, parts = 9, [], []
+            d = z.read(m); _, _, n = struct.unpack_from("<IBI", d); o, names, parts = 9, [], []
             for _ in range(n):
-                o += 4; l, o = (struct.unpack_from("<I", d, o)[0], o + 4) if fixed and d[o + 1:o + 4] == b"\0\0\0" else (d[o], o + 1); names.append(d[o:o + l].decode()); o += l
+                l, = struct.unpack_from("<I", d, o + 4); o += 8; names.append(d[o:o + l].decode()); o += l
             while o < len(d):
                 a, b, c = struct.unpack_from("<3i", d, o)
                 if a == -1: o += 8 + b; continue
