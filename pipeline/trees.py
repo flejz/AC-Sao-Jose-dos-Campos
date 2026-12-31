@@ -21,10 +21,10 @@ from treefile import POINT, load
 CELL, COLS, ROWS = 512, 8, 3
 CLEAR = .27  # share of the height kept free of leaves: trees of streets and squares are pruned so that people and lorries pass below
 # kind: scan, height of the model in metres, width factor, (bunches near, middle, far), picture tint, triangles of the wood
-SCANS = {"sibipiruna": ("jacaranda_tree", 11.0, 1.0, 420, (1.12, 1.22, .74), (2600, 1000, 400)),
-         "street": ("tree_small_02", 8.0, 1.05, 340, (1.42, 1.36, .82), (1800, 700, 350)),
-         "oiti": ("island_tree_01", 8.0, .92, 420, (.98, 1.18, .74), (1800, 700, 400)),
-         "ficus": ("island_tree_02", 7.0, 1.0, 420, (1.08, 1.22, .74), (1800, 700, 400))}
+SCANS = {"sibipiruna": ("jacaranda_tree", 11.0, 1.0, 420, (.76, .87, .58), (2600, 1000, 400)),
+         "street": ("tree_small_02", 8.0, 1.05, 340, (.96, .97, .64), (1800, 700, 350)),
+         "oiti": ("island_tree_01", 8.0, .92, 420, (.67, .84, .58), (1800, 700, 400)),
+         "ficus": ("island_tree_02", 7.0, 1.0, 420, (.73, .87, .58), (1800, 700, 400))}
 SCANS |= {f"{k}_alta": SCANS[k] for k in ("sibipiruna", "street")}  # the same trees pruned high, for the edge of the road
 # kind: height, trunk radius at the foot and under the crown, leaves, leaf length, droop, leaflets of one side, ring marks
 PALMS = {"imperial": (16.0, .34, .2, 26, 3.9, .75, 1.0), "jeriva": (9.0, .16, .11, 22, 3.4, 1.25, 1.35)}
