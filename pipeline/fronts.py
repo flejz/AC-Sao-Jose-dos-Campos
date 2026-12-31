@@ -19,6 +19,7 @@ CELL, WIDE = (1024, 256), 12.0   # pixels of one storey of one façade, and the 
 KINDS = ("panel", "windows", "bands", "grid", "glass", "blank", "plain")
 ROWS = 32                   # storeys above each other on one sheet, two side by side
 HOLES = {"windows": (57, 201, 59, 178), "bands": (3, 253, 63, 175), "grid": (27, 239, 41, 197)}  # left, right, top and bottom of the opening in each 256 pixels, which are 3 m
+_block = [None]             # part of town being built: each keeps to its own sheets, so that few of them are needed at a time
 _cells = {}                 # (kind, wall, trim) -> running number; every 64 fill a sheet
 
 
@@ -29,7 +30,7 @@ def rgb(text, default):
 def cell(kind, wall, trim=(150, 150, 148)):
     assert kind in KINDS, kind
     if kind in ("blank", "plain"): kind, trim = "plain", (0, 0, 0)
-    return _cells.setdefault((kind, tuple(min(v // 17 * 17 + 8, 250) for v in wall), tuple(min(v // 51 * 51 + 25, 250) for v in trim)), len(_cells))  # close colours share a place
+    return _cells.setdefault((_block[0], kind, tuple(min(v // 17 * 17 + 8, 250) for v in wall), tuple(min(v // 51 * 51 + 25, 250) for v in trim)), len(_cells))  # close colours share a place
 
 
 def sheets():
@@ -39,7 +40,7 @@ def sheets():
 
 def sheet(number):
     w, h = CELL; img = Image.new("RGB", (2 * w, ROWS * h), (180, 180, 178)); g = ImageDraw.Draw(img)
-    for (kind, wall, trim), k in _cells.items():
+    for (_, kind, wall, trim), k in _cells.items():
         if k // (2 * ROWS) != number: continue
         k %= 2 * ROWS
         x, y = k % 2 * w, k // 2 * h; rng = np.random.default_rng(700 + k); g.rectangle((x, y, x + w - 1, y + h - 1), fill=wall)
@@ -67,9 +68,9 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
     d, D = d, d * L[:, None]  # unit direction, and the whole wall
     top = base + (LOW + (lv - 1) * UP if lv > 1 else LOW + 1.0)
 
-    def recess(a, b, lo, hi, u0, u1, v0, v1, nn, name, hole):
-        """The same wall with its windows set back 18 cm, for the near view: a frame of wall, the four sides of the opening, and the glass."""
-        l, g, t_, m_ = hole; bays = np.maximum(1, np.round((u1 - u0) * 8)).astype(int); i = np.repeat(np.arange(len(a)), bays); j = np.concatenate([np.arange(q) for q in bays]); K = bays[i]; s, f, q, o = a[i], (b - a)[i], nn[i], nn[i][:, [0, 2]] * -.18; us, ue = u0, u1[i]; key = (name, "VIS", 1, 130)
+    def recess(a, b, lo, hi, u0, u1, v0, v1, nn, name, hole, hide):
+        """The same wall with its windows set back 18 cm: a frame of wall, the four sides of the opening, and the glass."""
+        l, g, t_, m_ = hole; bays = np.maximum(1, np.round((u1 - u0) * 8)).astype(int); i = np.repeat(np.arange(len(a)), bays); j = np.concatenate([np.arange(q) for q in bays]); K = bays[i]; s, f, q, o = a[i], (b - a)[i], nn[i], nn[i][:, [0, 2]] * -.18; us, ue = u0, u1[i]; key = (name, "VIS", 1, hide)
         P = lambda x, back=False: s + f * ((j + x / 256) / K)[:, None] + (o if back else 0); U = lambda x: us + (ue - us) * (j + x / 256) / K; Y = lambda z: hi - (hi - lo) * z / 256; V = lambda z: v1 + (v0 - v1) * z / 256; uv = lambda x, z: np.c_[U(x), np.full(len(i), V(z))]
         def quad(x0, z0, x1, z1, back=False): B.add(key, at(P(x0, back), Y(z1)), at(P(x1, back), Y(z1)), at(P(x1, back), Y(z0)), at(P(x0, back), Y(z0)), [uv(x0, z1), uv(x1, z1), uv(x1, z0), uv(x0, z0)], q)
         quad(0, 0, 256, t_); quad(0, m_, 256, 256); quad(0, t_, l, m_); quad(g, t_, 256, m_); quad(l, t_, g, m_, True); along_ = np.c_[f[:, 0], np.zeros(len(f)), f[:, 1]]; along_ /= np.linalg.norm(along_, axis=1)[:, None]; e = 2
@@ -82,8 +83,8 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
         if not which.any() or hi <= lo: return
         name = f"surveyed_{k // (2 * rows)}"; k %= 2 * rows; u0 = k % 2 / 2; e = .6 / 2048; v0, v1 = (k // 2 + 1) / rows - .5 / (rows * 256), k // 2 / rows + .5 / (rows * 256); i = np.flatnonzero(which); c = np.maximum(1, np.round(L[i] / WIDE)).astype(int); r = np.repeat(i, c); j = np.concatenate([np.arange(q) for q in c]); q = np.repeat(c, c); a, b = A[r] + D[r] * (j / q)[:, None], A[r] + D[r] * ((j + 1) / q)[:, None]; part = np.minimum(1, L[r] / q / WIDE) if L.max() < WIDE else np.ones(len(r)); part = np.clip(np.maximum(np.round(L[r] / q / 3), 1) / 4, .25, 1)
         for f in range(max(1, int(round((hi - lo) / per)))): 
-            s = (hi - lo) / max(1, int(round((hi - lo) / per))); wall(B, (name, pre, 1, (130, hide) if hole else hide), a, b, lo + f * s, lo + (f + 1) * s, u0 + e, u0 + part / 2 - e, v0, v1, n[r])
-            if hole: recess(a, b, lo + f * s, lo + (f + 1) * s, u0, u0 + part / 2, v0, v1, n[r], name, hole)
+            s = (hi - lo) / max(1, int(round((hi - lo) / per))); wall(B, (name, pre, 0 if hole else 1, hide), a, b, lo + f * s, lo + (f + 1) * s, u0 + e, u0 + part / 2 - e, v0, v1, n[r])
+            if hole: recess(a, b, lo + f * s, lo + (f + 1) * s, u0, u0 + part / 2, v0, v1, n[r], name, hole, hide)
 
     back = ~toward; plain = cell("plain", body); wall(B, ("slab", pre, 1, hide), A, C, y0, base + .02, 0, L / 4, 1, .8, n)
     side(back, cell(kind if lv > 3 and kind != "panel" else "windows" if lv > 3 else "blank", body, trim), base, top, UP)  # tall buildings have windows on every side

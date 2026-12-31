@@ -178,6 +178,7 @@ def solids():
     return out, mats
 
 
+PALM = None  # painted palm, set by mesh.py
 TREES = {"tree_a": (21, None), "tree_b": (22, None), "ipe": (23, (1.25, .55, .95))}
 
 
@@ -191,6 +192,9 @@ def skin(model):
         elif k in ("walls", "towers", "shops") or k.startswith("surveyed"):
             new = dict(zip((f"f_{k}.dds", f"fn_{k}.dds", f"fm_{k}.dds"), facade(T[f"{k}.png"], 5))) | {"flat.dds": dds(np.full((8, 8, 3), 255.0))}
             shader, p, s = "ksPerPixelMultiMap", dict(ksAmbient=.2, ksDiffuse=.19, ksSpecular=.42, ksSpecularEXP=70, ksAlphaRef=0, ksEmissive=0, fresnelC=.05, fresnelEXP=3.2, fresnelMaxLevel=.6, isAdditive=1, useDetail=0, detailUVMultiplier=1, shadowBiasMult=0, nmObjectSpace=0, sunSpecular=0, sunSpecularEXP=0), [("txDiffuse", f"f_{k}"), ("txNormal", f"fn_{k}"), ("txMaps", f"fm_{k}"), ("txDetail", "flat")]
+        elif k == "trees":
+            sheet = [leaves(*TREES[n]) for n in ("tree_a", "tree_b")]; a = np.asarray(Image.open(io.BytesIO(PALM)).convert("RGBA").resize((1024, 1024), Image.LANCZOS), float); sheet += [(a[..., :3], a[..., 3]), leaves(*TREES["ipe"])]; c, a = (np.vstack([np.hstack([sheet[0][i], sheet[1][i]]), np.hstack([sheet[2][i], sheet[3][i]])]) for i in (0, 1))
+            new = {"l_trees.dds": dds(c, a)}; shader, p, s = "ksTree", dict(ksAmbient=.44, ksDiffuse=.16, ksSpecular=0, ksSpecularEXP=5, ksAlphaRef=.5, ksEmissive=0), [("txDiffuse", "l_trees")]
         elif k in TREES:
             new = {f"l_{k}.dds": dds(*leaves(*TREES[k]))}; shader, p, s = "ksTree", dict(ksAmbient=.44, ksDiffuse=.16, ksSpecular=0, ksSpecularEXP=5, ksAlphaRef=.5, ksEmissive=0), [("txDiffuse", f"l_{k}")]
         elif k in ("spray", "bloom", "frond"):

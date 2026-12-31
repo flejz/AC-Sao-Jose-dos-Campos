@@ -443,7 +443,7 @@ floor = extrude2d({line(-.4)}, -.4, .2) | mat("grey")
     k.place(script, c, e, o, y); core = P.buffer(-6.5); [k.plain(g, y, y + 3.4, "lime", "grey") for g in shapely.get_parts(core) if g.area > 12]
     for c_, e_, o_, w_ in k.fronts(P, 9)[:3]: k.sign("terminal", c_ + o_ * .06, e_, o_, y + 4.12, min(w_ * .8, 9), .6)
     for f in (-.36, 0, .36): b = c + e * w * f + o * 3.4; k.place(BUS, b, e, o, float(k.G(*b[:, None])[0]))
-    t = np.array([-1398.0, -2281.0]); g = float(k.G(*t[:, None])[0]); k.tube(t, 2.3, g, g + 9.5, "mint")
+    t = np.array([-1366.0, -2287.0]); g = float(k.G(*t[:, None])[0]); k.tube(t, 2.3, g, g + 9.5, "mint")
 
 
 def presbiteriana(k, P):

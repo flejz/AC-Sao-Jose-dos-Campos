@@ -67,7 +67,7 @@ def furniture(kit, data, net, G, road, crossings):
         if not len(P): return
         v = P - C[i]; v /= np.maximum(np.hypot(*v.T), 1e-6)[:, None]; e = shapely.distance(shapely.points(P), road.boundary); e = np.where(shapely.contains_xy(road, *P.T), -e, e); P = P + v * (off - e)[:, None]; ok = ~shapely.contains_xy(road, *P.T); P, v = P[ok], v[ok]; count[name] = scatter(kit, script, P, v, G(*P.T) + .14, lod)
     at_ = lambda f: [p.mean(0) for _, k, t, p in D["osm"] if k == "node" and f(t)]
-    put("bus shelters", SHELTER, at_(lambda t: t.get("highway") == "bus_stop"), 1.0, 220); put("bins", BIN, at_(lambda t: t.get("amenity") == "waste_basket"), .5, 120); put("phones", PHONE, at_(lambda t: t.get("amenity") == "telephone"), .7, 150)
+    put("bus shelters", SHELTER, at_(lambda t: t.get("highway") == "bus_stop"), 1.0, 220); put("phones", PHONE, at_(lambda t: t.get("amenity") == "telephone"), .7, 150)
     put("newsstands", STAND, at_(lambda t: t.get("shop") in ("newsagent", "kiosk")) + [(-1202, -1712), (-1199, -1693), (-1192, -1652), (-1186, -1614)], 2.6, 250, 25)  # the last four: seen along Praça Afonso Pena
     B = at_(lambda t: t.get("amenity") == "bench")
     if B: P = np.array(B); d, i = tree.query(P); v = P - C[i]; v /= np.maximum(np.hypot(*v.T), 1e-6)[:, None]; count["benches"] = scatter(kit, BENCH, P, v, G(*P.T) + .14, 120)

@@ -120,3 +120,11 @@ def squares(data, box):
     """Gardens of the city squares, where the oldest and tallest trees stand; None outside the areas in full detail."""
     P = [polygon(p) for f in Path(data).glob("detail_*.json") for _, _, t, p in load(data, f.stem[7:])["osm"] if t.get("leisure") == "park" and t.get("name", "").startswith("Praça")] if box[2] - box[0] < 6000 else []
     return shapely.union_all(P) if P else None
+
+
+def spread(P, gap):
+    """Indices of points at least gap apart."""
+    keep = []
+    for i, p in enumerate(P):
+        if all(np.hypot(*(p - P[j])) >= gap for j in keep): keep.append(i)
+    return keep

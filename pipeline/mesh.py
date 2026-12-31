@@ -12,7 +12,7 @@ import shapely
 from scipy.spatial import Delaunay, cKDTree
 from shapely import LineString, Polygon
 
-import buildings, detail, facades, fronts, survey, heights, kn5, landmarks, network, props, skin, street
+import buildings, detail, facades, fronts, survey, heights, kn5, landmarks, network, props, roadside, skin, street
 import textures as tex
 from lanes import length, right, tangent
 from network import width
@@ -22,13 +22,14 @@ TILE = 250.0
 KERB = 0.14
 DRAW = {"1GUIA": 350, "1CALCADA": 900, "marks": 3000, "mark_signs": 700}  # metres at which a surface or material disappears when its part does not say
 FAR = 1500
+FLAT = {"asphalt", "walk", "grass", "yard", "lot", "water", "court", "plaza", "bike", "kerb", "zebra", "red"}  # lying on the ground: these throw no shadow
 IDENTITY = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 # material: texture, ambient, diffuse, specular, alpha tested, drawn on top of the road
 MATERIALS = {"asphalt": ("asphalt", .32, .32, .06, 0, 0), "walk": ("walk", .3, .3, .03, 0, 0), "grass": ("grass", .3, .3, 0, 0, 0), "yard": ("yard", .3, .3, .02, 0, 0), "concrete": ("concrete", .3, .3, .04, 0, 0),
-             "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "plaza": ("walk", .3, .3, .02, 0, 0), "bike": ("red", .32, .32, .02, 0, 0), "kerb": ("concrete", .3, .3, .03, 0, 0), "zebra": ("white", .3, .28, .05, 0, 0), "ac": ("white", .3, .3, .05, 0, 0), "steel": ("metal", .42, .42, .25, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
+             "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "plaza": ("walk", .3, .3, .02, 0, 0), "bike": ("red", .32, .32, .02, 0, 0), "kerb": ("concrete", .3, .3, .03, 0, 0), "zebra": ("white", .3, .28, .05, 0, 0), "ac": ("white", .3, .3, .05, 0, 0), "roadsigns": ("roadsigns", .34, .32, .1, 1, 0), "signbacks": ("metal", .3, .3, .1, 0, 0), "decals": ("decals", .3, .3, .02, 2, 1), "brickwork": ("red", .3, .3, .02, 0, 0), "steel": ("metal", .42, .42, .25, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
              "shed": ("shed", .32, .32, .05, 0, 0), "pole": ("pole", .3, .3, .02, 0, 0), "sign_pole": ("metal", .24, .24, .1, 0, 0), "black": ("black", .3, .3, .1, 0, 0), "paint": ("paint", .32, .32, .08, 0, 0), "red": ("red", .32, .32, .03, 0, 1),
              **{k: (k, .34, .32, .06, 0, 0) for k in ("walls", "towers", "shops", "names", "green")}, "fences": ("fences", .34, .32, .02, 1, 0), "cars": ("cars", .34, .34, .25, 1, 0), "wear": ("wear", .3, .3, .02, 2, 1), "arrows": ("arrows", .34, .34, .1, 2, 1), "wires": ("wires", .3, .3, 0, 2, 0),
-             **{f"sig_{c}_{p}": (f"sig_{c}", .12, .1, .1, 0, 0) for c in "ryg" for p in "ab"}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b", "palm", "ipe")}, "spray": ("tree_a", .36, .3, 0, 1, 0), "bloom": ("ipe", .36, .3, 0, 1, 0), "frond": ("palm", .36, .3, 0, 1, 0), "bark": ("pole", .3, .3, .02, 0, 0)}
+             **{f"sig_{c}_{p}": (f"sig_{c}", .12, .1, .1, 0, 0) for c in "ryg" for p in "ab"}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b", "palm", "ipe")}, "trees": ("tree_a", .36, .3, 0, 1, 0), "spray": ("tree_a", .36, .3, 0, 1, 0), "bloom": ("ipe", .36, .3, 0, 1, 0), "frond": ("palm", .36, .3, 0, 1, 0), "bark": ("pole", .3, .3, .02, 0, 0)}
 
 
 class Model:
@@ -61,7 +62,13 @@ class Model:
         order = {m: i for i, m in enumerate(mats)}
         root = {"type": 1, "name": self.name, "active": 1, "matrix": IDENTITY, "children": list(self.nodes)}
         serial = 0
-        for (mat, prefix, shown, lod), parts in sorted(self.parts.items(), key=lambda kv: str(kv[0])):
+        packed = defaultdict(list)  # every piece costs the processor a drawing call, several with shadows and mirrors: few view distances mean few pieces
+        for (mat, prefix, shown, lod), parts in self.parts.items():
+            lo_, hi_ = lod if isinstance(lod, tuple) else (0, lod or DRAW.get(mat, DRAW.get(prefix, FAR)))
+            if not lo_: hi_ = 250 if hi_ <= 300 else 800 if hi_ <= 1000 else 1500 if hi_ <= 1600 else hi_
+            if hi_ == 800 and mat.startswith(("surveyed", "slab", "walls", "shops", "towers")): hi_ = 1500  # whole buildings share one distance
+            packed[mat, prefix, shown, (lo_, hi_)] += parts
+        for (mat, prefix, shown, (lo_, hi_)), parts in sorted(packed.items(), key=lambda kv: str(kv[0])):
             base = np.cumsum([0] + [len(p[0]) for p in parts])
             V, N, U = (np.vstack([p[k] for p in parts]) for k in range(3))
             T = np.vstack([p[3] + b for p, b in zip(parts, base)])
@@ -70,8 +77,7 @@ class Model:
             T[flip] = T[flip][:, ::-1]
             T = T[np.linalg.norm(g, axis=1) > 1e-5]
             mid = V[T].mean(1)
-            lo_, hi_ = lod if isinstance(lod, tuple) else (0, lod or DRAW.get(mat, DRAW.get(prefix, FAR)))
-            size = TILE * 2 if lo_ >= 1000 else 125.0 if lo_ or hi_ <= 300 else TILE  # the game measures to the middle of a piece: near detail comes in small pieces, and every distance grows by the reach of one
+            size = TILE * 16 if lo_ >= 1000 else TILE * 4 if mat in FLAT and prefix == "VIS" else TILE * 2 if hi_ >= 1500 and not lo_ else TILE  # the game measures to the middle of a piece, so every distance grows by the reach of one
             if 0 < lo_ < 1000: lo_ += size * .7
             if hi_: hi_ += size * .7
             cell = np.floor(mid[:, [0, 2]] / size).astype(int)
@@ -87,7 +93,7 @@ class Model:
                     tan /= np.linalg.norm(tan, axis=1)[:, None]
                     out = np.hstack([v, nn, U[use], tan]).astype("<f4")
                     top = MATERIALS[mat][5] or mat.startswith("tree")
-                    root["children"].append({"type": 2, "name": f"{prefix}_{mat}_{serial}", "active": 1, "flags": (0 if MATERIALS[mat][5] or MATERIALS[mat][4] == 2 else 1, int(shown), int(MATERIALS[mat][4] == 2)), "vertices": out.tobytes(), "indices": idx.ravel().astype("<u2").tobytes(),
+                    root["children"].append({"type": 2, "name": f"{prefix}_{mat}_{serial}", "active": 1, "flags": (0 if MATERIALS[mat][5] or MATERIALS[mat][4] == 2 or mat in FLAT or mat.startswith(("names", "places", "sig_", "mark_signs")) else 1, int(shown), int(MATERIALS[mat][4] == 2)), "vertices": out.tobytes(), "indices": idx.ravel().astype("<u2").tobytes(),
                                              "material": order[mat], "layer": 0, "lod_in": float(lo_), "lod_out": float(hi_), "sphere": (*map(float, c), float(np.linalg.norm(v - c, axis=1).max())), "renderable": int(shown), "children": []})
                     serial += 1
         images = {MATERIALS[m][0] + ".png" for m in mats}
@@ -475,22 +481,22 @@ def trees(data, G, road, walk, feet, main_pts, avenue, rows, box_, m):
     big = detail.squares(str(data), box_)  # old trees of the squares
     if big is not None: shapely.prepare(big); h = np.where(shapely.contains_xy(big, *q.T), h * 1.75, h)
     near = cKDTree(avenue).query(q)[0] < 45
-    if near.sum() and box_[2] - box_[0] < 6000: plant(q[near], y[near], h[near], a[near], kind[near], m); far = 95.0  # in full detail areas the trees along the streets are solid ones, flat ones only take over in the distance
+    if near.sum() and box_[2] - box_[0] < 6000: plant(q[near], y[near], h[near], a[near], kind[near], m); far = 160.0  # in full detail areas the trees along the streets are solid ones, flat ones only take over in the distance
     else: near[:] = False; far = 0
     for name, sel in (("tree_a", kind < .42), ("tree_b", (kind >= .42) & (kind < .84)), ("palm", (kind >= .84) & (kind < .95)), ("ipe", kind >= .95)):
         for turn in (0, np.pi / 3, 2 * np.pi / 3):
             d = np.c_[np.cos(a + turn), np.sin(a + turn)][sel] * h[sel][:, None] / 2; p, b, t = q[sel], y[sel], (y + h)[sel]
             A, B = p - d, p + d; v = lambda s, yy: np.c_[s[:, 0], yy, s[:, 1]]; o = np.zeros(len(p))
-            uv = [np.c_[o, o + 1], np.c_[o + 1, o + 1], np.c_[o + 1, o], np.c_[o, o]]
+            k4 = ("tree_a", "tree_b", "palm", "ipe").index(name); uv = [np.c_[(k4 % 2 + q0) / 2, (k4 // 2 + q1) / 2] for q0, q1 in ((o + .004, o + .996), (o + .996, o + .996), (o + .996, o + .004), (o + .004, o + .004))]  # four kinds on one sheet
             up = np.tile([0, 1.0, 0], (len(p), 1))
             for s in (1, -1):
                 n = up
                 for part, lod in ((near[sel], (far, 700)), (~near[sel], 700)):
-                    if part.any(): m.quads((name, "VIS", 1, lod), *(w[part] for w in (v(A, b), v(B, b), v(B, t), v(A, t))), [w[part] for w in uv], n[part])
+                    if part.any(): m.quads(("trees", "VIS", 1, lod), *(w[part] for w in (v(A, b), v(B, b), v(B, t), v(A, t))), [w[part] for w in uv], n[part])
     print(f"trees: {len(q)}")
 
 
-def plant(q, y, h, turn, kind, m, close=95):
+def plant(q, y, h, turn, kind, m, close=(0, 160)):
     """Solid street trees: a trunk that forks into limbs, and sprays of leaves around them. Shapes follow the trees common in the city:
     broad umbrella crowns (sibipiruna, tipuana), dense round ones (oiti) and flowering ipê; palms get a tall trunk and arching fronds."""
     rng = np.random.default_rng(31); sprays, limbs = defaultdict(list), []
@@ -568,7 +574,7 @@ if __name__ == "__main__":
     net = pickle.load(open(out / "heights.pkl", "rb")); lg = pickle.load(open(out / "lanes.pkl", "rb"))
     L = lg["lanes"]
     part = sys.argv[3] if len(sys.argv) > 3 else "all"
-    TEXTURES = {**tex.make(), **facades.make()}
+    TEXTURES = {**tex.make(), **facades.make()}; skin.PALM = TEXTURES["palm.png"]
     settle(net)
     G = Ground(net)
     xz = np.vstack([c["xz"] for c in net["chains"]])
@@ -609,10 +615,10 @@ if __name__ == "__main__":
         street.fences(road, walk, info, lots, G, city)
         trees(data, G, road, walk, feet, main_pts, avenue, street.tree_rows(L), box_, models["green"])
         street.car_parks(lots, G, road, feet, box_, items, landmarks.Kit(None, items, G, None, {}) if net["region"] == "centro" else None)
-        street.road_paint(L, walk, items, net["region"] != "centro"); zebra = detail.crossings(str(data), net["region"], net); kit = landmarks.Kit(None, items, G, None, {}) if zebra else None; street.parked(L, zebra, items, kit); props.furniture(kit, str(data), net, G, road, zebra)
+        street.road_paint(L, walk, items, net["region"] != "centro"); zebra = detail.crossings(str(data), net["region"], net); kit = landmarks.Kit(None, items, G, None, {}) if zebra else None; street.parked(L, zebra, items, kit); props.furniture(kit, str(data), net, G, road, zebra); found = roadside.build(kit, L, str(data), net, G, road, items) if kit else {}
         divider(net, G, road, items)
         lamps = street.poles(L, road, items, detail.points(str(data), net["region"], "object--support--utility-pole"))
-        sheets["cars"] = street.car_sheet(); sheets |= fronts.sheets()
+        sheets |= found; sheets["cars"] = street.car_sheet(); sheets |= fronts.sheets()
         sheets |= street.signs(L, net, buildings.named_places(data, info, main_pts, box_, landmarks.WHAT), road, items)
         for k, img in sheets.items():
             TEXTURES[f"{k}.png"] = tex.png(np.asarray(img)); MATERIALS.setdefault(k, (k, .34, .32, .06, 0, 0))

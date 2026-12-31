@@ -16,7 +16,7 @@ for f in Path(src).glob("*.kn5"):
     m = kn5.loads(f.read_bytes()); mats = []
     for _, n, d in m["textures"]: (tmp / n).write_bytes(d)
     for a in m["materials"]:
-        b = bpy.data.materials.new(a["name"]); b.use_nodes = True; t = b.node_tree; p = t.nodes["Principled BSDF"]; p.inputs["Roughness"].default_value = .9
+        b = bpy.data.materials.new(a["name"]); b.use_nodes = True; b.use_backface_culling = True; t = b.node_tree; p = t.nodes["Principled BSDF"]; p.inputs["Roughness"].default_value = .9
         S = {k: f for k, _, f in a["samples"]}; V = {k: v[0] for k, v in a["props"]}
 
         def picture(name, where=None):

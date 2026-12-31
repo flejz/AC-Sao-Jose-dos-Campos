@@ -125,7 +125,8 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
     reach, busy = cKDTree(main_pts), cKDTree(avenue); shapely.prepare(road)
     parked = shapely.STRtree(lots)
     stats, feet, info, B = Counter(), [], [], Batch(m)
-    for number, t, q in els:
+    for number, t, q in sorted(els, key=lambda e: tuple(np.floor(e[2].mean(0) / 1000))):  # neighbours share a texture sheet
+        fronts_._block[0] = tuple(np.floor(q.mean(0) / 1000))
         if t.get("tower:type") == "monument":  # legs of the Arco, see arch()
             continue
         P = trimmed(number, t, q, road, stats)
