@@ -20,6 +20,8 @@ from scipy.spatial import cKDTree
 
 import network
 
+TIE = 6.0  # how firmly overlapping roads share one height
+NEAR = 25  # points (about a metre each) around a bridge or tunnel where that tie is left out
 CLEARANCE = 6.0  # road surface to road surface: 5 m of headroom plus the deck
 DATUM = 550.0  # metres above sea level at y = 0
 GLO30 = "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S24_00_W046_00_DEM/Copernicus_DSM_COG_10_S24_00_W046_00_DEM.tif"
@@ -136,6 +138,12 @@ def solve(net, terrain):
         gap = np.hypot(*(xz[ids[side[:, 0]]] - xz[ids[side[:, 1]]]).T)
         w = (0.12 * (1 - gap / 23) + 0.8 * np.clip(1 - gap / 12, 0, 1))[:, None]
         add(ids[side], w * np.array([[1.0, -1.0]]), 0.0)
+        # where two roads really overlap, as in a merge, they are one surface: tie each point to its nearest neighbour firmly
+        near_bridge = np.concatenate([binary_dilation(free[s:s + len(c["xz"])], iterations=NEAR) for c, s in zip(ch, start)])  # there one of the two may be climbing over the other
+        half = np.concatenate([np.array([network.width(ways[w]["road"]) / 2 for w, _ in c["owner"]])[np.r_[c["seg"], c["seg"][-1]]] for c in ch])[ids]
+        both = np.r_[side, side[:, ::-1]]; g2 = np.r_[gap, gap]; order = np.lexsort((g2, chain[both[:, 1]], both[:, 0])); both, g2 = both[order], g2[order]
+        first = np.r_[True, (np.diff(both[:, 0]) != 0) | (np.diff(chain[both[:, 1]]) != 0)] & (g2 < half[both[:, 0]] + half[both[:, 1]]) & ~near_bridge[ids[both]].any(1)
+        add(ids[both[first]], TIE * np.array([[1.0, -1.0]]), 0.0)
     active = np.zeros(len(pairs), bool)
     for _ in range(8):
         R, C, V, B = (np.concatenate(v) for v in (rows, cols, vals, rhs))
