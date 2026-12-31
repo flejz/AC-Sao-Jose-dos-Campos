@@ -507,8 +507,8 @@ def plant(q, y, h, turn, kind, m, close=95):
         for b in range(5): f = a + b * 2 * np.pi / 5 + rng.uniform(-.3, .3); limbs.append((top, C + [np.cos(f) * R * .62, rng.uniform(-.25, .35) * V, np.sin(f) * R * .62], .013 * H, .004 * H))
         lobes = [(np.r_[np.cos(f) * R * v, rng.uniform(-.45, .55) * V, np.sin(f) * R * v], rng.uniform(.42, .62)) for f, v in zip(a + np.arange(8) * .785 + rng.uniform(-.3, .3, 8), rng.uniform(.4, .8, 8))] + [(np.r_[0, V * .55, 0], .6)]  # a crown is a heap of uneven bunches, not a ball
         for o, big in lobes:
-            for e in rng.normal(size=(5, 3)):
-                e /= np.linalg.norm(e); e[1] = abs(e[1]) * .9 - .25; c = C + o + e * [R * big * .5, V * big * .7, R * big * .5]; w = R * big * rng.uniform(.65, .95) * (1 if wide else 1.25); nn = e + rng.normal(0, .5, 3); nn /= np.linalg.norm(nn); s = np.cross(nn, [.3, .1, 1.0]); s /= np.linalg.norm(s); t = np.cross(s, nn); light = (o + e * R * .3) / R * .5 + [0, .7, 0]
+            for e in rng.normal(size=(7, 3)):
+                e /= np.linalg.norm(e); e[1] = abs(e[1]) * .9 - .25; c = C + o + e * [R * big * .5, V * big * .7, R * big * .5]; w = R * big * rng.uniform(.52, .78) * (1 if wide else 1.25); nn = e + rng.normal(0, .5, 3); nn /= np.linalg.norm(nn); s = np.cross(nn, [.3, .1, 1.0]); s /= np.linalg.norm(s); t = np.cross(s, nn); light = (o + e * R * .3) / R * .5 + [0, .7, 0]
                 sprays["bloom" if ipe else "spray"].append((c - s * w - t * w, c + s * w - t * w, c + s * w + t * w, c - s * w + t * w, int(rng.integers(4)), light / np.linalg.norm(light)))
     for name, parts in sprays.items():
         A, B, C, D = (np.array([x[k] for x in parts]) for k in range(4)); n = np.array([x[5] for x in parts], float)
@@ -590,6 +590,8 @@ if __name__ == "__main__":
     if net["region"] == "centro": avenue = np.vstack([avenue, detail.shopping(str(data), net)])
     lots = [p for k, p in areas(data) if k == 5]; special = areas(data) + detail.areas(str(data), net["region"])
     known = survey.facts("buildings"); houses = [(n, survey.apply(t, known.get(str(n))), q) for n, t, q in footprints(data, net, main_pts)]; houses = [h for h in houses if "building" in h[1]]  # a survey can say that a mapped building is not one
+    if net["region"] == "centro":
+        look = [(q.mean(0), t) for _, t, q in houses if t.get("facade")]; buildings.LOOKS[:] = [np.array([p for p, _ in look]), [t for _, t in look], np.array([int(t.get("building:levels", 2)) for _, t in look])]
     if len(sys.argv) > 4: houses = [h for h in houses if box_[0] < h[2][0, 0] < box_[2] and box_[1] < h[2][0, 1] < box_[3]]
     models = {k: Model(k) for k in {"land": ("ground", "structures"), "city": ("city", "green", "furniture")}.get(part, ("ground", "structures", "city", "green", "furniture"))}
     if part != "city":
@@ -606,8 +608,8 @@ if __name__ == "__main__":
         arch(net, G, city)
         street.fences(road, walk, info, lots, G, city)
         trees(data, G, road, walk, feet, main_pts, avenue, street.tree_rows(L), box_, models["green"])
-        street.car_parks(lots, G, road, feet, box_, items)
-        street.road_paint(L, walk, items); zebra = detail.crossings(str(data), net["region"], net); kit = landmarks.Kit(None, items, G, None, {}) if zebra else None; street.parked(L, zebra, items, kit); props.furniture(kit, str(data), net, G, road, zebra)
+        street.car_parks(lots, G, road, feet, box_, items, landmarks.Kit(None, items, G, None, {}) if net["region"] == "centro" else None)
+        street.road_paint(L, walk, items, net["region"] != "centro"); zebra = detail.crossings(str(data), net["region"], net); kit = landmarks.Kit(None, items, G, None, {}) if zebra else None; street.parked(L, zebra, items, kit); props.furniture(kit, str(data), net, G, road, zebra)
         divider(net, G, road, items)
         lamps = street.poles(L, road, items, detail.points(str(data), net["region"], "object--support--utility-pole"))
         sheets["cars"] = street.car_sheet(); sheets |= fronts.sheets()

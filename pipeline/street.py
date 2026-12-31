@@ -10,6 +10,7 @@ from facades import FENCES, sign_sheet
 from lanes import length, right, tangent
 
 O = np.zeros((1, 2))
+PARKED = False  # parked cars in areas of full detail; off at the player's wish, and they are heavy
 
 
 def along(p, t):
@@ -30,7 +31,7 @@ def flat(B, key, q, d, r, half, long, up, uv, side=None):
     B.add(key, c(0, -half), c(0, half), c(long, half), c(long, -half), [np.c_[u0, v1], np.c_[u1, v1], np.c_[u1, v0], np.c_[u0, v0]], np.tile([0, 1.0, 0], (len(q), 1)))
 
 
-def road_paint(L, walk, m):
+def road_paint(L, walk, m, strip=True):
     """Wear along every lane, arrows before the lights, and the red strip on the footways of the avenues."""
     B = Batch(m); shapely.prepare(walk); arrows = 0
     for l in L:
@@ -39,7 +40,7 @@ def road_paint(L, walk, m):
         if s < 4: continue
         q, _, _, _ = along(l["p"], t); R = right(tangent(q[:, :2])); w = l["road"]["lane"] / 2; v = (t + (l["way"] * 7.3) % 28) / 28; X = lambda f: np.c_[q[:, 0] + R[:, 0] * f, q[:, 2] + .008, q[:, 1] + R[:, 1] * f]; P, Q = X(-w), X(w); o = np.zeros(len(t))
         B.add(("wear", "VIS", 1, 260), P[:-1], Q[:-1], Q[1:], P[1:], [np.c_[o, v][:-1], np.c_[o + 1, v][:-1], np.c_[o + 1, v][1:], np.c_[o, v][1:]], np.tile([0, 1.0, 0], (len(t) - 1, 1)))
-        if l["right"] is None and 1.9 < l["road"]["rank"] < 3.6:
+        if strip and l["right"] is None and 1.9 < l["road"]["rank"] < 3.6:
             a, b = edge(l) + .16, edge(l) + .75; P, Q = X(a), X(b); P[:, 1] += .148; Q[:, 1] += .148; ok = shapely.contains_xy(walk, P[:, 0], P[:, 2]) & shapely.contains_xy(walk, Q[:, 0], Q[:, 2]); ok = ok[:-1] & ok[1:]
             if ok.any(): B.add(("red", "VIS", 1, 220), P[:-1][ok], Q[:-1][ok], Q[1:][ok], P[1:][ok], [np.c_[o, t / 2][:-1][ok], np.c_[o + .3, t / 2][:-1][ok], np.c_[o + .3, t / 2][1:][ok], np.c_[o, t / 2][1:][ok]], np.tile([0, 1.0, 0], (ok.sum(), 1)))
         if l["stop"] is not None and s > 25:
@@ -73,6 +74,7 @@ def parked(L, C, m, kit=None):
             q, d, r, _ = along(l["p"], t); q = q.copy(); q[:, :2] += r * off
             if near is not None: k = near.query(q[:, :2])[0] > 7.5; q, d = q[k], d[k]
             Q.append(q); D.append(d)
+    if kit and not PARKED: Q = []
     if Q and kit: import props; props.cars(kit, np.vstack(Q), np.vstack(D), rng)
     elif Q: cars(np.vstack(Q), np.vstack(D), rng, m)
     print(f"cars parked at the kerb: {sum(map(len, Q))}")
@@ -124,7 +126,7 @@ def car_sheet():
     return img
 
 
-def car_parks(lots, G, road, feet, box, m):
+def car_parks(lots, G, road, feet, box, m, kit=None):
     """Rows of painted bays with parked cars in the mapped car parks, clear of roads and buildings."""
     rng = np.random.default_rng(8); tree = shapely.STRtree(feet); B = Batch(m); Q, D = [], []; bays = 0
     for P in lots:
@@ -141,7 +143,9 @@ def car_parks(lots, G, road, feet, box, m):
         y = G(*q.T); bays += len(q); e = np.tile(d, (len(q), 1)); s = r * f[:, None]; flat(B, ("white", "VIS", 1, 160), np.c_[q - e * 1.25 - s * 2.4, y + .15], s, e, .05, 4.8, .012, (0, 0, .1, 1))
         full = rng.random(len(q)) < .55; Q.append(np.c_[q, y + .14][full]); D.append(s[full] * np.where(rng.random(full.sum()) < .8, 1, -1)[:, None])
     B.flush()
-    if Q: cars(np.vstack(Q), np.vstack(D), rng, m)
+    if kit and not PARKED: Q = []
+    if Q and kit: import props; props.cars(kit, np.vstack(Q), np.vstack(D), rng, 90)
+    elif Q: cars(np.vstack(Q), np.vstack(D), rng, m)
     print(f"car parks: {bays} bays, {sum(map(len, Q))} parked cars")
 
 

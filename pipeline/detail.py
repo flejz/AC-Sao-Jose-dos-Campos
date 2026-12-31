@@ -74,7 +74,7 @@ def areas(data, area):
         if kind != "way" or len(p) < 2: continue
         h = t.get("highway")
         if closed(p) and (t.get("landuse") in ("village_green", "grass", "meadow", "recreation_ground", "flowerbed") or t.get("leisure") in ("garden", "park") or t.get("natural") in ("wood", "scrub", "grassland", "heath")): out["green"].append((GREEN, polygon(p)))
-        if t.get("leisure") == "park" and t.get("name", "").startswith("Praça") and closed(p): P = polygon(p); out["plaza"].append((PLAZA, P.difference(P.buffer(-5.5))))  # stone paving around the garden
+        if t.get("leisure") == "park" and t.get("name") == "Praça Afonso Pena" and closed(p): P = polygon(p); out["plaza"].append((PLAZA, P.difference(P.buffer(-5.5))))  # stone paving around the garden
         if h == "pedestrian" or t.get("place") == "square": out["plaza"].append((PLAZA, polygon(p) if closed(p) else LineString(p).buffer(5.2, cap_style="flat")))
         elif h == "service": out["lot"].append((LOT, LineString(p).buffer(1.6 if t.get("service") == "driveway" else 2.4, cap_style="flat")))
         elif h == "cycleway": out["bike"].append((BIKE, LineString(p).buffer(1.35, cap_style="flat")))

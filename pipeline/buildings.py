@@ -15,6 +15,7 @@ from facades import BAY, SHOPS, STOREY, TOWERS, WALL_ROWS, WALL_U
 # height read by satellite -> real height, from 3,490 buildings whose number of floors is mapped (3 m a floor)
 SEEN, TRUE = (0, 5, 7, 9, 14, 22.5, 52.5, 67, 79.5, 91.5, 100), (2.8, 3.2, 3.8, 6.8, 11.5, 18.8, 33.8, 45.8, 54.8, 72.8, 82)
 SHOP_H, SHOP_W = 3.6, 6.0
+LOOKS = []  # surveyed buildings: positions, facts and storeys; filled before buildings() where there is a survey
 SURVEYED_SIGNS = []  # filled by buildings(), lettered with the other real places
 
 # colours of well-known chains and kinds of place: background, lettering
@@ -139,6 +140,9 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
         if shade or kind == "roof" or t.get("amenity") == "fuel":
             canopy(B, m, P, A, C, L, n, base, t, 2.7 if shade else 5.0); continue
         far = 1500 if h > 15 else 800
+        if not t.get("facade") and LOOKS and P.area < 3000 and near and kind not in ("church", "chapel", "school", "hospital", "train_station", "industrial") and reach.query(c)[0] < 60:  # not in any photo: dressed like a surveyed neighbour, without a sign
+            d2 = np.hypot(*(LOOKS[0] - c).T); lv = max(1, int(round((h - .7) / 3))); alike = np.flatnonzero((np.abs(LOOKS[2] - lv) <= max(1, lv * .35)) & (d2 < 500)); alike = alike[np.argsort(d2[alike])][:14]
+            if len(alike): u = LOOKS[1][alike[int(rng.integers(len(alike)))]]; shops = busy.query(ring)[0].min() < 12 and not kind in ("house", "apartments", "residential"); t = {**t, **{k_: v for k_, v in u.items() if k_ in ("facade", "building:colour", "facade:trim", "shop:front")}, "building:levels": str(lv)}; t["shop:front"] = t.get("shop:front", "shutter") if shops else "none"
         if t.get("facade"):
             toward = (reach.query((A + C) / 2 + n[:, [0, 2]] * 6)[0] < 10) & (L > 1.5); tall, sign = fronts_.front(B, m, t, P, A, C, d / L[:, None], L, n, base, y0, toward, rng, far, pre, hide, (wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H)); info[-1][2] = tall; info[-1][4] = True
             if sign: SURVEYED_SIGNS.append(sign)

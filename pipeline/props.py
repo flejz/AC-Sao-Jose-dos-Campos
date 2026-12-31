@@ -15,6 +15,7 @@ tail = box(.06, .26, .16, at=(-1.95, -.58, .74)) | add(box(.06, .26, .16, at=(-1
 head = box(.06, .3, .13, at=(1.9, -.5, .62)) | add(box(.06, .3, .13, at=(1.9, .5, .62))) | mat("white")
 plate = box(.04, .42, .13, at=(-2.0, 0, .55)) | mat("white")
 """
+LIGHT = "\n".join(l for l in CAR.split("\n") if not l.startswith(("hubs", "head", "plate"))).replace("segs=10", "segs=7")  # for car parks, which hold thousands
 SHAPES = ({"TAIL": "-1.78", "REAR": "-1.35", "ROOF": "1.42", "MID": "-.65"}, {"TAIL": "-1.45", "REAR": "-.85", "ROOF": ".95", "MID": "-.4"})  # hatchback, saloon
 PAINT = ("white", "white", "steel", "steel", "grey", "dark", "dark", "red", "navy")
 SHELTER = """
@@ -45,14 +46,14 @@ def scatter(kit, script, P, D, y, lod):
     return len(P)
 
 
-def cars(kit, q, d, rng):
+def cars(kit, q, d, rng, lod=130):
     """q: positions (x, z, y) on the road, d: where the cars point."""
     pick, shape = rng.integers(0, len(PAINT), len(q)), rng.integers(0, 2, len(q))
     for s, words in enumerate(SHAPES):
         for colour in set(PAINT):
-            i = np.flatnonzero((shape == s) & np.isin(pick, [k for k, c in enumerate(PAINT) if c == colour])); text = CAR.replace("BODY", colour)
+            i = np.flatnonzero((shape == s) & np.isin(pick, [k for k, c in enumerate(PAINT) if c == colour])); text = (LIGHT if lod < 100 else CAR).replace("BODY", colour)
             for a, b in words.items(): text = text.replace(a, b)
-            scatter(kit, text, q[i, :2], np.c_[-d[i, 1], d[i, 0]], q[i, 2], 130)  # x of the model runs ahead
+            scatter(kit, text, q[i, :2], np.c_[-d[i, 1], d[i, 0]], q[i, 2], lod)  # x of the model runs ahead
 
 
 def furniture(kit, data, net, G, road, crossings):

@@ -90,7 +90,7 @@ def ground():
     road = stains(98, 11, 61); cracks = np.abs(noise(2048, [(9, 1), (3, .35)], 62)); road *= 1 - .3 * np.clip(1 - cracks / .035, 0, 1) * (noise(2048, [(90, 1)], 63) > .3)
     T |= {"m_road": np.dstack([road] * 3), "m_walk": np.dstack([stains(112, 14, 64)] * 3), "m_land": stains(122, 18, 65)[..., None] * (1.02, 1, .92)}
     out = {f"{k}.dds": dds(v) for k, v in T.items()}
-    for k, c in (("asphalt", (.16, .015, 0)), ("lot", (.3, .2, 0)), ("walk", (.3, .05, .05)), ("grass", (.35, .07, .1)), ("yard", (.4, .22, .08)), ("plaza", (.12, .02, 0)), ("bike", (.1, 0, 0))):
+    for k, c in (("asphalt", (.16, .015, 0)), ("lot", (.3, .2, 0)), ("walk", (.3, .006, .012)), ("grass", (.35, .04, .1)), ("yard", (.3, .05, .07)), ("plaza", (.12, .02, 0)), ("bike", (.1, 0, 0))):
         a = share(1024, *c); out[f"k_{k}.dds"] = dds(a[..., :3], np.maximum(a[..., 3], 1))
     layers = {"asphalt": ("m_road", "d_worn d_fresh d_cement d_soil", "n_asphalt", .25, .03), "lot": ("m_road", "d_worn d_fresh d_cement d_soil", "n_asphalt", .2, .03), "walk": ("m_walk", "d_slabs d_cement d_soil d_green", "n_walk", .08, .02),
               "grass": ("m_land", "d_green d_dry d_soil d_fresh", "n_grass", .02, .01), "yard": ("m_land", "d_cement d_soil d_dry d_green", "n_soil", .04, .01)}
@@ -137,7 +137,7 @@ def sprays(bloom=None, n=1024):
         for layer in range(4):
             for _ in range(700):
                 f, r = rng.uniform(0, 2 * np.pi), 0; r = rng.uniform() ** .7 * (160 + 34 * np.sin(3 * f + k) + 28 * np.sin(7 * f + 2 * k)); q = np.asarray(cut[int(rng.integers(9))].rotate(rng.uniform(0, 360), expand=True)).astype(float); lit = .5 + .2 * layer + rng.uniform(-.12, .12)
-                q[..., :3] = np.clip((q[..., :3].mean(2, keepdims=True) * np.array(bloom) if bloom else q[..., :3] * (.5, .52, .42)) * lit, 0, 255); q = Image.fromarray(q.astype("u1")); cell.alpha_composite(q, (int(np.clip(256 + np.cos(f) * r - q.width / 2, 0, 511 - q.width)), int(np.clip(256 + np.sin(f) * r - q.height / 2, 0, 511 - q.height))))
+                c = np.minimum(q[..., :3], (120, 150, 78)); q[..., :3] = np.clip((c.mean(2, keepdims=True) * np.array(bloom) if bloom else c * (.5, .52, .42)) * lit, 0, 255); q = Image.fromarray(q.astype("u1")); cell.alpha_composite(q, (int(np.clip(256 + np.cos(f) * r - q.width / 2, 0, 511 - q.width)), int(np.clip(256 + np.sin(f) * r - q.height / 2, 0, 511 - q.height))))
         img.paste(cell, (k % 2 * 512, k // 2 * 512))
     a = np.asarray(img).astype(float); solid = a[..., 3] > 100; w = gaussian_filter(solid.astype(float), 6); fill = np.dstack([gaussian_filter(a[..., c] * solid, 6) / np.maximum(w, 1e-3) for c in range(3)])
     return np.where(solid[..., None], a[..., :3], fill), a[..., 3]
@@ -163,7 +163,8 @@ def facade(png_bytes, seed):
     a = np.where(wall[..., None], a * (.6 + .4 * p)[..., None], a * .8)
     n = relief(gaussian_filter(wall.astype(float), 1.2) * 1.6 + q * wall * 1.2 + gaussian_filter(lum, 1) / 255 * 1.1, 1.6)
     g = gaussian_filter(glass.astype(float), .8); maps = np.dstack([.06 + .9 * g, .12 + .85 * g, .02 + .95 * g]) * 255
-    return dds(a), dds(n), dds(maps)
+    half = lambda v: np.asarray(Image.fromarray(np.clip(v, 0, 255).astype("u1")).resize((w // 2, h // 2), Image.BOX), float) if h > 4096 else v  # relief and shine need less detail than colour
+    return dds(a), dds(half(n)), dds(half(maps))
 
 
 @lru_cache(None)

@@ -32,6 +32,16 @@ traffic, `routes.py` proves the main routes connect, `render.py` renders the mod
 
 ## How accurate it is
 
+The city centre is modelled in much more detail than the rest, as its own small track (`centro`):
+
+- Street widths are measured between the buildings on both sides where the map allows it.
+- About 600 building fronts have storeys, colours and signs read from street photos of 2021 and later. Some signs may be misread, or belong to the shop next door. Buildings no photo shows borrow the look of a neighbour and carry no sign.
+- Crossings and traffic lights stand where they are mapped. Poles stand where photos show them, or at even distances where none are known.
+- Fifteen or so landmarks are modelled one by one.
+
+For the rest of the city:
+
+
 - Road layout, one-way directions and names come from OpenStreetMap.
 - Most lane counts and speed limits are not mapped, so they are typical values for that class of road.
 - Heights come from a 30 m satellite model. Hills are in the right place, but exact slopes and kerbs are estimates.

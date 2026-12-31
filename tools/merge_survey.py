@@ -1,0 +1,14 @@
+"""Check survey files written from façade sheets and add them to survey/AREA/buildings.json: tools/merge_survey.py AREA FILE..."""
+import collections, json, re, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline")); import landmarks
+book = Path(__file__).resolve().parent.parent / "survey" / sys.argv[1] / "buildings.json"; S = json.loads(book.read_text(encoding="utf8")); new, bad, had = 0, [], 0; KEYS = {"building:levels", "facade", "building:colour", "facade:trim", "sign", "sign:back", "sign:colour", "shop:front", "awning", "_photo", "_note"}
+for g in sys.argv[2:]:
+    for i, t in json.loads(Path(g).read_text(encoding="utf8")).items():
+        t = {k: str(v) for k, v in t.items() if v not in (None, "")}; colours = [v for k, v in t.items() if k in ("building:colour", "facade:trim", "sign:back", "sign:colour", "awning")]
+        good = set(t) <= KEYS and t.get("facade") in ("panel", "windows", "bands", "grid", "glass", "blank") and t.get("shop:front") in ("glass", "shutter", "open", "none") and "building:colour" in t and all(re.fullmatch("#[0-9a-fA-F]{6}", c) for c in colours) and t.get("_photo") and t.get("building:levels", "").isdigit() and 0 < int(t["building:levels"]) < 31 and not re.search(r"\d{4,}[- ]?\d{4}", t.get("sign", ""))
+        if not good: bad.append((Path(g).name, i, t))
+        elif int(i) in landmarks.WHAT or i in S: had += 1
+        else: S[i] = t; new += 1
+book.write_text(json.dumps(S, ensure_ascii=False, indent=1), encoding="utf8", newline="\n"); print(f"{new} added, {had} already there or modelled, {len(bad)} refused", *bad[:6], sep="\n  "); print(len(S), "surveyed in all; façades", dict(collections.Counter(t.get("facade") for t in S.values())))

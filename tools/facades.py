@@ -37,14 +37,14 @@ for b, P in B.items():
     ring = shapely.get_coordinates(shapely.geometry.polygon.orient(P, 1).exterior); best = None
     for A, E in zip(ring, ring[1:]):
         L = np.hypot(*(E - A)); m = (A + E) / 2
-        if L < 3.5: continue
+        if L < 3.0: continue
         n = np.array([(E - A)[1], -(E - A)[0]]) / L
-        if street.query(m + n * 7)[0] > 9: continue
+        if street.query(m + n * 7)[0] > 11: continue
         for i in I:
             v = m - i["p"]; d = np.hypot(*v)
-            if not 5 < d < 38 or -(v @ n) / d < .3: continue
+            if not 5 < d < 45 or -(v @ n) / d < .22: continue
             y0 = float(G(*m[:, None])[0]); h = float(tags[b].get("building:levels", 3) if str(tags[b].get("building:levels", 3)).isdigit() else 3) * 3 + 1.5; q, z = project(i, np.array([[A[0], y0, A[1]], [E[0], y0, E[1]], [E[0], y0 + h, E[1]], [A[0], y0 + h, A[1]]]))
-            if (z < 1.5).any() or q[:, 0].min() < -.05 or q[:, 0].max() > 1.05: continue
+            if (z < 1.5).any() or q[:, 0].min() < -.2 or q[:, 0].max() > 1.2 or min(q[:, 0].max(), 1) - max(q[:, 0].min(), 0) < .05: continue
             see = shapely.LineString([i["p"], m + n * .5]);
             if any(all_ids[k] != b for k in tree.query(see, predicate="intersects")): continue
             size = min(np.ptp(q[:, 0]), .45); score = size * (-(v @ n) / d) + .06 * (q[:, 1].min() > 0) - .002 * d + .05 * (i["captured_at"] > 1.6e12)

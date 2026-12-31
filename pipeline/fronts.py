@@ -29,7 +29,7 @@ def rgb(text, default):
 def cell(kind, wall, trim=(150, 150, 148)):
     assert kind in KINDS, kind
     if kind in ("blank", "plain"): kind, trim = "plain", (0, 0, 0)
-    return _cells.setdefault((kind, tuple(min(v // 10 * 10 + 5, 250) for v in wall), tuple(min(v // 24 * 24 + 12, 250) for v in trim)), len(_cells))  # close colours share a place
+    return _cells.setdefault((kind, tuple(min(v // 17 * 17 + 8, 250) for v in wall), tuple(min(v // 51 * 51 + 25, 250) for v in trim)), len(_cells))  # close colours share a place
 
 
 def sheets():
@@ -86,7 +86,7 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
             if hole: recess(a, b, lo + f * s, lo + (f + 1) * s, u0, u0 + part / 2, v0, v1, n[r], name, hole)
 
     back = ~toward; plain = cell("plain", body); wall(B, ("slab", pre, 1, hide), A, C, y0, base + .02, 0, L / 4, 1, .8, n)
-    side(back, cell("blank", body), base, top, UP)
+    side(back, cell(kind if lv > 3 and kind != "panel" else "windows" if lv > 3 else "blank", body, trim), base, top, UP)  # tall buildings have windows on every side
     open_ = toward & (L > 2.5) if shop != "none" else np.zeros(len(L), bool)
     if open_.any():
         w = np.flatnonzero(open_); k = np.maximum(1, np.round(L[w] / 6)).astype(int); i = np.repeat(w, k); j = np.concatenate([np.arange(v) for v in k]); K = np.repeat(k, k); c = {"glass": 27, "shutter": 24, "open": 28}[shop] + rng.integers(0, 2, len(i)); u, v = c % SHOPS[0] / SHOPS[0], c // SHOPS[0] / SHOPS[1]; e = 1.5 / 4096;

@@ -1998,5 +1998,3644 @@
  "255230500": {
   "building": null,
   "_note": "part of the Igreja Matriz, modelled with 255230496"
+ },
+ "659226435": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#c9b878",
+  "facade:trim": "#1e3a7a",
+  "shop:front": "glass",
+  "sign": "Casa das Placas",
+  "sign:back": "#1e3a7a",
+  "sign:colour": "#ffffff",
+  "_photo": "292830669628866"
+ },
+ "658818504": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e8e8e4",
+  "facade:trim": "#3a70b0",
+  "shop:front": "open",
+  "_photo": "353414230013706"
+ },
+ "659226432": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b8b4ae",
+  "facade:trim": "#b02828",
+  "shop:front": "glass",
+  "_photo": "447542830450051"
+ },
+ "659226430": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#ece8dc",
+  "facade:trim": "#4a3a30",
+  "shop:front": "none",
+  "sign": "NAÇÃO DE VITÓRIA",
+  "sign:back": "#f0eee6",
+  "sign:colour": "#a8a040",
+  "_photo": "268089932169736"
+ },
+ "659226447": {
+  "building:levels": "7",
+  "facade": "grid",
+  "building:colour": "#a8603c",
+  "facade:trim": "#9aa6a0",
+  "shop:front": "none",
+  "_photo": "739809687143577",
+  "_note": "Telhado fora da foto; mesmo bloco de tijolo de 325372854."
+ },
+ "659226455": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e4e2da",
+  "facade:trim": "#7aa0b8",
+  "shop:front": "open",
+  "_photo": "342109174518411"
+ },
+ "659226325": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d8c8a8",
+  "facade:trim": "#8a6a50",
+  "shop:front": "shutter",
+  "_photo": "268089932169736"
+ },
+ "659226448": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e8b470",
+  "facade:trim": "#f0e0c8",
+  "shop:front": "open",
+  "_photo": "1838204589723178"
+ },
+ "659226308": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#2f8a4a",
+  "facade:trim": "#e8e8e4",
+  "shop:front": "glass",
+  "_photo": "1838204589723178"
+ },
+ "659226312": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#2a2a2c",
+  "facade:trim": "#e8e8e8",
+  "shop:front": "none",
+  "sign": "IAFAD",
+  "sign:back": "#222224",
+  "sign:colour": "#ffffff",
+  "_photo": "1107035856744487"
+ },
+ "328489260": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#4a4444",
+  "facade:trim": "#d8a020",
+  "shop:front": "shutter",
+  "_photo": "362444432418573"
+ },
+ "659226315": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d4502a",
+  "facade:trim": "#6a2a20",
+  "shop:front": "none",
+  "_photo": "932241474114439"
+ },
+ "659226317": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#4e4a48",
+  "facade:trim": "#e0ddd5",
+  "shop:front": "open",
+  "_photo": "525112432279399"
+ },
+ "661273533": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e0d8a8",
+  "facade:trim": "#2a4a80",
+  "shop:front": "glass",
+  "sign": "CHAVEIRO",
+  "sign:back": "#e8c020",
+  "sign:colour": "#1a1a1a",
+  "_photo": "523060049410891"
+ },
+ "661273535": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#cfcdc4",
+  "facade:trim": "#b8664c",
+  "shop:front": "none",
+  "_photo": "1016299395974620"
+ },
+ "661273537": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4e2dc",
+  "facade:trim": "#3a3a3c",
+  "shop:front": "glass",
+  "sign": "MR MOLDURAS",
+  "sign:back": "#2e2e30",
+  "sign:colour": "#ffffff",
+  "_photo": "343450777715108"
+ },
+ "661273536": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#3fa060",
+  "facade:trim": "#e8e8e0",
+  "shop:front": "glass",
+  "awning": "#2a5a9a",
+  "_photo": "343854441018034"
+ },
+ "661273539": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d8d8d4",
+  "facade:trim": "#55585c",
+  "shop:front": "none",
+  "_photo": "486029019905576"
+ },
+ "661273538": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d8d8d4",
+  "facade:trim": "#55585c",
+  "shop:front": "none",
+  "_photo": "486029019905576"
+ },
+ "661273540": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d8d8d4",
+  "facade:trim": "#55585c",
+  "shop:front": "none",
+  "_photo": "486029019905576"
+ },
+ "659226384": {
+  "building:levels": "3",
+  "facade": "bands",
+  "building:colour": "#2c3658",
+  "facade:trim": "#9a4a44",
+  "shop:front": "none",
+  "_photo": "1326198907876979"
+ },
+ "286996755": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dfe6e8",
+  "facade:trim": "#5a8ab0",
+  "shop:front": "glass",
+  "_photo": "105846471961557"
+ },
+ "655422079": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d8d6d0",
+  "facade:trim": "#b8b4ac",
+  "shop:front": "none",
+  "_photo": "420605509867111"
+ },
+ "661273532": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e0d8a0",
+  "facade:trim": "#3a6a9a",
+  "shop:front": "none",
+  "_photo": "496965831777832"
+ },
+ "661273531": {
+  "building:levels": "2",
+  "facade": "bands",
+  "building:colour": "#e4e4e0",
+  "facade:trim": "#2a8a90",
+  "shop:front": "glass",
+  "_photo": "165707525799251"
+ },
+ "325372855": {
+  "building:levels": "7",
+  "facade": "grid",
+  "building:colour": "#b8743c",
+  "facade:trim": "#d8d0bc",
+  "shop:front": "none",
+  "_photo": "420140030042566",
+  "_note": "Telhado fora da foto; mesmo bloco de tijolo de 325372854."
+ },
+ "325372854": {
+  "building:levels": "7",
+  "facade": "bands",
+  "building:colour": "#c8743c",
+  "facade:trim": "#4a3a6a",
+  "shop:front": "none",
+  "_photo": "3153467198259886"
+ },
+ "661273518": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#cfe0bc",
+  "facade:trim": "#5a9a8a",
+  "shop:front": "glass",
+  "_photo": "1040705236484953"
+ },
+ "661273519": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#cfe0bc",
+  "facade:trim": "#5a9a8a",
+  "shop:front": "none",
+  "_photo": "1303229810154370"
+ },
+ "661273520": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8d4c0",
+  "facade:trim": "#a05038",
+  "shop:front": "glass",
+  "_photo": "1663793887301667"
+ },
+ "661273526": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#e0c878",
+  "facade:trim": "#f0ece0",
+  "shop:front": "glass",
+  "_photo": "3262570607306663"
+ },
+ "661273525": {
+  "building:levels": "3",
+  "facade": "panel",
+  "building:colour": "#c8c8c0",
+  "facade:trim": "#1f8a4a",
+  "shop:front": "glass",
+  "sign": "MICROCAMP",
+  "sign:back": "#1f8a4a",
+  "sign:colour": "#ffffff",
+  "_photo": "1270750720080995"
+ },
+ "661273527": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#2458a8",
+  "facade:trim": "#e8e8e8",
+  "shop:front": "glass",
+  "_photo": "2093762814122361"
+ },
+ "286996933": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#7fc4c0",
+  "facade:trim": "#2a3a50",
+  "shop:front": "glass",
+  "sign": "Drogaria São Paulo",
+  "sign:back": "#1e2a55",
+  "sign:colour": "#ffffff",
+  "_photo": "516759953206191"
+ },
+ "659226451": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e4e2de",
+  "facade:trim": "#c02838",
+  "shop:front": "none",
+  "_photo": "144216591390473"
+ },
+ "297127649": {
+  "building:levels": "4",
+  "facade": "glass",
+  "building:colour": "#2e3034",
+  "facade:trim": "#e8e0d0",
+  "shop:front": "glass",
+  "sign": "Itaú",
+  "sign:back": "#ec7000",
+  "sign:colour": "#ffffff",
+  "_photo": "3132810630290618"
+ },
+ "659226458": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e8e6e2",
+  "facade:trim": "#c81e28",
+  "shop:front": "shutter",
+  "sign": "HONDA",
+  "sign:back": "#c81e28",
+  "sign:colour": "#ffffff",
+  "_photo": "497983825293554"
+ },
+ "733436411": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e8682a",
+  "facade:trim": "#2a3a90",
+  "shop:front": "shutter",
+  "_photo": "415083110377087"
+ },
+ "658818502": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#ddd0ac",
+  "facade:trim": "#8a8478",
+  "shop:front": "shutter",
+  "_photo": "458915539202446"
+ },
+ "659226468": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#c06a50",
+  "facade:trim": "#8a4434",
+  "shop:front": "open",
+  "awning": "#8a4434",
+  "_photo": "1296862197490243"
+ },
+ "659226450": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#26356e",
+  "facade:trim": "#7a3a38",
+  "shop:front": "none",
+  "_photo": "2151751984984642"
+ },
+ "658818501": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#c8ccc8",
+  "facade:trim": "#2a4aa0",
+  "shop:front": "glass",
+  "sign": "PagueMenos",
+  "sign:back": "#2a4aa0",
+  "sign:colour": "#ffffff",
+  "_photo": "496719715452686"
+ },
+ "659226466": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#b8cab8",
+  "facade:trim": "#4a3a34",
+  "shop:front": "shutter",
+  "sign": "KiloCenter",
+  "sign:back": "#4a3a34",
+  "sign:colour": "#c8a860",
+  "_photo": "654768255728867"
+ },
+ "658818422": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e0a828",
+  "facade:trim": "#f0ece0",
+  "shop:front": "glass",
+  "_photo": "1151720102242465"
+ },
+ "658959865": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#b8b8b4",
+  "facade:trim": "#d8d8d4",
+  "shop:front": "none",
+  "_photo": "661882794933491"
+ },
+ "652048747": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#c86070",
+  "facade:trim": "#6aa8a0",
+  "shop:front": "shutter",
+  "sign": "DESPACHANTE",
+  "sign:back": "#d89098",
+  "sign:colour": "#2a5a48",
+  "_photo": "467827704980062"
+ },
+ "658959876": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#d8d4d0",
+  "facade:trim": "#c02840",
+  "shop:front": "shutter",
+  "_photo": "467827704980062",
+  "sign": "OYO",
+  "sign:back": "#c02840",
+  "sign:colour": "#ffffff"
+ },
+ "658959875": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#c22a3a",
+  "facade:trim": "#e8e4e0",
+  "shop:front": "shutter",
+  "_photo": "1447286932355332"
+ },
+ "658959873": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4e4e0",
+  "facade:trim": "#1e3a7a",
+  "shop:front": "none",
+  "_photo": "126799989906057"
+ },
+ "658959872": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#f0c020",
+  "facade:trim": "#a01820",
+  "shop:front": "open",
+  "sign": "ESTACIONAMENTO",
+  "sign:back": "#f0c020",
+  "sign:colour": "#a01820",
+  "_photo": "5039265596153288"
+ },
+ "658959866": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e4e2da",
+  "facade:trim": "#a85840",
+  "shop:front": "none",
+  "_photo": "512188540264988"
+ },
+ "658959868": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#9a6a50",
+  "facade:trim": "#5a3a2c",
+  "shop:front": "shutter",
+  "sign": "CONDORBIKE",
+  "sign:back": "#7a4a38",
+  "sign:colour": "#e8c050",
+  "_photo": "132966849246072"
+ },
+ "658959867": {
+  "building:levels": "3",
+  "facade": "panel",
+  "building:colour": "#222222",
+  "facade:trim": "#e8b820",
+  "shop:front": "glass",
+  "sign": "CONDORBIKE",
+  "sign:back": "#1c1c1c",
+  "sign:colour": "#e8c050",
+  "_photo": "1297804684379067"
+ },
+ "659226341": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdad2",
+  "facade:trim": "#55585a",
+  "shop:front": "none",
+  "_photo": "174954854861690"
+ },
+ "659226344": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#3a3638",
+  "facade:trim": "#a04030",
+  "shop:front": "shutter",
+  "_photo": "800071518062600"
+ },
+ "660797006": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e4e2e0",
+  "facade:trim": "#5a2a78",
+  "shop:front": "none",
+  "_photo": "134005602487266"
+ },
+ "659226346": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#2a7a78",
+  "facade:trim": "#e0e0d8",
+  "shop:front": "glass",
+  "_photo": "511799877035687"
+ },
+ "660797005": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e6e6e4",
+  "facade:trim": "#2a4a8a",
+  "shop:front": "glass",
+  "_photo": "475034257596961"
+ },
+ "659226442": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#262628",
+  "facade:trim": "#e8641e",
+  "shop:front": "open",
+  "_photo": "1288729374942547"
+ },
+ "659226439": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#e0b848",
+  "facade:trim": "#8a6a30",
+  "shop:front": "shutter",
+  "_photo": "631865128181112"
+ },
+ "659226436": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8c890",
+  "facade:trim": "#4a4a4c",
+  "shop:front": "open",
+  "sign": "LAVA RÁPIDO ESTACIONAMENTO",
+  "sign:back": "#4a4a4c",
+  "sign:colour": "#ffffff",
+  "_photo": "511799877035687",
+  "_note": "Entrada do lava-rápido; o prédio amarelo ao fundo é outro."
+ },
+ "659226441": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#9a4a36",
+  "facade:trim": "#6a3428",
+  "shop:front": "none",
+  "_photo": "475034257596961"
+ },
+ "659226445": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c8a050",
+  "facade:trim": "#5a4a3a",
+  "shop:front": "none",
+  "_photo": "253512500200239"
+ },
+ "659226444": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c0a058",
+  "facade:trim": "#6a3a30",
+  "shop:front": "none",
+  "_photo": "1013032112980565"
+ },
+ "655422077": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#ecece8",
+  "facade:trim": "#c8c8c4",
+  "shop:front": "none",
+  "_photo": "655835869002296"
+ },
+ "659226465": {
+  "building:levels": "3",
+  "facade": "glass",
+  "building:colour": "#c4ccd0",
+  "facade:trim": "#3a3c40",
+  "shop:front": "glass",
+  "sign": "Sicredi",
+  "sign:back": "#e8ecec",
+  "sign:colour": "#2a9a40",
+  "_photo": "123392136923021"
+ },
+ "297127652": {
+  "building:levels": "4",
+  "facade": "grid",
+  "building:colour": "#9a9ea2",
+  "facade:trim": "#c8c8c8",
+  "shop:front": "glass",
+  "sign": "DROGASIL",
+  "sign:back": "#c8102e",
+  "sign:colour": "#ffffff",
+  "_photo": "619649739336567"
+ },
+ "297127651": {
+  "building:levels": "6",
+  "facade": "panel",
+  "building:colour": "#2c348c",
+  "facade:trim": "#e8e8ec",
+  "shop:front": "glass",
+  "_note": "Prédio azul do Banco do Brasil.",
+  "_photo": "524846699068145"
+ },
+ "658818426": {
+  "building:levels": "3",
+  "facade": "bands",
+  "building:colour": "#dcd6c4",
+  "facade:trim": "#3a3a3c",
+  "shop:front": "none",
+  "_photo": "316531053875279",
+  "_note": "Parte do mesmo prédio dos Correios (297127653)."
+ },
+ "297127653": {
+  "building:levels": "3",
+  "facade": "bands",
+  "building:colour": "#dcd4bc",
+  "facade:trim": "#f4b800",
+  "shop:front": "none",
+  "sign": "Correios",
+  "sign:back": "#f4b800",
+  "sign:colour": "#1a3a7a",
+  "_photo": "1109076359946692"
+ },
+ "658818322": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e4e2de",
+  "facade:trim": "#c8202c",
+  "shop:front": "shutter",
+  "sign": "DINIZ",
+  "sign:back": "#c8202c",
+  "sign:colour": "#ffffff",
+  "_photo": "716530639503961"
+ },
+ "658818310": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e8e4e0",
+  "facade:trim": "#c8202c",
+  "shop:front": "none",
+  "_photo": "321605936667743"
+ },
+ "658818300": {
+  "building:levels": "4",
+  "facade": "panel",
+  "building:colour": "#e8e8e6",
+  "facade:trim": "#3a3a3e",
+  "shop:front": "glass",
+  "sign": "Associação Comercial e Industrial",
+  "sign:back": "#e8e8e6",
+  "sign:colour": "#3a3a3e",
+  "_note": "Fachada com logo ACI e tela de triângulos pretos e brancos.",
+  "_photo": "733801454485311"
+ },
+ "265355731": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#f0c820",
+  "facade:trim": "#c8202c",
+  "shop:front": "open",
+  "_photo": "3043986222482425"
+ },
+ "297127654": {
+  "building:levels": "4",
+  "facade": "bands",
+  "building:colour": "#dcdedd",
+  "facade:trim": "#1a2a55",
+  "shop:front": "glass",
+  "sign": "CAIXA",
+  "sign:back": "#1a3a7a",
+  "sign:colour": "#ffffff",
+  "_photo": "1027713791473805"
+ },
+ "660797004": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#222228",
+  "facade:trim": "#2a8a48",
+  "shop:front": "shutter",
+  "_photo": "4501523826620550"
+ },
+ "660797003": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e8dcb4",
+  "facade:trim": "#222226",
+  "shop:front": "glass",
+  "_photo": "335971581879449"
+ },
+ "660797012": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#e8e0c4",
+  "facade:trim": "#4a8a78",
+  "sign": "Cia da Moda",
+  "sign:back": "#ececea",
+  "sign:colour": "#2a2a2e",
+  "shop:front": "glass",
+  "_photo": "1576796452693035"
+ },
+ "660797011": {
+  "building:levels": "2",
+  "facade": "bands",
+  "building:colour": "#6a665c",
+  "facade:trim": "#c8c4b8",
+  "sign": "ESTAÇÃO CULTURAL",
+  "sign:back": "#1c3080",
+  "sign:colour": "#f0c828",
+  "shop:front": "glass",
+  "_photo": "676289353617454"
+ },
+ "660797020": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#e8b81c",
+  "facade:trim": "#f0eee8",
+  "shop:front": "glass",
+  "_photo": "1038163240067437"
+ },
+ "660797019": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#b83438",
+  "facade:trim": "#e8e6e2",
+  "shop:front": "shutter",
+  "_photo": "4403817599720281"
+ },
+ "660797018": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#1c3478",
+  "facade:trim": "#f0f0f0",
+  "shop:front": "glass",
+  "_photo": "288751466675040"
+ },
+ "660797015": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8b424",
+  "facade:trim": "#5a3a28",
+  "sign": "TERRAÇO",
+  "sign:back": "#f0ece4",
+  "sign:colour": "#a82c20",
+  "shop:front": "glass",
+  "awning": "#3a2a20",
+  "_photo": "985421759077598"
+ },
+ "660797021": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#b81c24",
+  "facade:trim": "#2a2a30",
+  "sign": "Culinária Brasileira e Japonesa",
+  "sign:back": "#b81c24",
+  "sign:colour": "#ffffff",
+  "shop:front": "glass",
+  "_photo": "321980209949105"
+ },
+ "660797022": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#a8483c",
+  "shop:front": "glass",
+  "_photo": "686416686011240"
+ },
+ "658818316": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8e2cc",
+  "facade:trim": "#2a6ab0",
+  "sign": "sabesp",
+  "sign:back": "#2a80c0",
+  "sign:colour": "#ffffff",
+  "shop:front": "none",
+  "_photo": "488685186095514"
+ },
+ "658818318": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#eeeeec",
+  "facade:trim": "#c82830",
+  "shop:front": "none",
+  "_photo": "1110441242794057"
+ },
+ "658818286": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#a8a8ae",
+  "facade:trim": "#e8e8e8",
+  "shop:front": "glass",
+  "awning": "#b02428",
+  "_photo": "1581018385589305"
+ },
+ "658818290": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e0c89c",
+  "facade:trim": "#8a7a60",
+  "sign": "ASSEMBLEIA DE DEUS",
+  "sign:back": "#f0ece0",
+  "sign:colour": "#3a3a30",
+  "shop:front": "none",
+  "_photo": "672502757414393"
+ },
+ "658818284": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b86844",
+  "shop:front": "none",
+  "_photo": "2202670269884627"
+ },
+ "659226284": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8c3c30",
+  "shop:front": "none",
+  "_photo": "686416686011240"
+ },
+ "659226292": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#2440a0",
+  "facade:trim": "#e8e8ea",
+  "sign": "ESPAÇO UNIÃO PRÓ-BELEZA",
+  "sign:back": "#2c4ca0",
+  "sign:colour": "#ffffff",
+  "shop:front": "shutter",
+  "_photo": "755307975441602"
+ },
+ "659226290": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#c4d0ec",
+  "facade:trim": "#2440a0",
+  "shop:front": "shutter",
+  "_photo": "1214613472678658"
+ },
+ "659226289": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f0f0ee",
+  "facade:trim": "#2440a0",
+  "sign": "Valejet.com",
+  "sign:back": "#1c3c90",
+  "sign:colour": "#ffffff",
+  "shop:front": "glass",
+  "awning": "#2440a0",
+  "_photo": "907866923234657"
+ },
+ "659226286": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#c8b898",
+  "facade:trim": "#8a7a60",
+  "shop:front": "glass",
+  "awning": "#4a4a50",
+  "_photo": "943400326340475"
+ },
+ "659226287": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#7c6c58",
+  "facade:trim": "#e8e6e0",
+  "sign": "ADVOCACIA",
+  "sign:back": "#e8e6e2",
+  "sign:colour": "#4a4a4e",
+  "shop:front": "glass",
+  "awning": "#2c2c30",
+  "_photo": "323817526392233"
+ },
+ "659226298": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#57524a",
+  "sign": "Mobile",
+  "sign:back": "#46423a",
+  "sign:colour": "#ffffff",
+  "shop:front": "glass",
+  "_photo": "3167466273525140"
+ },
+ "325372857": {
+  "building:levels": "2",
+  "facade": "bands",
+  "building:colour": "#eceae6",
+  "facade:trim": "#4a5058",
+  "shop:front": "none",
+  "_note": "curvo, branco",
+  "_photo": "338291434909702"
+ },
+ "519321248": {
+  "building:levels": "13",
+  "facade": "windows",
+  "building:colour": "#ecd9a4",
+  "facade:trim": "#b82428",
+  "shop:front": "glass",
+  "_note": "torre creme com faixas vermelhas e faixa de vidro",
+  "_photo": "4884277234960251"
+ },
+ "659226369": {
+  "building:levels": "4",
+  "facade": "bands",
+  "building:colour": "#c0c4c8",
+  "facade:trim": "#8a5040",
+  "shop:front": "none",
+  "_photo": "3115663625336486"
+ },
+ "659254489": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#d0a860",
+  "sign": "ESTACIONAMENTO",
+  "sign:back": "#d0a860",
+  "sign:colour": "#2a2a2a",
+  "shop:front": "open",
+  "_photo": "2270543623096188"
+ },
+ "659254488": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#c87438",
+  "facade:trim": "#2870b0",
+  "shop:front": "glass",
+  "_photo": "5121351671279524"
+ },
+ "659254486": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#d0d2d4",
+  "facade:trim": "#d08868",
+  "shop:front": "glass",
+  "_photo": "516294309747510"
+ },
+ "659254491": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#b81c24",
+  "sign": "Casa Bruno",
+  "sign:back": "#b81c24",
+  "sign:colour": "#f0c030",
+  "shop:front": "glass",
+  "_photo": "533823595004590"
+ },
+ "659254481": {
+  "building:levels": "3",
+  "facade": "panel",
+  "building:colour": "#2450a8",
+  "facade:trim": "#f0f0f0",
+  "sign": "MINEIROS",
+  "sign:back": "#f0f0f0",
+  "sign:colour": "#1c3070",
+  "shop:front": "glass",
+  "_photo": "1111616816317178"
+ },
+ "659254484": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c87c60",
+  "shop:front": "open",
+  "_photo": "376049177379717"
+ },
+ "660796982": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#d8ac74",
+  "facade:trim": "#3a3430",
+  "shop:front": "glass",
+  "_photo": "285871483668523"
+ },
+ "659254494": {
+  "building:levels": "2",
+  "facade": "bands",
+  "building:colour": "#e8c8b8",
+  "facade:trim": "#f0ece8",
+  "sign": "Remyntima",
+  "sign:back": "#1e1a20",
+  "sign:colour": "#e8e4e8",
+  "shop:front": "glass",
+  "_photo": "128194829759688"
+ },
+ "659254496": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#2c70c0",
+  "facade:trim": "#c8ccd0",
+  "shop:front": "glass",
+  "awning": "#5a6068",
+  "_photo": "288751466675040"
+ },
+ "659254473": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dcd8d0",
+  "facade:trim": "#8a2830",
+  "shop:front": "none",
+  "_photo": "3274119556151294"
+ },
+ "659254497": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#eeeef0",
+  "sign": "UPclinic",
+  "sign:back": "#f0f0f2",
+  "sign:colour": "#1c2850",
+  "shop:front": "glass",
+  "_photo": "4403817599720281"
+ },
+ "659254499": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#6c5c4c",
+  "shop:front": "none",
+  "_photo": "348230507315002"
+ },
+ "286821418": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#d8441c",
+  "facade:trim": "#f0a020",
+  "shop:front": "glass",
+  "_photo": "1312595365929070"
+ },
+ "325372856": {
+  "building:levels": "3",
+  "facade": "bands",
+  "building:colour": "#b0aeaa",
+  "facade:trim": "#6a6c70",
+  "shop:front": "glass",
+  "_photo": "1428234534304335"
+ },
+ "297125822": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#dcdad6",
+  "sign": "Bradesco",
+  "sign:back": "#c81c30",
+  "sign:colour": "#ffffff",
+  "shop:front": "shutter",
+  "_photo": "943093006395498"
+ },
+ "286821416": {
+  "building:levels": "3",
+  "facade": "bands",
+  "building:colour": "#e6e7e9",
+  "facade:trim": "#cc1c24",
+  "sign": "Santander",
+  "sign:back": "#cc1c24",
+  "sign:colour": "#ffffff",
+  "shop:front": "glass",
+  "awning": "#c01c24",
+  "_photo": "678199679871939"
+ },
+ "1198314682": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#274478",
+  "shop:front": "shutter",
+  "_photo": "331216729067146"
+ },
+ "659226409": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#60a494",
+  "facade:trim": "#a84830",
+  "shop:front": "none",
+  "_photo": "305860508198546"
+ },
+ "665221466": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#1c3c94",
+  "facade:trim": "#e6e8ea",
+  "shop:front": "none",
+  "_photo": "133242805880221"
+ },
+ "659226406": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b4a692",
+  "facade:trim": "#94501c",
+  "shop:front": "none",
+  "_photo": "932777740773308"
+ },
+ "659226366": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#d8c4a8",
+  "facade:trim": "#8a6a58",
+  "shop:front": "none",
+  "_photo": "371893741606991"
+ },
+ "659226416": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#2c7c94",
+  "facade:trim": "#e0bc30",
+  "sign": "GRÁFICA MUNICIPAL",
+  "sign:back": "#3c3480",
+  "sign:colour": "#ffffff",
+  "shop:front": "none",
+  "_photo": "357439396292512"
+ },
+ "659226422": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c0a860",
+  "facade:trim": "#7c3028",
+  "shop:front": "none",
+  "_photo": "155620423561822"
+ },
+ "659226418": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#9c3c34",
+  "shop:front": "none",
+  "_photo": "1257188624689406"
+ },
+ "659226424": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b09878",
+  "facade:trim": "#7c3028",
+  "shop:front": "none",
+  "_photo": "499810865051057"
+ },
+ "659226425": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdad4",
+  "shop:front": "none",
+  "_photo": "1197845784287564"
+ },
+ "659226421": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e4e2dc",
+  "facade:trim": "#54545a",
+  "shop:front": "none",
+  "_photo": "496558662148190"
+ },
+ "659254568": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#3c2848",
+  "sign": "MEGA VALE",
+  "sign:back": "#3c2848",
+  "sign:colour": "#e8e0f0",
+  "shop:front": "glass",
+  "_photo": "1557148114645416"
+ },
+ "658818398": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#ccbc94",
+  "sign": "MILLENIUN",
+  "sign:back": "#d4c8a8",
+  "sign:colour": "#8c6c20",
+  "shop:front": "glass",
+  "_photo": "155918130141762"
+ },
+ "658818414": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#b84028",
+  "facade:trim": "#e8b820",
+  "sign": "Lojas King",
+  "sign:back": "#f0bc20",
+  "sign:colour": "#b81c20",
+  "shop:front": "open",
+  "_photo": "633823311051517"
+ },
+ "658818392": {
+  "building:levels": "3",
+  "facade": "panel",
+  "building:colour": "#f0c414",
+  "facade:trim": "#1c2c84",
+  "sign": "DENTISTAS",
+  "sign:back": "#f0f0f0",
+  "sign:colour": "#1c2c84",
+  "shop:front": "glass",
+  "_photo": "386830539441453"
+ },
+ "658818384": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#141c34",
+  "facade:trim": "#e8e8ea",
+  "sign": "Flor do Campo",
+  "sign:back": "#141c34",
+  "sign:colour": "#ffffff",
+  "shop:front": "open",
+  "_photo": "498179521973133"
+ },
+ "658818326": {
+  "building:levels": "3",
+  "facade": "bands",
+  "building:colour": "#f0f0ee",
+  "facade:trim": "#1ca4e0",
+  "sign": "ETEP",
+  "sign:back": "#f0f0ee",
+  "sign:colour": "#2a3a50",
+  "shop:front": "none",
+  "_photo": "527966112224114"
+ },
+ "659254480": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdad0",
+  "facade:trim": "#a02c28",
+  "shop:front": "none",
+  "_photo": "739003940451218"
+ },
+ "686364543": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#2474b8",
+  "facade:trim": "#e8e8e8",
+  "shop:front": "none",
+  "_note": "azul; empena lateral cinza",
+  "_photo": "951580508831242"
+ },
+ "686364542": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8b878",
+  "facade:trim": "#c87830",
+  "shop:front": "none",
+  "_photo": "433402301918347"
+ },
+ "686364530": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e8906c",
+  "facade:trim": "#2c3c70",
+  "shop:front": "glass",
+  "_photo": "929031454438527"
+ },
+ "686364526": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4e2dc",
+  "facade:trim": "#b8b8b4",
+  "shop:front": "shutter",
+  "_photo": "332012292309785"
+ },
+ "686364534": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4e2dc",
+  "facade:trim": "#b8b8b4",
+  "shop:front": "shutter",
+  "_photo": "295214946015803"
+ },
+ "686364536": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#2cc4ac",
+  "facade:trim": "#e8e8e4",
+  "sign": "CAPAS PARA COLCHÕES",
+  "sign:back": "#f0f0ec",
+  "sign:colour": "#c02028",
+  "shop:front": "open",
+  "_photo": "638796447346443"
+ },
+ "686364537": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e0d8cc",
+  "facade:trim": "#6a6a6c",
+  "shop:front": "none",
+  "_photo": "497040465328966"
+ },
+ "658959932": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e8e0c8",
+  "facade:trim": "#8a3830",
+  "shop:front": "none",
+  "_photo": "2512610002208015"
+ },
+ "658959931": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e0ddd4",
+  "facade:trim": "#8a8c90",
+  "shop:front": "none",
+  "_photo": "3169198783317011"
+ },
+ "686364569": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e8e4dc",
+  "facade:trim": "#b02830",
+  "shop:front": "shutter",
+  "_note": "platibanda em zigue-zague com frisos vermelhos",
+  "_photo": "1054787891770753"
+ },
+ "686364570": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8d4c8",
+  "facade:trim": "#e8e8e4",
+  "shop:front": "none",
+  "_photo": "293852899484543"
+ },
+ "652048810": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#77787c",
+  "facade:trim": "#3a3c40",
+  "sign": "up!",
+  "sign:back": "#e8e8e8",
+  "sign:colour": "#2450a8",
+  "shop:front": "none",
+  "_photo": "163414616028563"
+ },
+ "686364571": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a83830",
+  "facade:trim": "#8a4030",
+  "shop:front": "none",
+  "_photo": "503447104560290"
+ },
+ "652048811": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a02c28",
+  "facade:trim": "#e8e8e4",
+  "shop:front": "none",
+  "_photo": "1366544967150338"
+ },
+ "652048812": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#cfc6a8",
+  "facade:trim": "#e8a030",
+  "sign": "SOCIEDADE DE SÃO VICENTE DE PAULO",
+  "sign:back": "#e8a030",
+  "sign:colour": "#ffffff",
+  "shop:front": "none",
+  "_photo": "1556942194693185"
+ },
+ "686364572": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a8c4a0",
+  "shop:front": "none",
+  "_photo": "830705451659141"
+ },
+ "686364573": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#bcd0a8",
+  "facade:trim": "#8a6a58",
+  "shop:front": "none",
+  "_photo": "130612946147923"
+ },
+ "686364574": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#c4bc94",
+  "facade:trim": "#5a6470",
+  "shop:front": "none",
+  "_photo": "107355855227916"
+ },
+ "660796997": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f0e6d0",
+  "facade:trim": "#9c2c30",
+  "shop:front": "none",
+  "_note": "torre escalonada com arco, frisos vermelhos, portão vermelho em arco",
+  "_photo": "1141918756636925"
+ },
+ "686364575": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#a4c4a8",
+  "facade:trim": "#e8e8e4",
+  "shop:front": "none",
+  "_photo": "356991862959234"
+ },
+ "658959913": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#f4e2b8",
+  "facade:trim": "#a03c34",
+  "shop:front": "none",
+  "_note": "muro alto creme com base vermelha, telhado laranja atrás",
+  "_photo": "1200664737136416"
+ },
+ "658959912": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#f4e2b8",
+  "facade:trim": "#a03c34",
+  "shop:front": "none",
+  "_note": "muro alto creme com base vermelha, telhado laranja atrás",
+  "_photo": "486677196163847"
+ },
+ "686364576": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e4e4e0",
+  "facade:trim": "#e8e8e8",
+  "sign": "CAPS",
+  "sign:back": "#e8e8e8",
+  "sign:colour": "#2050a0",
+  "shop:front": "none",
+  "_photo": "533978334817687"
+ },
+ "686364577": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#2050a0",
+  "facade:trim": "#8a2c28",
+  "shop:front": "none",
+  "_photo": "1406976856404312"
+ },
+ "686364579": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e8e6e0",
+  "facade:trim": "#d0d0cc",
+  "shop:front": "none",
+  "_photo": "486677196163847"
+ },
+ "686364578": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e0d8c8",
+  "facade:trim": "#a85038",
+  "shop:front": "none",
+  "_photo": "151566250608963"
+ },
+ "686364582": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcd6d0",
+  "facade:trim": "#a04c38",
+  "shop:front": "none",
+  "_photo": "704685503876870"
+ },
+ "686364583": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8d4cc",
+  "shop:front": "none",
+  "_photo": "4861117470681694"
+ },
+ "686364611": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ecebe6",
+  "facade:trim": "#24488c",
+  "shop:front": "shutter",
+  "_photo": "133499945721262"
+ },
+ "686364608": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e8e6e0",
+  "facade:trim": "#b85838",
+  "shop:front": "none",
+  "_photo": "281827740695100"
+ },
+ "686364609": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdad4",
+  "facade:trim": "#b04c34",
+  "shop:front": "none",
+  "_photo": "1102623013645268"
+ },
+ "686364560": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e8c860",
+  "facade:trim": "#8a3828",
+  "shop:front": "none",
+  "_photo": "323952059708794"
+ },
+ "686364555": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f4b464",
+  "facade:trim": "#6a5040",
+  "shop:front": "none",
+  "_photo": "732683874783432"
+ },
+ "686364556": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#70d4a4",
+  "facade:trim": "#e8e8e4",
+  "shop:front": "none",
+  "_photo": "1015442612687257"
+ },
+ "686364552": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e89470",
+  "facade:trim": "#c8c4bc",
+  "shop:front": "none",
+  "_photo": "368226771779423"
+ },
+ "295593799": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#f0d484",
+  "facade:trim": "#a84830",
+  "shop:front": "none",
+  "_note": "esquina com marquise curva e cobogós no térreo, andares claros",
+  "_photo": "655730352339914"
+ },
+ "686364671": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ead8a8",
+  "facade:trim": "#b88838",
+  "sign": "Educatec Brasil",
+  "sign:back": "#f0f0ec",
+  "sign:colour": "#2c7848",
+  "shop:front": "shutter",
+  "_photo": "694941181634915"
+ },
+ "686364670": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e8e6e0",
+  "facade:trim": "#e8b020",
+  "shop:front": "shutter",
+  "_photo": "470470521437940"
+ },
+ "686364668": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e4e4de",
+  "facade:trim": "#4c7480",
+  "sign": "Doutor dos Fogões",
+  "sign:back": "#84c8c8",
+  "sign:colour": "#14485c",
+  "shop:front": "shutter",
+  "_photo": "484837239881767"
+ },
+ "686364664": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#ecebe6",
+  "facade:trim": "#a02c28",
+  "sign": "MERCADINHO do ALEMÃO",
+  "sign:back": "#f0eeea",
+  "sign:colour": "#c02028",
+  "shop:front": "shutter",
+  "_photo": "472040991250705"
+ },
+ "686364666": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e4e2da",
+  "facade:trim": "#8a8a88",
+  "shop:front": "shutter",
+  "_photo": "364623725482950"
+ },
+ "686364665": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d84844",
+  "facade:trim": "#8a3430",
+  "sign": "BRECHÓ",
+  "sign:back": "#c82830",
+  "sign:colour": "#ffffff",
+  "shop:front": "shutter",
+  "awning": "#6a3c34",
+  "_photo": "1323617024785992"
+ },
+ "686364663": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#3484c4",
+  "facade:trim": "#e8e8e8",
+  "shop:front": "none",
+  "awning": "#94945c",
+  "_photo": "726397385396943"
+ },
+ "256214197": {
+  "building:levels": "2",
+  "facade": "bands",
+  "building:colour": "#d4b478",
+  "facade:trim": "#6a5c48",
+  "shop:front": "shutter",
+  "_photo": "370329424654030"
+ },
+ "686364662": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e0d8c4",
+  "facade:trim": "#a8a49c",
+  "shop:front": "shutter",
+  "_photo": "373235911031217"
+ },
+ "686364661": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#ecd8a0",
+  "facade:trim": "#f0e8d0",
+  "sign": "DIVA QUINTANILHA CONFECÇÕES",
+  "sign:back": "#80205c",
+  "sign:colour": "#ffffff",
+  "shop:front": "open",
+  "awning": "#80205c",
+  "_photo": "1142938406441594"
+ },
+ "686364654": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8d4cc",
+  "facade:trim": "#8a5848",
+  "shop:front": "none",
+  "_photo": "1078378466064771"
+ },
+ "686364647": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#6c6e74",
+  "facade:trim": "#a02830",
+  "shop:front": "none",
+  "_photo": "683757236096375"
+ },
+ "658959933": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dcd8cc",
+  "facade:trim": "#8a3830",
+  "shop:front": "none",
+  "_photo": "639997000614489"
+ },
+ "686364658": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#d8c498",
+  "facade:trim": "#e8a818",
+  "shop:front": "shutter",
+  "_note": "sobrado de tijolo com arcos atrás, porta de enrolar amarela",
+  "_photo": "134155099126904"
+ },
+ "686364629": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#a4bcd4",
+  "facade:trim": "#e8e8e4",
+  "shop:front": "none",
+  "_photo": "936406753682584"
+ },
+ "686364628": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a45c48",
+  "shop:front": "none",
+  "_photo": "517882506428343"
+ },
+ "686364657": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ecebe6",
+  "facade:trim": "#a83c30",
+  "shop:front": "none",
+  "_photo": "331076535651447"
+ },
+ "686364656": {
+  "building:levels": "2",
+  "facade": "bands",
+  "building:colour": "#e08494",
+  "facade:trim": "#8c8c90",
+  "shop:front": "open",
+  "_photo": "941947336506345"
+ },
+ "686364638": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e8bc90",
+  "shop:front": "none",
+  "_photo": "506144430906334"
+ },
+ "686364637": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8b088",
+  "facade:trim": "#a84830",
+  "shop:front": "none",
+  "_photo": "762856374693682"
+ },
+ "686364634": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8c9098",
+  "facade:trim": "#24407c",
+  "shop:front": "none",
+  "awning": "#24407c",
+  "_photo": "648301243162697"
+ },
+ "686364636": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#f8d418",
+  "facade:trim": "#6a4830",
+  "shop:front": "none",
+  "_note": "casa amarela com janelas em arco",
+  "_photo": "401262135139455"
+ },
+ "686364635": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#3c3034",
+  "facade:trim": "#c4483c",
+  "sign": "ADEGA VILA MARIA",
+  "sign:back": "#2a2228",
+  "sign:colour": "#e878a8",
+  "shop:front": "open",
+  "_photo": "116469517480197"
+ },
+ "686364528": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#88d8b4",
+  "facade:trim": "#c82830",
+  "shop:front": "shutter",
+  "_photo": "1077448569476292"
+ },
+ "658935544": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f0ead0",
+  "shop:front": "none",
+  "facade:trim": "#d9c49a",
+  "_note": "casa atrás de muro de pedra bege",
+  "_photo": "713750703125908"
+ },
+ "658935545": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ece6cc",
+  "shop:front": "none",
+  "facade:trim": "#d9c49a",
+  "_note": "atrás de muro e portão branco",
+  "_photo": "701319957882156"
+ },
+ "658935546": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f2e8c4",
+  "shop:front": "none",
+  "facade:trim": "#d8d0b4",
+  "_photo": "1139398606875201"
+ },
+ "658935547": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f4e6b0",
+  "shop:front": "none",
+  "facade:trim": "#8a4a30",
+  "_note": "sobrado com telhado de barro",
+  "_photo": "476846753924333"
+ },
+ "686364676": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#c4282c",
+  "shop:front": "glass",
+  "facade:trim": "#d8c4a0",
+  "_photo": "146299941181420"
+ },
+ "658935548": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#f4e6ac",
+  "shop:front": "open",
+  "facade:trim": "#7a4a34",
+  "_note": "casa com telhado de barro, roupas expostas",
+  "_photo": "380358586851322"
+ },
+ "923857193": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#e6d0a0",
+  "shop:front": "none",
+  "facade:trim": "#8a5a40",
+  "_note": "Igreja Presbiteriana: torre com agulha pontiaguda",
+  "_photo": "152495920536898"
+ },
+ "256214196": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#f6f4f4",
+  "shop:front": "shutter",
+  "facade:trim": "#8e1a78",
+  "sign": "SORRIX",
+  "sign:back": "#8e1a78",
+  "sign:colour": "#ffffff",
+  "_note": "identificado pelo nome no mapa",
+  "_photo": "146299941181420"
+ },
+ "652048788": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#6e2a24",
+  "shop:front": "open",
+  "facade:trim": "#3e1c16",
+  "sign": "Filémiau",
+  "sign:back": "#3e1c16",
+  "sign:colour": "#f0a830",
+  "_photo": "467897254832333"
+ },
+ "652048751": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#eef0f2",
+  "shop:front": "none",
+  "facade:trim": "#22306c",
+  "_note": "parcial: canto azul e branco com sacadas",
+  "_photo": "495830768754810"
+ },
+ "658935576": {
+  "building:levels": "3",
+  "facade": "bands",
+  "building:colour": "#f0efea",
+  "shop:front": "shutter",
+  "facade:trim": "#2a2c30",
+  "_photo": "501544918161855"
+ },
+ "286902673": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#ecd8a2",
+  "shop:front": "glass",
+  "facade:trim": "#8e2a3c",
+  "_photo": "127140626530614"
+ },
+ "286902674": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#bcb4a4",
+  "shop:front": "glass",
+  "facade:trim": "#4a4640",
+  "_note": "prédio com janelas em arco",
+  "_photo": "492623319134646"
+ },
+ "658935563": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d0d0c8",
+  "shop:front": "none",
+  "facade:trim": "#8a8a84",
+  "_photo": "1074746689750562"
+ },
+ "658935566": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#f2f2f0",
+  "shop:front": "none",
+  "facade:trim": "#1d4f94",
+  "_note": "casa branca com platibanda azul",
+  "_photo": "639958730444646"
+ },
+ "658935562": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8e8e4",
+  "shop:front": "none",
+  "facade:trim": "#8a847a",
+  "_note": "térreo revestido de pedra",
+  "_photo": "5217267388337386"
+ },
+ "658935564": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e2c67c",
+  "shop:front": "glass",
+  "facade:trim": "#f0ece4",
+  "awning": "#8a3c30",
+  "_photo": "1555374614842356"
+ },
+ "658935565": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#72b4e6",
+  "shop:front": "glass",
+  "facade:trim": "#f4f4f4",
+  "_photo": "1029694154632304"
+ },
+ "652048821": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#e8b640",
+  "shop:front": "none",
+  "facade:trim": "#a8422c",
+  "_photo": "255039900164777"
+ },
+ "658959934": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcd8bc",
+  "shop:front": "none",
+  "facade:trim": "#f0f0ec",
+  "_note": "muro com grade branca",
+  "_photo": "325610959597000"
+ },
+ "658959935": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#3462ae",
+  "shop:front": "none",
+  "facade:trim": "#74767c",
+  "_photo": "1000409447571487"
+ },
+ "658959937": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f4f0dc",
+  "shop:front": "none",
+  "facade:trim": "#7a2430",
+  "sign": "HAMARTE",
+  "sign:back": "#20265c",
+  "sign:colour": "#f0d424",
+  "_photo": "148583927619546"
+ },
+ "658959936": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f2eac8",
+  "shop:front": "none",
+  "facade:trim": "#8c1a32",
+  "_photo": "152595600689536"
+ },
+ "658959938": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e27482",
+  "shop:front": "none",
+  "facade:trim": "#eceadf",
+  "_photo": "348778037269560"
+ },
+ "659254415": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#f0eca8",
+  "shop:front": "none",
+  "facade:trim": "#34b064",
+  "sign": "HOTEL JOABI",
+  "sign:back": "#f0eca8",
+  "sign:colour": "#2e8a48",
+  "awning": "#2fae62",
+  "_photo": "749874222664922"
+ },
+ "659254465": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e8d8a0",
+  "shop:front": "none",
+  "facade:trim": "#4a7056",
+  "_photo": "1706173636400796"
+ },
+ "659254462": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#ececea",
+  "shop:front": "none",
+  "facade:trim": "#3a3c40",
+  "sign": "MILLION TOP",
+  "sign:back": "#d8f0f0",
+  "sign:colour": "#1890a8",
+  "_photo": "909839013046067"
+ },
+ "659254419": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#f0eeea",
+  "shop:front": "none",
+  "facade:trim": "#b03434",
+  "_photo": "128205256415731"
+ },
+ "659254422": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e8e8e6",
+  "shop:front": "none",
+  "facade:trim": "#1c5e8c",
+  "sign": "IEP",
+  "sign:back": "#e8e8e6",
+  "sign:colour": "#2a4c6a",
+  "_photo": "374977067782369"
+ },
+ "659254456": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#7c2428",
+  "shop:front": "glass",
+  "facade:trim": "#e0aa20",
+  "sign": "CASA BRASILEIRA",
+  "sign:back": "#e8e4c8",
+  "sign:colour": "#222222",
+  "_photo": "126161896411363"
+ },
+ "659254458": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f2f2ee",
+  "shop:front": "open",
+  "facade:trim": "#2060a0",
+  "_photo": "694048375127002"
+ },
+ "659254455": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#9aa0a8",
+  "shop:front": "glass",
+  "facade:trim": "#2c4c8c",
+  "sign": "MARFMÓVEIS",
+  "sign:back": "#f0f0f0",
+  "sign:colour": "#1c3464",
+  "_photo": "725118828856211"
+ },
+ "659254450": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#2a282a",
+  "shop:front": "glass",
+  "facade:trim": "#e8e8e8",
+  "sign": "SÓ ELEGÂNCIA",
+  "sign:back": "#1c1a1c",
+  "sign:colour": "#f0f0f0",
+  "_note": "painel preto com fotos de noivas",
+  "_photo": "955540715173820"
+ },
+ "256214202": {
+  "building:levels": "3",
+  "facade": "bands",
+  "building:colour": "#50545c",
+  "shop:front": "none",
+  "facade:trim": "#8a8e94",
+  "_note": "galpão cinza-escuro com grades",
+  "_photo": "326211356150756"
+ },
+ "659254550": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e4e6ea",
+  "shop:front": "none",
+  "facade:trim": "#2262b0",
+  "_photo": "484551016493850"
+ },
+ "659254551": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e8e8ea",
+  "shop:front": "none",
+  "facade:trim": "#24489c",
+  "awning": "#24489c",
+  "_photo": "5276290942383947"
+ },
+ "659254448": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#a4408c",
+  "shop:front": "shutter",
+  "facade:trim": "#2a2628",
+  "sign": "SÓ ARMAS",
+  "sign:back": "#222022",
+  "sign:colour": "#f0f0f0",
+  "_photo": "526577732438009"
+ },
+ "659254447": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#c8983c",
+  "shop:front": "shutter",
+  "facade:trim": "#6a4a30",
+  "sign": "SÓ ELEGÂNCIA",
+  "sign:back": "#c8983c",
+  "sign:colour": "#ffffff",
+  "_photo": "1140904453394841"
+ },
+ "659254446": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#8e5c50",
+  "shop:front": "glass",
+  "facade:trim": "#d8d4cc",
+  "sign": "Noiva",
+  "sign:back": "#8e5c50",
+  "sign:colour": "#f0e8e0",
+  "_photo": "5068182779924596"
+ },
+ "659254549": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e8eaec",
+  "shop:front": "none",
+  "facade:trim": "#2a6cb4",
+  "_photo": "148424674265225"
+ },
+ "659254547": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e8881e",
+  "shop:front": "none",
+  "facade:trim": "#8c2a1c",
+  "sign": "Bendita",
+  "sign:back": "#8c2a1c",
+  "sign:colour": "#f4e4c4",
+  "_photo": "137411462117127"
+ },
+ "659254543": {
+  "building:levels": "2",
+  "facade": "bands",
+  "building:colour": "#e8e4da",
+  "shop:front": "glass",
+  "facade:trim": "#1e469a",
+  "sign": "ORTOCLIN",
+  "sign:back": "#1c2c60",
+  "sign:colour": "#ffffff",
+  "_photo": "249025427444821"
+ },
+ "659254542": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#30609c",
+  "shop:front": "none",
+  "facade:trim": "#a8543a",
+  "_note": "muro azul com beiral de telhas",
+  "_photo": "438444341391229"
+ },
+ "286821422": {
+  "building:levels": "3",
+  "facade": "glass",
+  "building:colour": "#3a4250",
+  "shop:front": "glass",
+  "facade:trim": "#2c2a66",
+  "sign": "TOQUE DE CLASSE",
+  "sign:back": "#2c2a66",
+  "sign:colour": "#ffffff",
+  "_note": "loja de colchões toda envidraçada",
+  "_photo": "384338206401859"
+ },
+ "659254518": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e8e8e4",
+  "shop:front": "glass",
+  "facade:trim": "#f2c418",
+  "sign": "DROGAQUINZE",
+  "sign:back": "#1c7894",
+  "sign:colour": "#ffffff",
+  "_photo": "3263502910536209"
+ },
+ "659254519": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cab88e",
+  "shop:front": "none",
+  "facade:trim": "#7c3e2e",
+  "_photo": "277849407842784"
+ },
+ "659226371": {
+  "building:levels": "3",
+  "facade": "bands",
+  "building:colour": "#eef0f2",
+  "shop:front": "glass",
+  "facade:trim": "#1e2c6c",
+  "sign": "Santa Casa Saúde",
+  "sign:back": "#00a8cc",
+  "sign:colour": "#ffffff",
+  "_photo": "310972511016830"
+ },
+ "659226368": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e4e2da",
+  "shop:front": "none",
+  "facade:trim": "#7a4a38",
+  "_photo": "378189863807138"
+ },
+ "256214203": {
+  "building:levels": "5",
+  "facade": "blank",
+  "building:colour": "#f2e4bc",
+  "shop:front": "none",
+  "facade:trim": "#1aa4ac",
+  "_note": "muro curvo turquesa da Santa Casa, prédio creme atrás",
+  "_photo": "506393011218116"
+ },
+ "659254536": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#f4e8ae",
+  "shop:front": "none",
+  "facade:trim": "#6a4434",
+  "_note": "Santa Casa: creme, telhado de barro, grade azul",
+  "_photo": "1279768572512836"
+ },
+ "658818497": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#da5c28",
+  "shop:front": "open",
+  "facade:trim": "#8a3a20",
+  "sign": "ESTACIONAMENTO",
+  "sign:back": "#da5c28",
+  "sign:colour": "#ffffff",
+  "_photo": "520302232761008"
+ },
+ "923587037": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#9a948c",
+  "shop:front": "none",
+  "facade:trim": "#e8e8e8",
+  "_note": "low house behind white railing and stone pillars",
+  "_photo": "1101030854014176"
+ },
+ "923587038": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#cfccbc",
+  "shop:front": "none",
+  "facade:trim": "#a8383c",
+  "_note": "long wall with small vents, red roof edge",
+  "_photo": "1693405631006205"
+ },
+ "340057587": {
+  "building:levels": "18",
+  "facade": "windows",
+  "building:colour": "#ecd8b0",
+  "shop:front": "none",
+  "facade:trim": "#a8685c",
+  "_note": "cream tower, vertical reddish window strip",
+  "_photo": "119719773789979"
+ },
+ "255230503": {
+  "building:levels": "3",
+  "facade": "bands",
+  "building:colour": "#dcd8cc",
+  "shop:front": "none",
+  "facade:trim": "#8a8e90",
+  "sign": "CAIXA",
+  "sign:back": "#f0eeea",
+  "sign:colour": "#005ca9",
+  "_photo": "1645416169128341"
+ },
+ "297127659": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#ddd6c8",
+  "shop:front": "none",
+  "facade:trim": "#f4f2ee",
+  "_note": "curved portico with white columns",
+  "_photo": "1148741635878283"
+ },
+ "297127660": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b8805c",
+  "shop:front": "shutter",
+  "facade:trim": "#6a6460",
+  "sign": "RECURSOS MULTAS DE TRÂNSITO",
+  "sign:back": "#1c1a1a",
+  "sign:colour": "#f0eeea",
+  "_note": "red ground floor, TATTOO lettering above",
+  "_photo": "4889703867742818"
+ },
+ "658818330": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#3a8cac",
+  "shop:front": "none",
+  "facade:trim": "#f0eee6",
+  "sign": "eviva",
+  "sign:back": "#f4f4f0",
+  "sign:colour": "#2a9aa8",
+  "_note": "tall blue house with arched windows",
+  "_photo": "738616440415674"
+ },
+ "659226336": {
+  "building:levels": "2",
+  "facade": "glass",
+  "building:colour": "#4a5256",
+  "shop:front": "glass",
+  "facade:trim": "#2a2c2e",
+  "sign": "BACCI",
+  "sign:back": "#1c1c1e",
+  "sign:colour": "#f0f0f0",
+  "_photo": "361211559157656"
+ },
+ "659226337": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e4e4dc",
+  "shop:front": "none",
+  "facade:trim": "#1f8a5c",
+  "_note": "partly behind a tree",
+  "_photo": "659642828423838"
+ },
+ "659226348": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdcd6",
+  "shop:front": "none",
+  "facade:trim": "#a85a40",
+  "_note": "white wall, house with tile roof",
+  "_photo": "105845731988807"
+ },
+ "286823124": {
+  "building:levels": "11",
+  "facade": "bands",
+  "building:colour": "#d4c8a4",
+  "shop:front": "none",
+  "facade:trim": "#6e6a5c",
+  "_note": "curved balconies",
+  "_photo": "436560138217148"
+ },
+ "659226347": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ecd4ac",
+  "shop:front": "none",
+  "facade:trim": "#9a5248",
+  "_photo": "385618340055271"
+ },
+ "658959869": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dcb038",
+  "shop:front": "none",
+  "facade:trim": "#f0eee4",
+  "_note": "yellow gabled house",
+  "_photo": "1575352112821094"
+ },
+ "658959864": {
+  "building:levels": "4",
+  "facade": "panel",
+  "building:colour": "#f4ac38",
+  "shop:front": "none",
+  "facade:trim": "#a8cc94",
+  "sign": "UNIDADE DE ESPECIALIDADES DE SAÚDE",
+  "sign:back": "#f4ac38",
+  "sign:colour": "#f8f4e8",
+  "_note": "triangle-patterned orange front, green columns",
+  "_photo": "518733282980284"
+ },
+ "658959861": {
+  "building:levels": "3",
+  "facade": "blank",
+  "building:colour": "#8cc4e0",
+  "shop:front": "none",
+  "facade:trim": "#d8e8f0",
+  "awning": "#2a78c0",
+  "_note": "curved light blue wall",
+  "_photo": "1107445026717803"
+ },
+ "655422080": {
+  "building:levels": "21",
+  "facade": "windows",
+  "building:colour": "#dcdad2",
+  "shop:front": "none",
+  "facade:trim": "#9a988e",
+  "_photo": "296842032543979"
+ },
+ "658959836": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c8c8c0",
+  "shop:front": "none",
+  "facade:trim": "#3a8058",
+  "_note": "boundary wall with green trim, tile roof",
+  "_photo": "631515704604859"
+ },
+ "658959834": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c0c2bc",
+  "shop:front": "none",
+  "facade:trim": "#3a8058",
+  "_note": "boundary wall with green trim",
+  "_photo": "4778288228966546"
+ },
+ "658959839": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c8bc84",
+  "shop:front": "none",
+  "facade:trim": "#3a8058",
+  "_note": "wall behind big trees",
+  "_photo": "505214070975176"
+ },
+ "658959841": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4e0d4",
+  "shop:front": "none",
+  "facade:trim": "#4a3c34",
+  "_photo": "537781987529519"
+ },
+ "297125821": {
+  "building:levels": "11",
+  "facade": "windows",
+  "building:colour": "#e8e4da",
+  "shop:front": "none",
+  "facade:trim": "#8a8680",
+  "_photo": "503284358057380"
+ },
+ "661273541": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dca878",
+  "shop:front": "none",
+  "facade:trim": "#5aa070",
+  "_note": "low house with green railing",
+  "_photo": "360342859288488"
+ },
+ "661273542": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e0e6ea",
+  "shop:front": "shutter",
+  "facade:trim": "#2a4c90",
+  "awning": "#26408a",
+  "_photo": "105846471961557"
+ },
+ "658959849": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#e2e0d8",
+  "shop:front": "shutter",
+  "facade:trim": "#8a9298",
+  "_note": "white corner block with balcony, behind tree",
+  "_photo": "484920933104467"
+ },
+ "658959848": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8e8e2",
+  "shop:front": "none",
+  "facade:trim": "#4a4c50",
+  "_photo": "1325010517977357"
+ },
+ "659226301": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#a8583c",
+  "shop:front": "none",
+  "facade:trim": "#eae6de",
+  "_photo": "141493768358096"
+ },
+ "659226353": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b82c34",
+  "shop:front": "none",
+  "facade:trim": "#e8e4e0",
+  "_photo": "493474782246084"
+ },
+ "659226355": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#4c8c84",
+  "shop:front": "none",
+  "facade:trim": "#6a3c30",
+  "_photo": "2837724869859593"
+ },
+ "673962602": {
+  "building:levels": "2",
+  "facade": "glass",
+  "building:colour": "#4c4c50",
+  "shop:front": "glass",
+  "facade:trim": "#8a8c90",
+  "_note": "car showroom, dark fascia",
+  "_photo": "128114569756972"
+ },
+ "659226356": {
+  "building:levels": "22",
+  "facade": "windows",
+  "building:colour": "#e8dfc6",
+  "shop:front": "none",
+  "facade:trim": "#b47866",
+  "_note": "cream tower, rose-brown piers",
+  "_photo": "2741226592849801"
+ },
+ "1321960428": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#ec8c7c",
+  "shop:front": "shutter",
+  "facade:trim": "#d86c60",
+  "_note": "pink block",
+  "_photo": "308758617914961"
+ },
+ "686364732": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ecd874",
+  "shop:front": "open",
+  "facade:trim": "#d8b848",
+  "sign": "LI PRESENTES E BIJUTERIAS",
+  "sign:back": "#e8b828",
+  "sign:colour": "#3a3020",
+  "awning": "#e8b828",
+  "_photo": "676497556836215"
+ },
+ "686364733": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8e8e0",
+  "shop:front": "open",
+  "facade:trim": "#8ab0c0",
+  "awning": "#2a58a0",
+  "_photo": "135213859009821"
+ },
+ "675025619": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e8a030",
+  "shop:front": "open",
+  "facade:trim": "#c82c30",
+  "awning": "#e8b830",
+  "_note": "corner shop, red fascia",
+  "_photo": "979068252714072"
+ },
+ "686364748": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#c8c4b8",
+  "shop:front": "open",
+  "facade:trim": "#d07838",
+  "awning": "#ecece8",
+  "_photo": "127440502737780"
+ },
+ "686364746": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#d0c4c0",
+  "shop:front": "shutter",
+  "facade:trim": "#e8b020",
+  "sign": "poupafarma",
+  "sign:back": "#d0141c",
+  "sign:colour": "#ffffff",
+  "_note": "red and yellow ground floor",
+  "_photo": "369977728027559"
+ },
+ "686364745": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#d0c4c0",
+  "shop:front": "shutter",
+  "facade:trim": "#e8b020",
+  "sign": "poupafarma",
+  "sign:back": "#d0141c",
+  "sign:colour": "#ffffff",
+  "_note": "red and yellow ground floor",
+  "_photo": "369977728027559"
+ },
+ "674557959": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dccc80",
+  "shop:front": "glass",
+  "facade:trim": "#c83038",
+  "sign": "DROGA 15",
+  "sign:back": "#1c62b0",
+  "sign:colour": "#ffffff",
+  "_photo": "456643102081291"
+ },
+ "658818334": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#e8e8e4",
+  "shop:front": "none",
+  "facade:trim": "#7a9c8c",
+  "_photo": "3178276939069403"
+ },
+ "652048796": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b4d0b8",
+  "shop:front": "none",
+  "facade:trim": "#f0f0ea",
+  "_note": "green block, dark curved roof, beside petrol station",
+  "_photo": "639209117147965"
+ },
+ "658818174": {
+  "building:levels": "3",
+  "facade": "panel",
+  "building:colour": "#e8e6e2",
+  "shop:front": "glass",
+  "facade:trim": "#c8105c",
+  "sign": "BV",
+  "sign:back": "#c8105c",
+  "sign:colour": "#ffffff",
+  "_photo": "738866123744149"
+ },
+ "658818488": {
+  "building:levels": "4",
+  "facade": "bands",
+  "building:colour": "#5c524a",
+  "shop:front": "glass",
+  "facade:trim": "#ece8dc",
+  "awning": "#2c6c50",
+  "_note": "dark block with white slab edges",
+  "_photo": "787904898834314"
+ },
+ "675486674": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d9bc34",
+  "facade:trim": "#3a3a42",
+  "sign": "Center's Food",
+  "sign:back": "#c8402c",
+  "sign:colour": "#ffffff",
+  "shop:front": "open",
+  "_photo": "957504511820813"
+ },
+ "675025616": {
+  "building:levels": "5",
+  "facade": "windows",
+  "building:colour": "#d2ccbc",
+  "facade:trim": "#f0eee6",
+  "sign": "ARMAZÉM SANTA CLARA",
+  "sign:back": "#e8ecd8",
+  "sign:colour": "#2c5a34",
+  "shop:front": "glass",
+  "awning": "#6a7078",
+  "_photo": "135953925637302"
+ },
+ "686364721": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#dc3c5c",
+  "facade:trim": "#27409a",
+  "shop:front": "shutter",
+  "_photo": "1124678705011197"
+ },
+ "686364715": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#dcc89c",
+  "facade:trim": "#b0603c",
+  "sign": "ESPAÇO DOM'S",
+  "sign:back": "#161616",
+  "sign:colour": "#ffffff",
+  "shop:front": "glass",
+  "_photo": "331208395476444"
+ },
+ "686364714": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#e4d4a8",
+  "facade:trim": "#8a2a30",
+  "sign": "Samir Móveis",
+  "sign:back": "#c8202c",
+  "sign:colour": "#ffffff",
+  "shop:front": "open",
+  "awning": "#c8202c",
+  "_photo": "3149831921900380"
+ },
+ "665147226": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e6e2dc",
+  "facade:trim": "#8a7a68",
+  "shop:front": "none",
+  "_photo": "150441680759227",
+  "_note": "tall bare old wall, doorways boarded up"
+ },
+ "665147227": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#eadfc2",
+  "facade:trim": "#d8763a",
+  "shop:front": "shutter",
+  "_photo": "123299873613527"
+ },
+ "686364708": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#8e6a46",
+  "facade:trim": "#c8b890",
+  "sign": "PONTOZERO",
+  "sign:back": "#7a5a3c",
+  "sign:colour": "#ffffff",
+  "shop:front": "shutter",
+  "_photo": "314718070639530"
+ },
+ "652048793": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#f2ca34",
+  "facade:trim": "#b89828",
+  "shop:front": "shutter",
+  "awning": "#e0a820",
+  "_photo": "1290397551371378"
+ },
+ "686364707": {
+  "building:levels": "5",
+  "facade": "windows",
+  "building:colour": "#c8c6c0",
+  "facade:trim": "#eeeeea",
+  "sign": "RIOS HOTEL",
+  "sign:back": "#1a1a1c",
+  "sign:colour": "#ffffff",
+  "shop:front": "glass",
+  "_photo": "484257973073704"
+ },
+ "686364706": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#e6dec6",
+  "facade:trim": "#9a6a38",
+  "shop:front": "shutter",
+  "_photo": "709092060464750"
+ },
+ "686364705": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d2cfc4",
+  "facade:trim": "#8a867c",
+  "shop:front": "glass",
+  "awning": "#8a2030",
+  "_photo": "5195560140474854"
+ },
+ "686364704": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f28c22",
+  "facade:trim": "#f6c040",
+  "sign": "Chocolata",
+  "sign:back": "#f4f0ec",
+  "sign:colour": "#b8243c",
+  "shop:front": "open",
+  "_photo": "323502796501913"
+ },
+ "686364702": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#eae8de",
+  "facade:trim": "#3a3c40",
+  "shop:front": "shutter",
+  "_photo": "672701234035241"
+ },
+ "686364701": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#eae2bc",
+  "facade:trim": "#a89c80",
+  "sign": "Primavera Tecidos",
+  "sign:back": "#e8e4da",
+  "sign:colour": "#a82028",
+  "shop:front": "shutter",
+  "awning": "#9a9c8c",
+  "_photo": "819752899420989"
+ },
+ "686364700": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f5821f",
+  "facade:trim": "#f0e0c8",
+  "sign": "Livraria Santa Fé",
+  "sign:back": "#c8202c",
+  "sign:colour": "#ffffff",
+  "shop:front": "shutter",
+  "_photo": "480394836873396"
+ },
+ "686364699": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#f0e8ac",
+  "facade:trim": "#d8cc88",
+  "sign": "LIMA",
+  "sign:back": "#f0e8ac",
+  "sign:colour": "#2a2a2a",
+  "shop:front": "glass",
+  "awning": "#2c4a7a",
+  "_photo": "2107162799447566"
+ },
+ "673492619": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#d9c39a",
+  "facade:trim": "#6a3c30",
+  "shop:front": "none",
+  "_photo": "3121279954785992"
+ },
+ "665147287": {
+  "building:levels": "3",
+  "facade": "panel",
+  "building:colour": "#e6e4e4",
+  "facade:trim": "#2a2c30",
+  "sign": "ASSEMBLEIA DE DEUS",
+  "sign:back": "#e6e4e4",
+  "sign:colour": "#3a4a6a",
+  "shop:front": "glass",
+  "_photo": "672701234035241"
+ },
+ "674125144": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8e4d8",
+  "facade:trim": "#1e3060",
+  "shop:front": "shutter",
+  "_photo": "655730352339914"
+ },
+ "658935612": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#e6dec4",
+  "facade:trim": "#6a6c70",
+  "sign": "ASSESSORIA CONTÁBIL",
+  "sign:back": "#f0eee6",
+  "sign:colour": "#1c3a6a",
+  "shop:front": "shutter",
+  "awning": "#b01c2c",
+  "_photo": "109863854972343"
+ },
+ "658935582": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#5e94c4",
+  "facade:trim": "#2c4a70",
+  "sign": "2º REGISTRO",
+  "sign:back": "#f0f0ee",
+  "sign:colour": "#222222",
+  "shop:front": "none",
+  "_photo": "556708625324038"
+ },
+ "652048790": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#a8a6a0",
+  "facade:trim": "#1c1c20",
+  "sign": "SunClin",
+  "sign:back": "#f0f2f4",
+  "sign:colour": "#1c3a6a",
+  "shop:front": "glass",
+  "_photo": "1626930284317642"
+ },
+ "659226256": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#f2d44a",
+  "facade:trim": "#f5d020",
+  "sign": "Perfil Modas",
+  "sign:back": "#d01c48",
+  "sign:colour": "#ffffff",
+  "shop:front": "shutter",
+  "_photo": "3214723378796817"
+ },
+ "674118255": {
+  "building:levels": "3",
+  "facade": "panel",
+  "building:colour": "#2c3674",
+  "facade:trim": "#e8a020",
+  "sign": "oSharm",
+  "sign:back": "#232a5a",
+  "sign:colour": "#ffffff",
+  "shop:front": "open",
+  "_photo": "907566306606947"
+ },
+ "674118254": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#222224",
+  "facade:trim": "#4aa83a",
+  "shop:front": "open",
+  "_photo": "124015636864355"
+ },
+ "659226235": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#8c949e",
+  "facade:trim": "#3c7a80",
+  "shop:front": "open",
+  "_photo": "333003848796528"
+ },
+ "659226233": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#9ca0a8",
+  "facade:trim": "#3c6a60",
+  "sign": "Lojas Happy",
+  "sign:back": "#d8243c",
+  "sign:colour": "#ffffff",
+  "shop:front": "open",
+  "_photo": "1919097868293844"
+ },
+ "658818495": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#f4efea",
+  "facade:trim": "#18a8a4",
+  "shop:front": "open",
+  "awning": "#18a8a4",
+  "_photo": "4921469174566038",
+  "_note": "ground floor bright pink #e84090 and teal, white panel above"
+ },
+ "659226229": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#c87a60",
+  "facade:trim": "#f0e8e0",
+  "sign": "Solução",
+  "sign:back": "#f0ece8",
+  "sign:colour": "#e05a20",
+  "shop:front": "open",
+  "_photo": "498971451824463"
+ },
+ "659226228": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#d4745a",
+  "facade:trim": "#f0e8e0",
+  "sign": "iHost",
+  "sign:back": "#1a1a1c",
+  "sign:colour": "#ffffff",
+  "shop:front": "open",
+  "_photo": "138562425322184"
+ },
+ "659226226": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#2e66b0",
+  "facade:trim": "#e8e8ec",
+  "sign": "Casa das Antenas",
+  "sign:back": "#1c4a9a",
+  "sign:colour": "#ffffff",
+  "shop:front": "open",
+  "_photo": "376818486961283"
+ },
+ "660634906": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#fbc010",
+  "facade:trim": "#b83a2a",
+  "sign": "ALPHA",
+  "sign:back": "#c8202c",
+  "sign:colour": "#ffffff",
+  "shop:front": "shutter",
+  "_photo": "907793879913313"
+ },
+ "660634907": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#fbc416",
+  "facade:trim": "#b84030",
+  "shop:front": "glass",
+  "_photo": "4888049134643113"
+ },
+ "660634908": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#eef0f0",
+  "facade:trim": "#2a7ac8",
+  "shop:front": "shutter",
+  "_photo": "331050909074982"
+ },
+ "660634888": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#e6e6e8",
+  "facade:trim": "#3a3c48",
+  "sign": "PLACA MÃE",
+  "sign:back": "#1c3a7a",
+  "sign:colour": "#ffffff",
+  "shop:front": "glass",
+  "awning": "#1c3a7a",
+  "_photo": "461437078493188"
+ },
+ "652048823": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#d4d2cc",
+  "facade:trim": "#8a3040",
+  "shop:front": "none",
+  "_photo": "1048442659352871"
+ },
+ "652048817": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#e0ded4",
+  "facade:trim": "#8a96a4",
+  "shop:front": "none",
+  "_photo": "318012773635704",
+  "_note": "old building with gable and arched windows"
+ },
+ "660634859": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f0f0e6",
+  "facade:trim": "#7a4a2c",
+  "shop:front": "none",
+  "_photo": "485288839967705"
+ },
+ "660634842": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#f0e4a6",
+  "facade:trim": "#8a8680",
+  "shop:front": "none",
+  "_photo": "4858043914293635"
+ },
+ "652048819": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e4e2da",
+  "facade:trim": "#4a4a4c",
+  "sign": "Manutenção de Ferramentas",
+  "sign:back": "#e8e8e4",
+  "sign:colour": "#2a2a2a",
+  "shop:front": "open",
+  "_photo": "4858043914293635"
+ },
+ "665148355": {
+  "building:levels": "8",
+  "facade": "windows",
+  "building:colour": "#e8b698",
+  "facade:trim": "#cc7c64",
+  "shop:front": "none",
+  "_photo": "395812412383211",
+  "_note": "tall salmon apartment block with darker vertical stripes"
+ },
+ "665221468": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dab69c",
+  "facade:trim": "#8a5a40",
+  "sign": "IGREJA DO EVANGELHO QUADRANGULAR",
+  "sign:back": "#dab69c",
+  "sign:colour": "#1c1c22",
+  "shop:front": "none",
+  "_photo": "433771811767595",
+  "_note": "church, row of pointed-arch windows, big letters standing on the roof"
+ },
+ "665221380": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d4c2a8",
+  "facade:trim": "#8a5a48",
+  "shop:front": "none",
+  "_photo": "7421304901243191"
+ },
+ "665221469": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ecd9a8",
+  "facade:trim": "#9a5a48",
+  "shop:front": "none",
+  "_photo": "1024158498183800"
+ },
+ "665221326": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c8a870",
+  "facade:trim": "#8a4a30",
+  "shop:front": "none",
+  "_photo": "157465996638960"
+ },
+ "665221332": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e8e0d4",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "151703277232038"
+ },
+ "660634808": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cccac6",
+  "facade:trim": "#5a5450",
+  "shop:front": "none",
+  "_photo": "310808787078595"
+ },
+ "256214206": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#c8c6ac",
+  "facade:trim": "#222c50",
+  "shop:front": "none",
+  "_photo": "377003004245392"
+ },
+ "665221401": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8dcc0",
+  "facade:trim": "#9cc8d8",
+  "shop:front": "none",
+  "_photo": "632836231152022"
+ },
+ "665221412": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#a8d2e0",
+  "facade:trim": "#f0f0ec",
+  "shop:front": "none",
+  "_photo": "264126842560492"
+ },
+ "665221402": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4d6a6",
+  "facade:trim": "#6a5a48",
+  "shop:front": "none",
+  "_photo": "352878559907894"
+ },
+ "665221403": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f0ece0",
+  "facade:trim": "#5a5a60",
+  "shop:front": "none",
+  "_photo": "713919056290433"
+ },
+ "665221404": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ead8b4",
+  "facade:trim": "#6a5448",
+  "shop:front": "none",
+  "_photo": "321838340044824"
+ },
+ "665221405": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8e6e0",
+  "facade:trim": "#54504c",
+  "shop:front": "none",
+  "_photo": "325579649566432"
+ },
+ "665221406": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ccb48a",
+  "facade:trim": "#7a4a30",
+  "shop:front": "none",
+  "_photo": "5494355774024933"
+ },
+ "665221407": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#bcb4a6",
+  "facade:trim": "#5a4438",
+  "shop:front": "none",
+  "_photo": "1191726578329080"
+ },
+ "665221408": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#d6dec8",
+  "facade:trim": "#56584c",
+  "shop:front": "none",
+  "_photo": "293545886182405"
+ },
+ "665221409": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dcdcd8",
+  "facade:trim": "#4a4a4e",
+  "shop:front": "none",
+  "_photo": "2447114622091911"
+ },
+ "665221410": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8b838",
+  "facade:trim": "#b02828",
+  "shop:front": "none",
+  "_photo": "687708552575636"
+ },
+ "665221366": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#eeeae2",
+  "facade:trim": "#5a8a5a",
+  "shop:front": "none",
+  "_photo": "677511046723330",
+  "_note": "white wall with a camper van mural"
+ },
+ "665221370": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8ece0",
+  "facade:trim": "#8a4228",
+  "shop:front": "none",
+  "_photo": "7902696706422752"
+ },
+ "665221369": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#2e5c94",
+  "facade:trim": "#a85838",
+  "shop:front": "none",
+  "_photo": "261399529520950",
+  "_note": "blue wall painted with coloured dots"
+ },
+ "665221371": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#2e5c96",
+  "facade:trim": "#a85a3a",
+  "shop:front": "none",
+  "_photo": "364462722212939"
+ },
+ "665221313": {
+  "building:levels": "4",
+  "facade": "panel",
+  "building:colour": "#c41e38",
+  "facade:trim": "#e8e4dc",
+  "shop:front": "none",
+  "_photo": "1625847517763974",
+  "_note": "union building, red and white blocks with louvres"
+ },
+ "665221388": {
+  "building:levels": "4",
+  "facade": "panel",
+  "building:colour": "#c6203a",
+  "facade:trim": "#e6e2da",
+  "sign": "Sindicato dos Metalúrgicos",
+  "sign:back": "#1c1c20",
+  "sign:colour": "#ffffff",
+  "shop:front": "none",
+  "_photo": "530484338386914"
+ },
+ "665221382": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#e4e0d8",
+  "facade:trim": "#c41e38",
+  "shop:front": "none",
+  "_photo": "462648502273861"
+ },
+ "665221387": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#a8c46a",
+  "facade:trim": "#e8e8e0",
+  "shop:front": "none",
+  "_photo": "340538218002002"
+ },
+ "665221381": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8e4d8",
+  "facade:trim": "#6a6a6c",
+  "shop:front": "none",
+  "_photo": "1329518640880374"
+ },
+ "665221390": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#bab8b6",
+  "facade:trim": "#8a3030",
+  "sign": "Ar Condicionado Automotivo",
+  "sign:back": "#dcdcdc",
+  "sign:colour": "#1c2a5a",
+  "shop:front": "open",
+  "_photo": "688914912283001"
+ },
+ "665221362": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#f4f0e4",
+  "facade:trim": "#a8c4c0",
+  "shop:front": "none",
+  "_photo": "998943777670238"
+ },
+ "665221354": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#c8c0b0",
+  "facade:trim": "#2a2a2c",
+  "sign": "Cabeleireiro",
+  "sign:back": "#2a2a2c",
+  "sign:colour": "#ffffff",
+  "shop:front": "glass",
+  "_photo": "727841071551335"
+ },
+ "665221360": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e8e4da",
+  "facade:trim": "#2a2a2e",
+  "shop:front": "none",
+  "_photo": "462648502273861"
+ },
+ "665221353": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e8e6e0",
+  "facade:trim": "#2a2a30",
+  "shop:front": "none",
+  "_photo": "259698023023972"
+ },
+ "665221355": {
+  "building:levels": "1",
+  "facade": "grid",
+  "building:colour": "#e8e8e4",
+  "facade:trim": "#9a9c9e",
+  "shop:front": "none",
+  "_photo": "991492084802054"
+ },
+ "665221352": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4e2de",
+  "facade:trim": "#4a4a50",
+  "shop:front": "none",
+  "_photo": "1292735981237523"
+ },
+ "665221358": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a8323a",
+  "facade:trim": "#e8e8e4",
+  "shop:front": "none",
+  "_photo": "472741211153830"
+ },
+ "665221361": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#2e6e4a",
+  "facade:trim": "#3a9a5a",
+  "shop:front": "none",
+  "_photo": "125563330037671"
+ },
+ "665221350": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dcd0c8",
+  "facade:trim": "#9a2a3a",
+  "shop:front": "none",
+  "_photo": "116154277672330"
+ },
+ "665221357": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b82c38",
+  "facade:trim": "#f0f0ec",
+  "shop:front": "none",
+  "_photo": "472741211153830"
+ },
+ "665221356": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#f0d8b0",
+  "facade:trim": "#f0f0ec",
+  "shop:front": "none",
+  "_photo": "288390590097154"
+ },
+ "665221336": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#9c9e9a",
+  "facade:trim": "#a84c34",
+  "shop:front": "none",
+  "_photo": "262889142697479"
+ },
+ "665221335": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e4f0dc",
+  "facade:trim": "#b04a3a",
+  "shop:front": "none",
+  "_photo": "2139815632838868",
+  "_note": "small pale house with red tile edge and glazed doors"
+ },
+ "665221311": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#b4e0b0",
+  "facade:trim": "#f0f4ec",
+  "shop:front": "none",
+  "_photo": "268688525425201"
+ },
+ "665221338": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#bae6b6",
+  "facade:trim": "#eef4ea",
+  "sign": "Sindicato dos Químicos",
+  "sign:back": "#bae6b6",
+  "sign:colour": "#b0282c",
+  "shop:front": "none",
+  "_photo": "328174222612848",
+  "_note": "light green union house with a pointed gable"
+ },
+ "665221339": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#74b878",
+  "facade:trim": "#c02030",
+  "shop:front": "none",
+  "_photo": "952071349009064"
+ },
+ "665221342": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8a82c",
+  "facade:trim": "#6a3a28",
+  "shop:front": "none",
+  "_photo": "981405289174493"
+ },
+ "665221341": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#2c7c72",
+  "facade:trim": "#8a4a34",
+  "shop:front": "none",
+  "_photo": "465299625345929"
+ },
+ "665221310": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b43234",
+  "facade:trim": "#e0e0dc",
+  "shop:front": "none",
+  "_photo": "483290223268681"
+ },
+ "665221268": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#24529a",
+  "facade:trim": "#e8a232",
+  "shop:front": "none",
+  "_photo": "350345827104485",
+  "_note": "half blue, half orange"
+ },
+ "665221337": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8d0bc",
+  "facade:trim": "#6a4a3a",
+  "shop:front": "none",
+  "_photo": "945144463033620",
+  "_note": "old house with a gable"
+ },
+ "665221283": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8a262",
+  "facade:trim": "#f4f0e8",
+  "shop:front": "none",
+  "_photo": "149628930811548"
+ },
+ "665221267": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e4d8b8",
+  "facade:trim": "#4a3a30",
+  "shop:front": "none",
+  "_photo": "1382009045588529"
+ },
+ "665221282": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e8e0d0",
+  "facade:trim": "#b02828",
+  "shop:front": "none",
+  "_photo": "639310340470719"
+ },
+ "665221266": {
+  "building:levels": "2",
+  "facade": "grid",
+  "building:colour": "#bcb6a8",
+  "facade:trim": "#8a7a68",
+  "shop:front": "none",
+  "_photo": "1083131402419351",
+  "_note": "bare concrete frame, works site"
+ },
+ "665221245": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#bcc0c4",
+  "facade:trim": "#4a4c50",
+  "shop:front": "none",
+  "_photo": "287937133451070"
+ },
+ "665221372": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8a3a32",
+  "facade:trim": "#e8e4e0",
+  "shop:front": "none",
+  "_photo": "487974806298654"
+ },
+ "665221264": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#eeece6",
+  "facade:trim": "#a8503a",
+  "shop:front": "none",
+  "_photo": "2078547275638853"
+ },
+ "665221263": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#f0eee8",
+  "facade:trim": "#b85a34",
+  "shop:front": "none",
+  "_photo": "385777336710998"
+ },
+ "665221262": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#ece8e0",
+  "facade:trim": "#6a3a2c",
+  "shop:front": "none",
+  "_photo": "912364522770962"
+ },
+ "665221373": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8ccb0",
+  "facade:trim": "#7a4a38",
+  "shop:front": "none",
+  "_photo": "733347404299248"
+ },
+ "665221270": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#f0f0ec",
+  "facade:trim": "#9a4a38",
+  "shop:front": "none",
+  "_photo": "4850653308379892"
+ },
+ "665221273": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b0d4bc",
+  "facade:trim": "#8a4a3c",
+  "shop:front": "none",
+  "_photo": "333009708876650"
+ },
+ "665221374": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e8e0a8",
+  "facade:trim": "#3a7a4a",
+  "shop:front": "none",
+  "_photo": "246133684394155"
+ },
+ "665221269": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#ece0cc",
+  "facade:trim": "#c03040",
+  "shop:front": "none",
+  "_photo": "1100639827366087"
+ },
+ "665221330": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8c498",
+  "facade:trim": "#8a5a44",
+  "shop:front": "none",
+  "_photo": "1565435073857176"
+ },
+ "665221375": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#b8c4a2",
+  "facade:trim": "#a03030",
+  "shop:front": "none",
+  "_photo": "500105808134265"
+ },
+ "665221376": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8d4cc",
+  "facade:trim": "#5a4a44",
+  "shop:front": "none",
+  "_photo": "4919102628178091"
+ },
+ "665221331": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#ecdcb8",
+  "facade:trim": "#b8603c",
+  "shop:front": "none",
+  "_photo": "492729965626450"
+ },
+ "665221377": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c8a888",
+  "facade:trim": "#7a4430",
+  "shop:front": "none",
+  "_photo": "434833438436783"
+ },
+ "665221379": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b86a50",
+  "facade:trim": "#6a3a30",
+  "shop:front": "none",
+  "_photo": "157731916676805"
+ },
+ "665221378": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f0dcaa",
+  "facade:trim": "#f4f0e8",
+  "shop:front": "none",
+  "_photo": "132704402611716"
+ },
+ "665221363": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f0f0ea",
+  "facade:trim": "#6a9a98",
+  "shop:front": "none",
+  "_photo": "1135970203621645"
+ },
+ "665221368": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b87438",
+  "facade:trim": "#e8e8e4",
+  "shop:front": "none",
+  "_photo": "695160135251809"
+ },
+ "665221367": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#4a9a6a",
+  "facade:trim": "#a8503a",
+  "shop:front": "glass",
+  "_photo": "3569565686620677"
  }
 }
