@@ -75,10 +75,10 @@ def areas(data, area):
         h = t.get("highway")
         if closed(p) and (t.get("landuse") in ("village_green", "grass", "meadow", "recreation_ground", "flowerbed") or t.get("leisure") in ("garden", "park") or t.get("natural") in ("wood", "scrub", "grassland", "heath")): out["green"].append((GREEN, polygon(p)))
         if t.get("leisure") == "park" and t.get("name") == "Praça Afonso Pena" and closed(p): P = polygon(p); out["plaza"].append((PLAZA, P.difference(P.buffer(-5.5))))  # stone paving around the garden
-        if h == "pedestrian" or t.get("place") == "square": out["plaza"].append((PLAZA, polygon(p) if closed(p) else LineString(p).buffer(5.2, cap_style="flat")))
+        if h == "pedestrian" or t.get("place") == "square": out["plaza"].append((WALK, polygon(p) if closed(p) else LineString(p).buffer(5.2, cap_style="flat")))  # plain paving; the striped stone is only seen around Praça Afonso Pena
         elif h == "service": out["lot"].append((LOT, LineString(p).buffer(1.6 if t.get("service") == "driveway" else 2.4, cap_style="flat")))
         elif h == "cycleway": out["bike"].append((BIKE, LineString(p).buffer(1.35, cap_style="flat")))
-        elif h in ("footway", "path", "steps") and t.get("footway") not in ("sidewalk", "crossing") and t.get("surface") not in ("sand", "dirt", "ground", "grass"): out["path"].append((PLAZA if closed(p) and t.get("area") == "yes" else WALK, polygon(p) if t.get("area") == "yes" else LineString(p).buffer(1.1, cap_style="flat")))
+        elif h in ("footway", "path", "steps") and t.get("footway") not in ("sidewalk", "crossing") and t.get("surface") not in ("sand", "dirt", "ground", "grass"): out["path"].append((WALK, polygon(p) if t.get("area") == "yes" else LineString(p).buffer(1.1, cap_style="flat")))
         elif t.get("leisure") == "playground" and closed(p): out["path"].append((7, polygon(p)))
     return [(k, q) for s in ("green", "plaza", "lot", "path", "bike") for k, P in out[s] for q in shapely.get_parts(P) if q.area > 6]
 
