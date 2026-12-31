@@ -230,8 +230,8 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     T = Delaunay(P).simplices
     mid = P[T].mean(1)
     kind = np.where(shapely.contains_xy(road, *mid.T), 0, np.where(shapely.contains_xy(walk, *mid.T), 1, 2))
-    kind[(kind == 2) & (cKDTree(built).query(mid)[0] < 8)] = 4
-    if net["region"] == "centro": kind[(kind == 4) & (cKDTree(ring_points(road, 2.0)).query(mid)[0] < 6.5)] = 1  # in the centre the footway reaches the walls
+    kind[(kind == 2) & (cKDTree(built).query(mid)[0] < (14 if net["region"] == "centro" else 8))] = 4
+    if net["region"] == "centro": kind[(kind > 1) & (cKDTree(built).query(mid)[0] < 14) & (cKDTree(ring_points(road, 2.0)).query(mid)[0] < 10)] = 1  # in the centre the footway reaches the walls
     at_, p_ = shapely.STRtree(shapely.points(mid)).query([p for _, p in special], predicate="contains")[::-1]
     land = kind[at_] >= 2; kind[at_[land]] = np.array([k for k, _ in special])[p_[land]]
     y = G(P[:, 0], P[:, 1])

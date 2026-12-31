@@ -34,35 +34,79 @@ def polygon(p):
     return P if P.is_valid else P.buffer(0)
 
 
-def street_widths(ways, ch, data, area):
-    """Widen streets to what the walls beside them leave: rows of parked cars fit where the general rule draws an alley. Returns how many changed."""
-    D = load(data, area)
-    if not D: return 0
-    box = np.vstack([c["xz"] for c in ch]); lo, hi = box.min(0) - 40, box.max(0) + 40; B = [polygon(p) for _, _, t, p in D["osm"] if "building" in t and t["building"] != "roof"]
+@lru_cache(None)
+def houses(data, area):
+    """Outlines of every mapped building of an area, for measuring from streets to walls."""
+    D = load(data, area); B = [polygon(p) for _, _, t, p in D["osm"] if "building" in t and t["building"] != "roof"]; pts = np.vstack([p for _, _, _, p in D["osm"]]); lo, hi = pts.min(0), pts.max(0)
     for e in json.loads((Path(data) / "more_buildings.json").read_text())["elements"]:
         p = np.c_[network.project([q["lon"] for q in e["geometry"]], [q["lat"] for q in e["geometry"]])]
         if (p[0] > lo).all() and (p[0] < hi).all(): B.append(polygon(p))
-    T = shapely.STRtree(B); near = defaultdict(list)
+    B = np.array([q for q in B if q.area > 20], object); return B, shapely.STRtree(B)
+
+
+def to_walls(P, way, B, T, reach=14.0):
+    """Metres from points to the first wall in a direction, nan where there is none within reach."""
+    ray = shapely.linestrings(np.stack([P, P + way * reach], 1)); a, b = T.query(ray, predicate="intersects"); gap = np.full(len(P), np.nan)
+    np.fmin.at(gap, a, shapely.distance(shapely.points(P[a]), shapely.intersection(ray[a], B[b]))); return gap
+
+
+def centre(ways, pos, data, area, rounds=6):
+    """Move the nodes of the streets to give both sides the same room to the walls, and room for a footway beside every wall: mapped centre lines are often a few metres off, which left one footway of 5 m and one of 1 m.
+    All nodes are solved together, so streets stay smooth and junctions joined. Returns the new positions."""
+    if not load(data, area): return pos
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.linalg import lsqr
+    B, T = houses(data, area); index = {}; at = lambda k: index.setdefault(k, len(index)); E = [(at(a), at(b), q["road"]) for q in ways for a, b in zip(q["nodes"], q["nodes"][1:]) if a != b]
+    home = np.array([pos[k] for k in index], float); I, J = np.array([e[:2] for e in E]).T; L = np.maximum(np.hypot(*(home[J] - home[I]).T), .1); stiff = np.minimum(3, (30 / L) ** .5); X = np.zeros_like(home)
+    city = [not (r["layer"] or r["link"] or r["roundabout"]) for _, _, r in E]; e = np.repeat(np.arange(len(E)), [max(1, int(l / 5)) if c else 0 for l, c in zip(L, city)]); first = np.r_[0, np.flatnonzero(np.diff(e)) + 1]; f = (np.arange(len(e)) - np.repeat(first, np.diff(np.r_[first, len(e)])) + .5) / np.bincount(e)[e]
+    hold = np.full(len(home), .12)  # pull towards the mapped place; highways, ramps and bridges stay where they are
+    for a, b, r in E:
+        if r["layer"] or r["link"] or r["rank"] < 2: hold[[a, b]] = 30
+    need = np.array([network.width(r) / 2 + FOOTWAY for _, _, r in E])[e]
+    for _ in range(rounds):
+        now = home + X; d = now[J] - now[I]; d /= np.maximum(np.hypot(*d.T), 1e-6)[:, None]; side = np.c_[-d[:, 1], d[:, 0]][e]; P = now[I[e]] * (1 - f)[:, None] + now[J[e]] * f[:, None]
+        l, r = to_walls(P, side, B, T), to_walls(P, -side, B, T); k = np.flatnonzero(l + r < 24); rows = [(k, side[k], np.clip(l - r, -4, 4)[k] / 2, .5)]  # samples, direction, how far to go, weight
+        i, j = T.query(shapely.points(P), "dwithin", distance=need); q = shapely.get_coordinates(shapely.shortest_line(shapely.points(P[i]), shapely.boundary(B[j]))).reshape(-1, 2, 2); v = q[:, 0] - q[:, 1]; g = np.hypot(*v.T); inside = np.where(shapely.contains_xy(B[j], *P[i].T), -1, 1); ok = g > .01
+        rows.append((i[ok], (v / np.maximum(g, .01)[:, None] * inside[:, None])[ok], np.minimum(need[i] - g * inside, 4)[ok], 1.5))
+        R, C, V, W, n = [], [], [], [], 0
+        def add(cols, vals, want):
+            nonlocal n
+            m = len(want); R.extend([np.arange(n, n + m)] * len(cols)); C.extend(cols); V.extend(vals); W.append(want); n += m
+        for c in (0, 1): add([2 * I + c, 2 * J + c], [stiff, -stiff], np.zeros(len(E)))
+        for k, u, go, w in rows:
+            a, b, t = I[e[k]], J[e[k]], f[k]; add([2 * a, 2 * a + 1, 2 * b, 2 * b + 1], [w * u[:, 0] * (1 - t), w * u[:, 1] * (1 - t), w * u[:, 0] * t, w * u[:, 1] * t], w * (go + (u * (X[a] * (1 - t)[:, None] + X[b] * t[:, None])).sum(1)))
+        add([np.arange(X.size)], [np.repeat(hold, 2)], np.zeros(X.size))
+        X = lsqr(coo_matrix((np.concatenate(V), (np.concatenate(R), np.concatenate(C))), (n, X.size)).tocsr(), np.concatenate(W))[0].reshape(-1, 2); far = np.hypot(*X.T); X *= np.minimum(1, 5 / np.maximum(far, 1e-9))[:, None]
+    print(f"streets centred between the walls: {len(index)} nodes, moved {np.median(far):.1f} m in the middle, {np.percentile(far, 95):.1f} m at most for 95 %"); return {**pos, **{k: tuple(home[i] + X[i]) for k, i in index.items()}}
+
+
+def street_widths(ways, ch, data, area):
+    """Fit streets to what the walls beside them leave: wider where rows of parked cars fit, narrower where no footway would be left. Returns how many changed."""
+    if not load(data, area): return 0
+    B, T = houses(data, area); near = defaultdict(list)
     for c in ch:
-        d = np.gradient(c["xz"], axis=0); d /= np.maximum(np.hypot(*d.T), 1e-9)[:, None]; r = np.c_[-d[:, 1], d[:, 0]]
+        d = np.gradient(c["xz"], axis=0); d /= np.maximum(np.hypot(*d.T), 1e-9)[:, None]; r = np.c_[-d[:, 1], d[:, 0]]; i = np.arange(1, len(c["seg"]) - 1, 2)
         for sg in (1, -1):
-            i = np.arange(1, len(c["seg"]) - 1, 2); ray = shapely.linestrings(np.stack([c["xz"][i], c["xz"][i] + r[i] * 14 * sg], 1)); a, b = T.query(ray, predicate="intersects"); gap = np.full(len(i), np.nan)
-            np.fmin.at(gap, a, shapely.distance(shapely.points(c["xz"][i[a]]), np.array(B, object)[b]))
-            for k, g in zip(i, gap): near[c["owner"][c["seg"][k]][0], sg].append(g)
-    wide = {}
+            for k, g in zip(i, to_walls(c["xz"][i], r[i] * sg, B, T)): near[c["owner"][c["seg"][k]][0], sg].append(g)
+    wide, tight = {}, {}
     for w in range(len(ways)):
+        v = np.array(near.get((w, 1), []) + near.get((w, -1), [])); v = v[np.isfinite(v)]
+        if len(v) > 5: tight[w] = float(np.percentile(v, 8))
         s = [np.array(near.get((w, sg), [np.nan])) for sg in (1, -1)]
         if all(np.isfinite(v).mean() > .25 for v in s): wide[w] = sum(np.nanpercentile(v, 25) for v in s)
-    usual = float(np.median([v for w, v in wide.items() if ways[w]["road"]["kind"] in ("residential", "tertiary")])); n = 0
+    usual = float(np.median([v for w, v in wide.items() if ways[w]["road"]["kind"] in ("residential", "tertiary")])); n = m = 0
     for w, q in enumerate(ways):
         r = q["road"]
         if r["layer"] or r["link"] or r["rank"] < 2 or r["roundabout"] or r["kind"] == "living_street": continue
         W = wide.get(w, usual if r["rank"] >= 4 else None)
-        if W is None: continue
-        want = W - 2 * FOOTWAY - (r["fwd"] + r["back"]) * r["lane"]; sides = [min(PARKING + .1, max(v, 0)) for v in ((want / 2,) * 2 if want > 2 * PARKING - .3 or not r["oneway"] else (want - .4, .4))]
+        if w in tight: W = min(W or 99, 2 * tight[w] + .6)  # a wall close to one side also counts
+        if W is None or W > 60: continue
+        lanes = r["fwd"] + r["back"]; want = W - 2 * FOOTWAY - lanes * r["lane"]; sides = [min(PARKING + .1, max(v, 0)) for v in ((want / 2,) * 2 if want > 2 * PARKING - .3 or not r["oneway"] else (want - .4, .4))]
         if sides[0] + sides[1] > r["right"] + r["left"] + .2: r["right"], r["left"] = max(sides[0], r["right"]), max(sides[1], r["left"]); n += 1
-    print(f"streets widened to the walls beside them: {n} of {len(ways)}, measured {len(wide)}, usual width between walls {usual:.1f} m")
-    return n
+        elif (w in wide or w in tight) and want < r["right"] + r["left"] - .1:  # the footways come first: give up parking, then width of the lanes
+            k = max(want, .4) / (r["right"] + r["left"]); r["right"], r["left"] = r["right"] * k, r["left"] * k; r["lane"] = max(2.75, r["lane"] + min((wide.get(w, 99) - 2 * FOOTWAY - lanes * r["lane"]) - .4, 0) / lanes); m += 1
+    print(f"streets fitted to the walls beside them: {n} wider and {m} narrower of {len(ways)}, measured {len(wide)}, usual width between walls {usual:.1f} m")
+    return n + m
 
 
 def areas(data, area):

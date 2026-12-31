@@ -92,7 +92,7 @@ def ground():
     road = stains(98, 11, 61); cracks = np.abs(noise(2048, [(9, 1), (3, .35)], 62)); road *= 1 - .3 * np.clip(1 - cracks / .035, 0, 1) * (noise(2048, [(90, 1)], 63) > .3)
     T |= {"m_road": np.dstack([road] * 3), "m_walk": np.dstack([stains(112, 14, 64)] * 3), "m_land": stains(122, 18, 65)[..., None] * (1.02, 1, .92)}
     out = {f"{k}.dds": dds(v) for k, v in T.items()}
-    for k, c in (("asphalt", (.16, .015, 0)), ("lot", (.3, .2, 0)), ("walk", (.3, .006, .012)), ("grass", (.35, .04, .1)), ("yard", (.3, .05, .07)), ("plaza", (.12, .02, 0)), ("bike", (.1, 0, 0))):
+    for k, c in (("asphalt", (.16, .015, 0)), ("lot", (.3, .2, 0)), ("walk", (.3, 0, .012)), ("grass", (.35, .04, .1)), ("yard", (.05, .015, .02)), ("plaza", (.12, .02, 0)), ("bike", (.1, 0, 0))):
         a = share(1024, *c); out[f"k_{k}.dds"] = dds(a[..., :3], np.maximum(a[..., 3], 1))
     layers = {"asphalt": ("m_road", "d_worn d_fresh d_cement d_soil", "n_asphalt", .25, .03), "lot": ("m_road", "d_worn d_fresh d_cement d_soil", "n_asphalt", .2, .03), "walk": ("m_walk", "d_slabs d_cement d_soil d_green", "n_walk", .08, .02),
               "grass": ("m_land", "d_green d_dry d_soil d_fresh", "n_grass", .02, .01), "yard": ("m_land", "d_cement d_soil d_dry d_green", "n_soil", .04, .01)}

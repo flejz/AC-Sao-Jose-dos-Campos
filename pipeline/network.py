@@ -310,8 +310,9 @@ def fit_widths(ways, ch):
 
 def build(data_dir, region):
     ways, pos, tags, restrictions, assumed = load(Path(data_dir) / "osm_roads.json", region)
-    ch, fixed = chains(ways, pos)
     import detail  # it needs this module
+    pos = detail.centre(ways, pos, str(data_dir), region)
+    ch, fixed = chains(ways, pos)
     detail.street_widths(ways, ch, str(data_dir), region)
     assumed["narrowed to fit"] = fit_widths(ways, ch)
     return {"ways": ways, "chains": ch, "pos": fixed, "tags": tags, "restrictions": restrictions, "assumed": assumed, "region": region}
