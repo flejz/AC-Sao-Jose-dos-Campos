@@ -20,7 +20,7 @@ def png(rgb, alpha=None):
     if alpha is not None:
         a = np.dstack([a, np.clip(alpha, 0, 255).astype("u1")])
     b = io.BytesIO()
-    Image.fromarray(a).save(b, "PNG")
+    Image.fromarray(a).save(b, "PNG", compress_level=1)
     return b.getvalue()
 
 
