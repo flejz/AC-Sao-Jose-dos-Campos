@@ -74,6 +74,7 @@ def areas(data, area):
         if kind != "way" or len(p) < 2: continue
         h = t.get("highway")
         if closed(p) and (t.get("landuse") in ("village_green", "grass", "meadow", "recreation_ground", "flowerbed") or t.get("leisure") in ("garden", "park") or t.get("natural") in ("wood", "scrub", "grassland", "heath")): out["green"].append((GREEN, polygon(p)))
+        if t.get("leisure") == "park" and t.get("name", "").startswith("Praça") and closed(p): P = polygon(p); out["plaza"].append((PLAZA, P.difference(P.buffer(-5.5))))  # stone paving around the garden
         if h == "pedestrian" or t.get("place") == "square": out["plaza"].append((PLAZA, polygon(p) if closed(p) else LineString(p).buffer(5.2, cap_style="flat")))
         elif h == "service": out["lot"].append((LOT, LineString(p).buffer(1.6 if t.get("service") == "driveway" else 2.4, cap_style="flat")))
         elif h == "cycleway": out["bike"].append((BIKE, LineString(p).buffer(1.35, cap_style="flat")))
@@ -113,3 +114,9 @@ def shopping(data, net):
     """Points along the streets that have mapped shops, banks or restaurants close by."""
     D = load(data, net["region"]); S = np.array([p.mean(0) for _, _, t, p in D["osm"] if t.get("shop") or t.get("amenity") in ("bank", "restaurant", "fast_food", "pharmacy", "cafe", "bar", "pub")])
     P = np.vstack([c["xz"] for c in net["chains"]]); return P[cKDTree(S).query(P)[0] < 45]
+
+
+def squares(data, box):
+    """Gardens of the city squares, where the oldest and tallest trees stand; None outside the areas in full detail."""
+    P = [polygon(p) for f in Path(data).glob("detail_*.json") for _, _, t, p in load(data, f.stem[7:])["osm"] if t.get("leisure") == "park" and t.get("name", "").startswith("Praça")] if box[2] - box[0] < 6000 else []
+    return shapely.union_all(P) if P else None

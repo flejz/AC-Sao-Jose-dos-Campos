@@ -48,7 +48,7 @@ for f in Path(src).glob("*.kn5"):
         if a["alpha_test"] or a["blend"]: t.links.new(i.outputs["Alpha"], p.inputs["Alpha"])
         mats.append(b)
     for n in m["root"]["children"]:
-        if n["type"] != 2 or not n["renderable"]: continue
+        if n["type"] != 2 or not n["renderable"] or n["lod_in"] > 0: continue  # parts for the distance only
         if all(math.hypot(n["sphere"][0] - v[0], n["sphere"][2] - v[2]) > 900 + n["sphere"][3] for v in views): continue
         v = np.frombuffer(n["vertices"], "<f4").reshape(-1, 11); t = np.frombuffer(n["indices"], "<u2").reshape(-1, 3).astype(int)
         me = bpy.data.meshes.new(n["name"]); me.from_pydata(np.c_[v[:, 0], -v[:, 2], v[:, 1]].tolist(), [], t.tolist())

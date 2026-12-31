@@ -25,10 +25,10 @@ FAR = 1500
 IDENTITY = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 # material: texture, ambient, diffuse, specular, alpha tested, drawn on top of the road
 MATERIALS = {"asphalt": ("asphalt", .32, .32, .06, 0, 0), "walk": ("walk", .3, .3, .03, 0, 0), "grass": ("grass", .3, .3, 0, 0, 0), "yard": ("yard", .3, .3, .02, 0, 0), "concrete": ("concrete", .3, .3, .04, 0, 0),
-             "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "plaza": ("walk", .3, .3, .02, 0, 0), "bike": ("red", .32, .32, .02, 0, 0), "kerb": ("concrete", .3, .3, .03, 0, 0), "zebra": ("white", .34, .34, .05, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
+             "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "plaza": ("walk", .3, .3, .02, 0, 0), "bike": ("red", .32, .32, .02, 0, 0), "kerb": ("concrete", .3, .3, .03, 0, 0), "zebra": ("white", .3, .28, .05, 0, 0), "steel": ("metal", .42, .42, .25, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
              "shed": ("shed", .32, .32, .05, 0, 0), "pole": ("pole", .3, .3, .02, 0, 0), "sign_pole": ("metal", .24, .24, .1, 0, 0), "black": ("black", .3, .3, .1, 0, 0), "paint": ("paint", .32, .32, .08, 0, 0), "red": ("red", .32, .32, .03, 0, 1),
              **{k: (k, .34, .32, .06, 0, 0) for k in ("walls", "towers", "shops", "names", "green")}, "fences": ("fences", .34, .32, .02, 1, 0), "cars": ("cars", .34, .34, .25, 1, 0), "wear": ("wear", .3, .3, .02, 2, 1), "arrows": ("arrows", .34, .34, .1, 2, 1), "wires": ("wires", .3, .3, 0, 2, 0),
-             **{f"sig_{c}_{p}": (f"sig_{c}", .12, .1, .1, 0, 0) for c in "ryg" for p in "ab"}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b", "palm", "ipe")}}
+             **{f"sig_{c}_{p}": (f"sig_{c}", .12, .1, .1, 0, 0) for c in "ryg" for p in "ab"}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b", "palm", "ipe")}, "spray": ("tree_a", .36, .3, 0, 1, 0), "bloom": ("ipe", .36, .3, 0, 1, 0), "frond": ("palm", .36, .3, 0, 1, 0), "bark": ("pole", .3, .3, .02, 0, 0)}
 
 
 class Model:
@@ -370,7 +370,7 @@ def markings(L, m, real):
         if l["left"] is not None:
             line(-w, .06 if not fast else .075, "white", (4, 8) if fast else (2, 4))
         elif l["two_way"]:
-            line(-w + .12, .055, "yellow")
+            if l["road"]["rank"] < 5.5: line(-w + .12, .055, "yellow")  # quiet streets have no centre line
         elif l["road"]["rank"] < 2:  # city streets have no edge lines
             line(-w + .05, .06, "white")
         if l["right"] is None and l["road"]["rank"] < 2:
@@ -469,6 +469,11 @@ def trees(data, G, road, walk, feet, main_pts, avenue, rows, box_, m):
     q = np.delete(q, hit, 0)
     y = G(q[:, 0], q[:, 1]) - .15
     h = rng.uniform(5, 10.5, len(q)); a = rng.uniform(0, np.pi, len(q)); kind = rng.random(len(q)); kind[cKDTree(avenue).query(q)[0] > 40] *= .93  # palms and flowering ipês mostly line the avenues
+    big = detail.squares(str(data), box_)  # old trees of the squares
+    if big is not None: shapely.prepare(big); h = np.where(shapely.contains_xy(big, *q.T), h * 1.75, h)
+    near = cKDTree(avenue).query(q)[0] < 45
+    if near.sum() and box_[2] - box_[0] < 6000: plant(q[near], y[near], h[near], a[near], kind[near], m); far = 90.0  # in full detail areas the trees along the streets are solid ones, flat ones only take over in the distance
+    else: near[:] = False; far = 0
     for name, sel in (("tree_a", kind < .42), ("tree_b", (kind >= .42) & (kind < .84)), ("palm", (kind >= .84) & (kind < .95)), ("ipe", kind >= .95)):
         for turn in (0, np.pi / 3, 2 * np.pi / 3):
             d = np.c_[np.cos(a + turn), np.sin(a + turn)][sel] * h[sel][:, None] / 2; p, b, t = q[sel], y[sel], (y + h)[sel]
@@ -477,8 +482,40 @@ def trees(data, G, road, walk, feet, main_pts, avenue, rows, box_, m):
             up = np.tile([0, 1.0, 0], (len(p), 1))
             for s in (1, -1):
                 n = up
-                m.quads((name, "VIS", 1, 700), v(A, b), v(B, b), v(B, t), v(A, t), uv, n)
+                for part, lod in ((near[sel], (far, 700)), (~near[sel], 700)):
+                    if part.any(): m.quads((name, "VIS", 1, lod), *(w[part] for w in (v(A, b), v(B, b), v(B, t), v(A, t))), [w[part] for w in uv], n[part])
     print(f"trees: {len(q)}")
+
+
+def plant(q, y, h, turn, kind, m, close=95):
+    """Solid street trees: a trunk that forks into limbs, and sprays of leaves around them. Shapes follow the trees common in the city:
+    broad umbrella crowns (sibipiruna, tipuana), dense round ones (oiti) and flowering ipê; palms get a tall trunk and arching fronds."""
+    rng = np.random.default_rng(31); sprays, limbs = defaultdict(list), []
+    for p, y0, size, a, k in zip(q, y, h, turn, kind):
+        if .84 <= k < .95:
+            H = size * 1.35; limbs.append((np.r_[p[0], y0, p[1]], np.r_[p[0] + .2, y0 + H, p[1]], .2, .13))
+            for f in np.arange(11) * 2 * np.pi / 11 + a:
+                d = np.r_[np.cos(f), 0, np.sin(f)]; c = np.r_[p[0] + .2, y0 + H, p[1]]; s = np.cross(d, [0, 1.0, 0]) * .5; w = rng.uniform(.85, 1.1)
+                A, B, C = c, c + d * 1.5 * w + [0, .75, 0], c + d * 3.0 * w + [0, -.5 * w, 0]
+                for u0, u1, P0, P1 in ((0, .5, A, B), (.5, 1, B, C)): sprays["frond"].append((P0 - s, P1 - s, P1 + s, P0 + s, (u0, u1), [0, 1.0, 0]))
+            continue
+        wide = k < .42; ipe = k >= .95; H = size * (1.12 if wide else .95); fork = H * (.36 if wide else .3); R = H * (.62 if wide else .36); C = np.r_[p[0], y0 + H * (.76 if wide else .64), p[1]]; V = H * (.24 if wide else .35)
+        base, top = np.r_[p[0], y0, p[1]], np.r_[p[0] + rng.uniform(-.2, .2), y0 + fork, p[1] + rng.uniform(-.2, .2)]; limbs.append((base, top, .045 * H, .032 * H)); n = 24 if wide else 20
+        for b in range(5): f = a + b * 2 * np.pi / 5 + rng.uniform(-.3, .3); limbs.append((top, C + [np.cos(f) * R * .62, rng.uniform(-.25, .35) * V, np.sin(f) * R * .62], .02 * H, .008 * H))
+        g = np.arange(n) + .5; up = 1 - 1.55 * g / n; ph = g * 2.39996 + a; e = np.c_[np.cos(ph) * np.sqrt(np.maximum(1 - up ** 2, 0)), up, np.sin(ph) * np.sqrt(np.maximum(1 - up ** 2, 0))]
+        for o in e:
+            c = C + o * [R, V, R] * rng.uniform(.62, .95); w = R * rng.uniform(.5, .68) if wide else R * rng.uniform(.68, .9); nn = o * [1, 1.3, 1] + rng.normal(0, .35, 3); nn /= np.linalg.norm(nn); s = np.cross(nn, [.3, .1, 1.0]); s /= np.linalg.norm(s); t = np.cross(s, nn); f = rng.uniform(0, 2 * np.pi); s, t = s * np.cos(f) + t * np.sin(f), t * np.cos(f) - s * np.sin(f)
+            i = int(rng.integers(4)); light = o * .6 + [0, .75, 0]; sprays["bloom" if ipe else "spray"].append((c - s * w - t * w, c + s * w - t * w, c + s * w + t * w, c - s * w + t * w, i, light / np.linalg.norm(light)))
+    for name, parts in sprays.items():
+        A, B, C, D = (np.array([x[k] for x in parts]) for k in range(4)); n = np.array([x[5] for x in parts], float)
+        if name == "frond": u = np.array([x[4] for x in parts]); o = np.zeros(len(u)); uv = [np.c_[u[:, 0], o], np.c_[u[:, 1], o], np.c_[u[:, 1], o + 1], np.c_[u[:, 0], o + 1]]
+        else: i = np.array([x[4] for x in parts]); uv = [np.c_[(i % 2 + x) / 2, (i // 2 + z) / 2] for x, z in ((0, 1), (1, 1), (1, 0), (0, 0))]
+        m.quads((name, "VIS", 1, close), A, B, C, D, uv, n); m.quads((name, "VIS", 1, close), B, A, D, C, [uv[1], uv[0], uv[3], uv[2]], n)
+    P, Q, r0, r1 = (np.array([x[k] for x in limbs]) for k in range(4)); d = Q - P; d /= np.linalg.norm(d, axis=1)[:, None]; s = np.cross(d, [.13, .07, 1.0]); s /= np.linalg.norm(s, axis=1)[:, None]; t = np.cross(d, s); L = np.linalg.norm(Q - P, axis=1)[:, None]
+    for f in range(6):
+        e, g = ((s * np.cos(b) + t * np.sin(b)) for b in (f * np.pi / 3, (f + 1) * np.pi / 3)); o = np.zeros_like(L)
+        m.quads(("bark", "VIS", 1, close), P + g * r0[:, None], P + e * r0[:, None], Q + e * r1[:, None], Q + g * r1[:, None], [np.c_[o + (f + 1) / 6, L / 2], np.c_[o + f / 6, L / 2], np.c_[o + f / 6, o], np.c_[o + (f + 1) / 6, o]], (e + g) / np.linalg.norm(e + g, axis=1)[:, None])
+    print(f"solid trees: {len(q)}")
 
 
 def divider(net, G, road, m):
@@ -555,7 +592,7 @@ if __name__ == "__main__":
         ground_mesh(net, G, road, walk, lg["turns"], models["ground"], box_, thin(np.vstack([(q[:-1] + (q[1:] - q[:-1]) * f) for _, _, q in houses for f in (0, .5)]), 3), special)
         zebras = detail.crossings(str(data), net["region"], net); markings(L, models["ground"], bool(zebras)); street.zebras(zebras, G, models["ground"])
         bridges(net, G, road, deck, models["structures"])
-    n = spawns(L, models.get("ground", Model("unused")), np.array([-1375.0, -2195.0] if net["region"] == "centro" else [-1080.0, -2850.0]))
+    n = spawns(L, models.get("ground", Model("unused")), np.array([-1184.0, -1650.0] if net["region"] == "centro" else [-1080.0, -2850.0]))
     if part != "land":
         raw = heights.Terrain.load(data, *np.meshgrid(np.arange(box_[0], box_[2], 15), np.arange(box_[1], box_[3], 15))) - heights.DATUM
         dsm = lambda x, z: raw[np.clip((z - box_[1]) / 15, 0, raw.shape[0] - 1).astype(int), np.clip((x - box_[0]) / 15, 0, raw.shape[1] - 1).astype(int)] - net["terrain"](x, z)
@@ -568,7 +605,7 @@ if __name__ == "__main__":
         street.car_parks(lots, G, road, feet, box_, items)
         street.road_paint(L, walk, items); street.parked(L, detail.crossings(str(data), net["region"], net), items)
         divider(net, G, road, items)
-        lamps = street.poles(L, road, items)
+        lamps = street.poles(L, road, items, detail.points(str(data), net["region"], "object--support--utility-pole"))
         sheets["cars"] = street.car_sheet()
         sheets |= street.signs(L, net, buildings.named_places(data, info, main_pts, box_, landmarks.WHAT), road, items)
         for k, img in sheets.items():

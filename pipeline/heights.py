@@ -14,7 +14,7 @@ import rasterio
 import shapely
 from pyproj import Transformer
 from scipy import sparse
-from scipy.ndimage import binary_dilation, gaussian_filter, gaussian_filter1d, map_coordinates, maximum_filter1d, minimum_filter
+from scipy.ndimage import binary_dilation, gaussian_filter, gaussian_filter1d, map_coordinates, maximum_filter1d, grey_opening
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
 
@@ -36,8 +36,8 @@ class Terrain:
         gx, gz = np.arange(self.x0, x1 + cell, cell), np.arange(self.z0, z1 + cell, cell)
         raw = self.load(Path(data_dir), *np.meshgrid(gx, gz))
         # GLO-30 sees roofs and treetops: take local lows, then smooth away the steps
-        low = minimum_filter(gaussian_filter(raw, 20 / cell), size=int(75 / cell) | 1)
-        self.grid = gaussian_filter(low, 45 / cell)
+        low = grey_opening(gaussian_filter(raw, 12 / cell), size=int(90 / cell) | 1)  # an opening takes buildings away but leaves the edge of a cliff where it is
+        self.grid = gaussian_filter(low, 22 / cell)
         self.grid += np.median(gaussian_filter(raw, 60 / cell) - self.grid) * 0.5 - DATUM
 
     @staticmethod

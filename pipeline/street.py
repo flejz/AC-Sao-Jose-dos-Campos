@@ -144,15 +144,29 @@ def car_parks(lots, G, road, feet, box, m):
     print(f"car parks: {bays} bays, {sum(map(len, Q))} parked cars")
 
 
-def poles(L, road, m):
-    """Concrete poles with cables along one side of the street and lamp arms on both; steel lamp posts on the motorways. Returns the lamps for night lighting."""
+def pipe(B, key, P, r, sides=6):
+    """Round bar through the points P."""
+    P = np.asarray(P, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; s = np.cross(d, [.31, .17, .93]); s /= np.linalg.norm(s, axis=1)[:, None]; t = np.cross(d, s); ring = [P + (s * np.cos(a) + t * np.sin(a)) * r for a in np.arange(sides) * 2 * np.pi / sides]; o = np.zeros((len(P) - 1, 2))
+    for a, b in zip(ring, ring[1:] + ring[:1]): n = (a + b) / 2 - P; n /= np.linalg.norm(n, axis=1)[:, None]; B.add(key, b[:-1], a[:-1], a[1:], b[1:], [o, o + [.2, 0], o + [.2, 1], o + [0, 1]], n[:-1])
+
+
+def poles(L, road, m, real=()):
+    """Concrete poles with cables along one side of the street and lamp arms on both; steel lamp posts on the motorways. Returns the lamps for night lighting.
+    real: poles seen in photos. A street side where they are known gets exactly those; elsewhere they stand at even distances."""
+    seen = cKDTree(real) if len(real) else None; placed = 0
     B = Batch(m); shapely.prepare(road); lamps, spans = [], 0; driven = cKDTree(np.vstack([along(l["p"], np.arange(0, length(l["p"])[-1], 1.0))[0][:, :2] for l in L if length(l["p"])[-1] > 1]))  # solid poles keep clear of every lane
     for l in L:
         if l["connector"] or l["right"] is not None or l["road"]["layer"]: continue
         s = length(l["p"])[-1]
         if s < 20: continue
-        fast = l["road"]["rank"] < 2; t = np.arange(12, s - 6, 36 if fast else 34); q, d, r, _ = along(l["p"], t); p = q[:, :2] + r * (edge(l) + (.9 if fast else .62)) if len(t) else np.zeros((0, 2)); ok = ~shapely.contains_xy(road, *p.T) & (driven.query(p)[0] > 1.7) if len(t) else []
-        grid = not fast and (not l["two_way"] or d[0] @ (.8, .6) > 0) if len(t) else False; last = None
+        fast = l["road"]["rank"] < 2; t = np.arange(12, s - 6, 36 if fast else 34); known = False
+        if seen is not None and not fast:
+            g = np.arange(1.0, s, 1.0); q, d, r, _ = along(l["p"], g); near, k = seen.query(q[:, :2] + r * (edge(l) + .8)); close = [int(v) for v in np.unique(k[near < 3.2])]; at_t = sorted(float(g[np.argmin(np.hypot(*(q[:, :2] - real[v]).T))]) for v in close); keep = []
+            for v in at_t:
+                if 4 < v < s - 3 and (not keep or v - keep[-1] > 9): keep.append(v)
+            if len(keep) >= max(1, s / 75): t = np.array(keep); known = True; placed += len(t)
+        q, d, r, _ = along(l["p"], t); p = q[:, :2] + r * (edge(l) + (.9 if fast else .62)) if len(t) else np.zeros((0, 2)); ok = ~shapely.contains_xy(road, *p.T) & (driven.query(p)[0] > 1.7) if len(t) else []
+        grid = not fast and (known or not l["two_way"] or d[0] @ (.8, .6) > 0) if len(t) else False; last = None
         for i in range(len(t)):
             if not ok[i]: last = None; continue
             y = q[i, 2]; lamps.append((p[i], d[i], r[i], y))
@@ -171,8 +185,8 @@ def poles(L, road, m):
                 last = i
             else:
                 from_box(B, p[i], d[i], .08, .08, y - .3, y + 8.6, 400, "pole", "1WALL")
-            from_box(B, p[i] - r[i] * 1.1, d[i], .035, 1.1, y + 8.35, y + 8.45, 300, "metal"); from_box(B, p[i] - r[i] * 2.3, d[i], .13, .35, y + 8.35, y + 8.5, 300, "metal")
-    B.flush(); print(f"poles: {len(lamps)}, cable spans: {spans}")
+            f = np.linspace(0, 1, 6); arm = p[i] - r[i] * (2.5 * f)[:, None]; pipe(B, ("metal", "VIS", 1, 300), np.c_[arm[:, 0], y + 7.5 + 1.15 * np.sin(f * np.pi / 2), arm[:, 1]], .035); from_box(B, p[i] - r[i] * 2.75, d[i], .13, .35, y + 8.58, y + 8.72, 300, "metal")
+    B.flush(); print(f"poles: {len(lamps)} ({placed} where photos show them), cable spans: {spans}")
     return lamps
 
 
@@ -192,8 +206,8 @@ def signals(L, m):
         ph = "ab"[int(l["stop"]) % 2]; q, d, r, s = along(l["p"], np.array([1e9])); q, d, r = q[0], d[0], r[0]; y = q[2]; p = q[:2] + r * (edge(l) + .55) + d * .6; lanes = 1; k = l
         while k["left"] is not None and lanes < 5: k = L[k["left"]]; lanes += 1
         reach = max(2.6, min(6.5, (lanes - .5) * l["road"]["lane"])); half = reach / 2
-        from_box(B, p, d, .09, .09, y - .3, y + 6.1, 400, "sign_pole"); from_box(B, p - r * half, d, .06, half, y + 5.85, y + 6.0, 400, "sign_pole")
-        for at_, h in ((p - r * (reach - .2), 5.0), (p - r * .24, 2.7)):
+        f = np.linspace(0, np.pi / 2, 7); bend = 1.6; c = p - r * (bend * (1 - np.cos(f)))[:, None]; line = np.vstack([[p[0], y - .3, p[1]], np.c_[c[:, 0], y + 4.5 + bend * np.sin(f), c[:, 1]], [*(p - r * reach)[[0]], y + 6.2, (p - r * reach)[1]]]); pipe(B, ("steel", "VIS", 1, 400), line, .075, 8)  # galvanised post bent over the lanes
+        for at_, h in ((p - r * (reach - .2), 5.15), (p - r * (reach - .75), 5.15), (p - r * .24, 2.7)):
             from_box(B, at_, d, .13, .19, y + h, y + h + 1.12, 350, "black")
             for j, c in enumerate("ryg"): face(B, (f"sig_{c}_{ph}", "VIS", 1, 350), at_, y + h + .78 - j * .36, y + h + 1.08 - j * .36, r, .15, d, (0, 0, 1, 1), .14, False)
         n += 1

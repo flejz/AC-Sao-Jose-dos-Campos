@@ -127,6 +127,33 @@ def leaves(seed, bloom=None, n=1024):
     return np.where(solid[..., None], a[..., :3], fill), a[..., 3]
 
 
+def sprays(bloom=None, n=1024):
+    """Four bunches of leaves on twigs, the building blocks of the solid trees."""
+    rng = np.random.default_rng(41); sheet = np.dstack([photo("LeafSet024", size=1024), photo("LeafSet024", "Opacity", 1024)[..., 0]]).astype("u1"); cut = [Image.fromarray(sheet[r * 341:(r + 1) * 341, c * 341:(c + 1) * 341]).resize((17, 17), Image.LANCZOS) for r in range(3) for c in range(3)]
+    img = Image.new("RGBA", (n, n)); from PIL import ImageDraw
+    for k in range(4):
+        cell = Image.new("RGBA", (512, 512)); d = ImageDraw.Draw(cell)
+        for f in np.arange(9) * 2 * np.pi / 9: d.line((256, 256, 256 + np.cos(f) * 170, 256 + np.sin(f) * 170), fill=(84, 72, 56, 255), width=4)
+        for layer in range(4):
+            for _ in range(700):
+                f, r = rng.uniform(0, 2 * np.pi), min(abs(rng.normal(0, .5)), 1) * 225; q = np.asarray(cut[int(rng.integers(9))].rotate(rng.uniform(0, 360), expand=True)).astype(float); lit = .5 + .2 * layer + rng.uniform(-.12, .12)
+                q[..., :3] = np.clip((q[..., :3].mean(2, keepdims=True) * np.array(bloom) if bloom else q[..., :3] * (.5, .52, .42)) * lit, 0, 255); q = Image.fromarray(q.astype("u1")); cell.alpha_composite(q, (int(np.clip(256 + np.cos(f) * r - q.width / 2, 0, 511 - q.width)), int(np.clip(256 + np.sin(f) * r - q.height / 2, 0, 511 - q.height))))
+        img.paste(cell, (k % 2 * 512, k // 2 * 512))
+    a = np.asarray(img).astype(float); solid = a[..., 3] > 100; w = gaussian_filter(solid.astype(float), 6); fill = np.dstack([gaussian_filter(a[..., c] * solid, 6) / np.maximum(w, 1e-3) for c in range(3)])
+    return np.where(solid[..., None], a[..., :3], fill), a[..., 3]
+
+
+def frond(n=512):
+    """One palm leaf, stem along the middle, leaflets sloping towards the tip."""
+    rng = np.random.default_rng(43); from PIL import ImageDraw
+    img = Image.new("RGBA", (n * 2, n)); d = ImageDraw.Draw(img); L = 2 * n
+    for x in np.arange(30, L - 20, 9):
+        w = np.sin(np.clip(x / L, 0, 1) ** .7 * np.pi) ** .6 * n * .46 + 12
+        for sg in (1, -1): c = tuple(int(v * rng.uniform(.7, 1.15)) for v in (74, 104, 44)); d.polygon([(x - 5, n / 2), (x + 5, n / 2), (x + w * .75, n / 2 + sg * w)], fill=(*c, 255))
+    d.line((0, n / 2, L - 20, n / 2), fill=(126, 128, 72, 255), width=9); a = np.asarray(img).astype(float); a[a[..., 3] == 0, :3] = (74, 104, 44)
+    return a[..., :3], a[..., 3]
+
+
 def facade(png_bytes, seed):
     """Turn a painted sheet into plaster with grain, windows set back into the wall, and glass that reflects."""
     a = np.asarray(Image.open(io.BytesIO(png_bytes)).convert("RGB"), float); h, w = a.shape[:2]; lum = a.mean(2)
@@ -142,7 +169,7 @@ def facade(png_bytes, seed):
 @lru_cache(None)
 def solids():
     """Plain photo materials: roof tiles, concrete, metal sheets."""
-    P = {"clay": ("RoofingTiles014B", (158, 94, 66), 1), "concrete": ("Concrete042A", (156, 152, 144), 1.5), "slab": ("Concrete042A", (138, 135, 129), 1.6), "shed": ("CorrugatedSteel005", (168, 171, 172), 1.2), "pole": ("Concrete042A", (160, 156, 148), 1), "kerb": ("Concrete047A", (176, 173, 166), 1.2)}
+    P = {"clay": ("RoofingTiles014B", (158, 94, 66), 1), "concrete": ("Concrete042A", (156, 152, 144), 1.5), "slab": ("Concrete042A", (138, 135, 129), 1.6), "shed": ("CorrugatedSteel005", (168, 171, 172), 1.2), "pole": ("Concrete042A", (160, 156, 148), 1), "kerb": ("Concrete047A", (206, 204, 198), 1.3), "bark": ("Bark012", (112, 98, 82), 1)}
     out, mats = {}, {}
     for k, (name, mean, keep) in P.items():
         out[f"s_{k}.dds"], out[f"sn_{k}.dds"] = dds(tone(photo(name), mean, keep)), dds(photo(name, "NormalDX"))
@@ -165,6 +192,8 @@ def skin(model):
             shader, p, s = "ksPerPixelMultiMap", dict(ksAmbient=.2, ksDiffuse=.19, ksSpecular=.42, ksSpecularEXP=70, ksAlphaRef=0, ksEmissive=0, fresnelC=.05, fresnelEXP=3.2, fresnelMaxLevel=.6, isAdditive=1, useDetail=0, detailUVMultiplier=1, shadowBiasMult=0, nmObjectSpace=0, sunSpecular=0, sunSpecularEXP=0), [("txDiffuse", f"f_{k}"), ("txNormal", f"fn_{k}"), ("txMaps", f"fm_{k}"), ("txDetail", "flat")]
         elif k in TREES:
             new = {f"l_{k}.dds": dds(*leaves(*TREES[k]))}; shader, p, s = "ksTree", dict(ksAmbient=.44, ksDiffuse=.16, ksSpecular=0, ksSpecularEXP=5, ksAlphaRef=.5, ksEmissive=0), [("txDiffuse", f"l_{k}")]
+        elif k in ("spray", "bloom", "frond"):
+            new = {f"t_{k}.dds": dds(*(frond() if k == "frond" else sprays((1.25, .55, .95) if k == "bloom" else None)))}; shader, p, s = "ksTree", dict(ksAmbient=.44, ksDiffuse=.2, ksSpecular=0, ksSpecularEXP=5, ksAlphaRef=.5, ksEmissive=0), [("txDiffuse", f"t_{k}")]
         else: continue
         T |= {f"{t}.dds": new[f"{t}.dds"] for _, t in s}
         m |= {"shader": shader, "props": [(n, (float(v), float(v) if n == "detailNMMult" else 0.0, float(v) if n == "detailNMMult" else 0.0) + (0.0,) * 7) for n, v in p.items()], "samples": [(n, j, f"{t}.dds") for j, (n, t) in enumerate(s)]}
