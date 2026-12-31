@@ -1,4 +1,4 @@
-"""Draw every texture from scratch, so nothing in the map depends on someone else's images."""
+"""Draw the plain textures from scratch; skin.py replaces most of them with photo surfaces."""
 import io
 
 import numpy as np

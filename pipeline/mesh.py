@@ -12,7 +12,7 @@ import shapely
 from scipy.spatial import Delaunay, cKDTree
 from shapely import LineString, Polygon
 
-import buildings, facades, heights, kn5, landmarks, network, street
+import buildings, facades, heights, kn5, landmarks, network, skin, street
 import textures as tex
 from lanes import length, right, tangent
 from network import width
@@ -92,9 +92,9 @@ class Model:
         materials = []
         for m in mats:
             t, amb, dif, spec, cut, paint = MATERIALS[m]
-            props = [("ksAmbient", amb * .8), ("ksDiffuse", dif * .8), ("ksSpecular", spec), ("ksSpecularEXP", 14.0), ("ksAlphaRef", 0.5 if cut == 1 else 0.0), ("ksEmissive", 0.0)]
+            props = [("ksAmbient", amb * .62), ("ksDiffuse", dif * .6), ("ksSpecular", spec), ("ksSpecularEXP", 14.0), ("ksAlphaRef", 0.5 if cut == 1 else 0.0), ("ksEmissive", 0.0)]
             materials.append({"name": m, "shader": "ksPerPixelAT" if cut == 1 else "ksPerPixel", "blend": int(cut == 2), "alpha_test": int(cut == 1), "depth": 0, "props": [(k, (v,) + (0.0,) * 9) for k, v in props], "samples": [("txDiffuse", 0, t + ".png")]})
-        return kn5.dumps({"version": 5, "extra": None, "textures": [(1, i, everything[i]) for i in sorted(images)], "materials": materials, "root": root})
+        return kn5.dumps(skin.skin({"version": 5, "extra": None, "textures": [(1, i, everything[i]) for i in sorted(images)], "materials": materials, "root": root}))
 
 
 def polygons(net, turns, lanes):
@@ -468,14 +468,13 @@ def trees(data, G, road, walk, feet, main_pts, avenue, rows, box_, m):
     y = G(q[:, 0], q[:, 1]) - .15
     h = rng.uniform(5, 10.5, len(q)); a = rng.uniform(0, np.pi, len(q)); kind = rng.random(len(q)); kind[cKDTree(avenue).query(q)[0] > 40] *= .93  # palms and flowering ipês mostly line the avenues
     for name, sel in (("tree_a", kind < .42), ("tree_b", (kind >= .42) & (kind < .84)), ("palm", (kind >= .84) & (kind < .95)), ("ipe", kind >= .95)):
-        for turn in (0, np.pi / 2):
+        for turn in (0, np.pi / 3, 2 * np.pi / 3):
             d = np.c_[np.cos(a + turn), np.sin(a + turn)][sel] * h[sel][:, None] / 2; p, b, t = q[sel], y[sel], (y + h)[sel]
             A, B = p - d, p + d; v = lambda s, yy: np.c_[s[:, 0], yy, s[:, 1]]; o = np.zeros(len(p))
             uv = [np.c_[o, o + 1], np.c_[o + 1, o + 1], np.c_[o + 1, o], np.c_[o, o]]
             up = np.tile([0, 1.0, 0], (len(p), 1))
-            side = np.c_[-d[:, 1], np.zeros(len(d)), d[:, 0]] / (h[sel] / 2)[:, None]
             for s in (1, -1):
-                n = side * s * .5 + up * .85
+                n = up
                 m.quads((name, "VIS", 1, 700), v(A, b), v(B, b), v(B, t), v(A, t), uv, n)
     print(f"trees: {len(q)}")
 

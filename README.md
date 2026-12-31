@@ -20,7 +20,7 @@ In the order they run:
 2. `network.py` turns the mapped streets into road centre lines with lanes, widths and speed limits.
 3. `heights.py` gives every road a smooth height, with clearance where roads cross.
 4. `lanes.py` writes the lanes, junctions and signals the traffic follows.
-5. `mesh.py` builds the ground, bridges, markings, buildings, trees and lamps (`surface.py` and `textures.py` support it).
+5. `mesh.py` builds the ground, bridges, markings, buildings, trees and lamps (`surface.py` and `textures.py` support it). `skin.py` gives them photo surfaces, and can re-skin finished models in a minute.
 6. `export.py` assembles the track, and patches a local copy of the traffic mode to run on it.
 
 `kn5.py` reads and writes the game's model format. To check results without the game: `simulate.py`, `sim_all.sh` and `scan.sh` run the
@@ -34,7 +34,8 @@ traffic, `routes.py` proves the main routes connect, `render.py` renders the mod
 - The Arco da Inovação has its mapped position and height. The thickness of its legs and the number of stays are judged from photos.
 - One ramp of the Arco is moved 3 m from its mapped line, which matches the aerial photo and keeps it off Avenida Jorge Zarur.
 - Five joints between streets and bridges still have a step of 50 to 70 cm. `sweep.py` lists them.
-- Most building heights are guesses, and facades are generic.
+- Building heights are measured from satellite for most buildings. Facades are generic, except for the modelled landmarks.
+- Ground, wall, roof and leaf surfaces are photos of similar materials, not of the city itself.
 
 ## Traffic
 
@@ -49,7 +50,9 @@ Other buildings: [Overture Maps Foundation](https://overturemaps.org), from Goog
 
 Building heights: [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/) (CC BY 4.0), 2023, corrected against mapped floor counts.
 
-Landmarks and street furniture were modelled by eye from street photos; no photo is part of the map. [Mapillary](https://www.mapillary.com) (CC BY-SA 4.0): and_eng, asturksever, marceloreis, marciosampaio, nathancruz77, pingflood, thierryajeaniphone, viniciuscsf, yaf1. Wikimedia Commons: Ajmcbarreto, Carlos de Paula, Monimach, Photograph by Mike Peel (www.mikepeel.net)., Themium, Vrsooo.
+Landmarks and street furniture were modelled by eye from street photos; no street photo is part of the map. [Mapillary](https://www.mapillary.com) (CC BY-SA 4.0): and_eng, asturksever, marceloreis, marciosampaio, nathancruz77, pingflood, thierryajeaniphone, viniciuscsf, yaf1. Wikimedia Commons: Ajmcbarreto, Carlos de Paula, Monimach, Photograph by Mike Peel (www.mikepeel.net)., Themium, Vrsooo.
+
+Surfaces: photo scans from [ambientCG](https://ambientcg.com) (CC0).
 
 Terrain: Copernicus GLO-30 elevation model, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided
 under Copernicus by the European Union and ESA.
