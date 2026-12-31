@@ -149,6 +149,19 @@ def car_parks(lots, G, road, feet, box, m, kit=None):
     print(f"car parks: {bays} bays, {sum(map(len, Q))} parked cars")
 
 
+def aside(road, p, off=.5, tries=3):
+    """Nearest place off the carriageway, or None: posts must never stand in a lane."""
+    p = np.asarray(p, float)
+    for _ in range(tries):
+        c = shapely.Point(p)
+        if not road.intersects(c.buffer(off * .8)): return p
+        q = np.array(road.boundary.interpolate(road.boundary.project(c)).coords[0]) if False else np.array(shapely.shortest_line(road.boundary, c).coords[0]); v = q - p; l = np.hypot(*v)
+        if not road.contains(c): v = -v
+        if l > 9: return None
+        p = q + (v / l if l > 1e-6 else np.array([1.0, 0])) * off
+    return None
+
+
 def pipe(B, key, P, r, sides=6):
     """Round bar through the points P."""
     P = np.asarray(P, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; s = np.cross(d, [.31, .17, .93]); s /= np.linalg.norm(s, axis=1)[:, None]; t = np.cross(d, s); ring = [P + (s * np.cos(a) + t * np.sin(a)) * r for a in np.arange(sides) * 2 * np.pi / sides]; o = np.zeros((len(P) - 1, 2))
@@ -173,6 +186,7 @@ def poles(L, road, m, real=()):
         q, d, r, _ = along(l["p"], t); p = q[:, :2] + r * (edge(l) + (.9 if fast else .62)) if len(t) else np.zeros((0, 2)); ok = ~shapely.contains_xy(road, *p.T) & (driven.query(p)[0] > 1.7) if len(t) else []
         grid = not fast and (known or not l["two_way"] or d[0] @ (.8, .6) > 0) if len(t) else False; last = None
         for i in range(len(t)):
+            if ok[i] and road.intersects(shapely.Point(p[i]).buffer(.28)): ok[i] = False
             if not ok[i]: last = None; continue
             y = q[i, 2]; lamps.append((p[i], d[i], r[i], y))
             if fast:
@@ -203,14 +217,15 @@ def face(B, key, c, y0, y1, r, half, d, uv, lift=0.0, both=True):
         B.add(key, *(np.array([[q[0], y, q[1]]]) for q, y in ((a, y0), (b, y0), (b, y1), (a, y1))), [np.array([[u, v]]) for u, v in ((u0, v1), (u1, v1), (u1, v0), (u0, v0))], n[None])
 
 
-def signals(L, m):
+def signals(L, m, road):
     """Traffic lights: a green pole with an arm over the lanes, two heads, lit by the clock the traffic obeys (see export.config). Returns name plates to letter."""
     B = Batch(m); plates, n = [], 0
     for l in L:
         if l["stop"] is None or l["right"] is not None: continue
-        ph = "ab"[int(l["stop"]) % 2]; q, d, r, s = along(l["p"], np.array([1e9])); q, d, r = q[0], d[0], r[0]; y = q[2]; p = q[:2] + r * (edge(l) + .55) + d * .6; lanes = 1; k = l
+        ph = "ab"[int(l["stop"]) % 2]; q, d, r, s = along(l["p"], np.array([1e9])); q, d, r = q[0], d[0], r[0]; y = q[2]; p = q[:2] + r * (edge(l) + .55) + d * .6; lanes = 1; k = l; was = p; p = aside(road, p)
+        if p is None: continue
         while k["left"] is not None and lanes < 5: k = L[k["left"]]; lanes += 1
-        reach = max(2.6, min(6.5, (lanes - .5) * l["road"]["lane"])); half = reach / 2
+        reach = max(2.6, min(8.5, (lanes - .5) * l["road"]["lane"] + max(0, float((p - was) @ r)))); half = reach / 2
         f = np.linspace(0, np.pi / 2, 7); bend = 1.6; c = p - r * (bend * (1 - np.cos(f)))[:, None]; line = np.vstack([[p[0], y - .3, p[1]], np.c_[c[:, 0], y + 4.5 + bend * np.sin(f), c[:, 1]], [*(p - r * reach)[[0]], y + 6.2, (p - r * reach)[1]]]); pipe(B, ("steel", "VIS", 1, 400), line, .075, 8)  # galvanised post bent over the lanes
         for at_, h in ((p - r * (reach - .2), 5.15), (p - r * (reach - .75), 5.15), (p - r * .24, 2.7)):
             from_box(B, at_, d, .13, .19, y + h, y + h + 1.12, 350, "black")
@@ -241,11 +256,12 @@ def short(name):
 
 def signs(L, net, places, road, m):
     """All lettering: street names, destinations at the motorway exits, and the names of shops, schools, churches and other real places. Returns the texture sheets."""
-    B = Batch(m); shapely.prepare(road); lit = signals(L, m); posts = corner_plates(L); sheets = {}
+    B = Batch(m); shapely.prepare(road); lit = signals(L, m, road); posts = corner_plates(L); sheets = {}
     names = sorted({short(p[0]) for p in lit + posts}); img, uv = sign_sheet([(t, (24, 62, 150), (255, 255, 255), "plate") for t in names], 8, (256, 48)); sheets["names"] = img; where = dict(zip(names, uv)); far = ("names", "VIS", 1, 160)
     for name, p, y, r, d in lit: face(B, ("names", "VIS", 1, 220), p, y - .2, y + .22, r, 1.15, d, where[short(name)], .08)
     for name, p, y, r, d in posts:
-        if road.contains(shapely.Point(p)): continue
+        p = aside(road, p, .4)
+        if p is None: continue
         from_box(B, p, d, .035, .035, y, y + 2.75, 160, "sign_pole"); face(B, far, p, y + 2.42, y + 2.72, r, .75, d, where[short(name)], .05)
     ways = net["ways"]; exits = []
     for l in L:

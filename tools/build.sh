@@ -10,6 +10,8 @@ rm -f $OUT/models/*.kn5
 "$PY" -u mesh.py $D $OUT land > $OUT/land.log 2>&1 & a=$!; "$PY" -u mesh.py $D $OUT city > $OUT/city.log 2>&1 & b=$!
 wait $a || { echo "LAND FAILED"; tail -5 $OUT/land.log; kill $b; exit 1; }; wait $b || { echo "CITY FAILED"; tail -5 $OUT/city.log; exit 1; }
 grep -hE "kn5|trees|poles|missing| s$" $OUT/land.log $OUT/city.log
-"$PY" export.py $OUT $WORK/ref/sp $DIST || exit 1
-"$PY" "$REPO/tools/check_starts.py" $OUT $DIST
-"$BLENDER" -b --factory-startup -P sweep.py -- $OUT 2>&1 | grep -E 'SWEEP|Error|Traceback' > $OUT/sweep.log; grep -vE "largest at|sizes" $OUT/sweep.log | cut -c1-330
+# the checks read different things, so they run side by side
+{ "$PY" export.py $OUT $WORK/ref/sp $DIST && "$PY" "$REPO/tools/check_starts.py" $OUT $DIST; } > $OUT/export.log 2>&1 & a=$!
+"$PY" "$REPO/tools/check_road_clear.py" $OUT > $OUT/clear.log 2>&1 & b=$!
+"$BLENDER" -b --factory-startup -P sweep.py -- $OUT 2>&1 | grep -E 'SWEEP|Error|Traceback' > $OUT/sweep.log & c=$!
+wait $a; bad=$?; wait $b $c; cat $OUT/export.log; cut -c1-260 $OUT/clear.log; grep -vE "largest at|sizes" $OUT/sweep.log | cut -c1-330; exit $bad

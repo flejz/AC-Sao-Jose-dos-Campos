@@ -36,6 +36,18 @@ BIN = 'bin = cyl(.2, .55, segs=8) | move(0, 0, .85) | mat("green")\npost = box(.
 PHONE = 'post = cyl(.05, 1.3, segs=6) | move(0, .3, .65) | mat("grey")\nhood = sphere(.55, segs=12, rings=6) | cut(box(1.4, 1.2, 1.4, at=(0, -.62, -.25))) | move(0, .05, 1.65) | mat("blue")'
 
 
+def fits(road, P, D, half, deep, off=.25):
+    """Push things away from the street (along D) until their whole outline is off it; returns positions and which ones fit."""
+    import shapely
+    P = P.copy(); x = np.c_[-D[:, 1], D[:, 0]]; ok = np.zeros(len(P), bool)
+    for i in range(len(P)):
+        for _ in range(12):
+            c = [P[i] + x[i] * a * half + D[i] * b * deep for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            if not road.intersects(shapely.Polygon(c).buffer(off)): ok[i] = True; break
+            P[i] += D[i] * .3
+    return P, ok
+
+
 def scatter(kit, script, P, D, y, lod):
     """The same part at many places. P: positions (x, z); D: direction in which its y axis points."""
     if not len(P): return 0
@@ -62,13 +74,13 @@ def furniture(kit, data, net, G, road, crossings):
     D = detail.load(data, net["region"])
     if not D: return
     C = np.vstack([c["xz"] for c in net["chains"]]); tree = cKDTree(C); count = {}; shapely.prepare(road)
-    def put(name, script, P, off, lod, reach=14):
+    def put(name, script, P, off, lod, reach=14, half=.4, deep=.4):
         P = np.array(P, float).reshape(-1, 2); d, i = tree.query(P); P, i = P[d < reach], i[d < reach]
         if not len(P): return
-        v = P - C[i]; v /= np.maximum(np.hypot(*v.T), 1e-6)[:, None]; e = shapely.distance(shapely.points(P), road.boundary); e = np.where(shapely.contains_xy(road, *P.T), -e, e); P = P + v * (off - e)[:, None]; ok = ~shapely.contains_xy(road, *P.T); P, v = P[ok], v[ok]; count[name] = scatter(kit, script, P, v, G(*P.T) + .14, lod)
+        v = P - C[i]; v /= np.maximum(np.hypot(*v.T), 1e-6)[:, None]; e = shapely.distance(shapely.points(P), road.boundary); e = np.where(shapely.contains_xy(road, *P.T), -e, e); P = P + v * (off - e)[:, None]; P, ok = fits(road, P, v, half, deep); P, v = P[ok], v[ok]; count[name] = scatter(kit, script, P, v, G(*P.T) + .14, lod)
     at_ = lambda f: [p.mean(0) for _, k, t, p in D["osm"] if k == "node" and f(t)]
-    put("bus shelters", SHELTER, at_(lambda t: t.get("highway") == "bus_stop"), 1.0, 220); put("phones", PHONE, at_(lambda t: t.get("amenity") == "telephone"), .7, 150)
-    put("newsstands", STAND, at_(lambda t: t.get("shop") in ("newsagent", "kiosk")) + [(-1202, -1712), (-1199, -1693), (-1192, -1652), (-1186, -1614)], 2.6, 250, 25)  # the last four: seen along Praça Afonso Pena
+    put("bus shelters", SHELTER, at_(lambda t: t.get("highway") == "bus_stop" and t.get("operator") != "Maringá do vale" and t.get("local_ref") != "Terminal Urbano"), 1.3, 220, 14, 2.3, 1.2); put("phones", PHONE, at_(lambda t: t.get("amenity") == "telephone"), .7, 150)
+    put("newsstands", STAND, at_(lambda t: t.get("shop") in ("newsagent", "kiosk")) + [(-1202, -1712), (-1199, -1693), (-1192, -1652), (-1186, -1614)], 2.6, 250, 25, 1.9, 1.7)  # the last four: seen along Praça Afonso Pena
     B = at_(lambda t: t.get("amenity") == "bench")
-    if B: P = np.array(B); d, i = tree.query(P); v = P - C[i]; v /= np.maximum(np.hypot(*v.T), 1e-6)[:, None]; count["benches"] = scatter(kit, BENCH, P, v, G(*P.T) + .14, 120)
+    if B: P = np.array(B); d, i = tree.query(P); v = P - C[i]; v /= np.maximum(np.hypot(*v.T), 1e-6)[:, None]; P, ok = fits(road, P, v, .85, .3); P, v = P[ok], v[ok]; count["benches"] = scatter(kit, BENCH, P, v, G(*P.T) + .14, 120)
     print("street furniture:", count)

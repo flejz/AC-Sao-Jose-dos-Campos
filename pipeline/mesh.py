@@ -67,6 +67,7 @@ class Model:
             lo_, hi_ = lod if isinstance(lod, tuple) else (0, lod or DRAW.get(mat, DRAW.get(prefix, FAR)))
             if not lo_: hi_ = 250 if hi_ <= 300 else 800 if hi_ <= 1000 else 1500 if hi_ <= 1600 else hi_
             if hi_ == 800 and mat.startswith(("surveyed", "slab", "walls", "shops", "towers")): hi_ = 1500  # whole buildings share one distance
+            if mat in FLAT and prefix == "VIS" and hi_ >= 800: hi_ = 30000  # land is seen from any distance
             packed[mat, prefix, shown, (lo_, hi_)] += parts
         for (mat, prefix, shown, (lo_, hi_)), parts in sorted(packed.items(), key=lambda kv: str(kv[0])):
             base = np.cumsum([0] + [len(p[0]) for p in parts])
@@ -77,7 +78,7 @@ class Model:
             T[flip] = T[flip][:, ::-1]
             T = T[np.linalg.norm(g, axis=1) > 1e-5]
             mid = V[T].mean(1)
-            size = TILE * 16 if lo_ >= 1000 else TILE * 4 if mat in FLAT and prefix == "VIS" else TILE * 2 if hi_ >= 1500 and not lo_ else TILE  # the game measures to the middle of a piece, so every distance grows by the reach of one
+            size = 1e6 if hi_ >= 30000 else TILE * 4 if mat in FLAT and prefix == "VIS" else TILE * 2 if hi_ >= 1500 and not lo_ else TILE  # the game measures to the middle of a piece, so every distance grows by the reach of one
             if 0 < lo_ < 1000: lo_ += size * .7
             if hi_: hi_ += size * .7
             cell = np.floor(mid[:, [0, 2]] / size).astype(int)
@@ -255,8 +256,8 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     reach = near_edge.query(mid)[0] < 45  # land farther than this from a road is only looked at, which spares the physics engine
     for k, mat, surface in ((2, "grass", "1GRASS"), (4, "yard", "1CALCADA"), (5, "lot", "1CALCADA"), (6, "water", "1GRASS"), (7, "court", "1CALCADA"), (8, "plaza", "1CALCADA"), (9, "bike", "1CALCADA")):
         for pre, part in ((surface, reach), ("VIS", ~reach)): m.add((mat, pre, 1, 900 if k == 4 else FAR), up, n, P / 6, T[(kind == k) & part])
-    gx, gz = np.meshgrid(np.arange(x0 - 4000, x1 + 4100, 100.0), np.arange(z0 - 4000, z1 + 4100, 100.0)); h = net["terrain"](np.clip(gx, x0, x1).ravel(), np.clip(gz, z0, z1).ravel()).reshape(gx.shape) - 1.5  # coarse land for the horizon
-    q = np.dstack([gx, h, gz]); c = [v.reshape(-1, 3) for v in (q[1:, :-1], q[1:, 1:], q[:-1, 1:], q[:-1, :-1])]; f = np.cross(c[1] - c[0], c[3] - c[0]); f *= np.sign(f[:, 1:2]); m.quads(("grass", "VIS", 1, (1050, 0)), *c, [v[:, [0, 2]] / 24 for v in c], f / np.linalg.norm(f, axis=1)[:, None])
+    rim = lambda a, b: np.unique(np.r_[np.arange(a - 4000, a, 200), np.linspace(a, b, 9), np.arange(b + 200, b + 4100, 200)]); gx, gz = np.meshgrid(rim(x0, x1), rim(z0, z1)); h = net["terrain"](np.clip(gx, x0, x1).ravel(), np.clip(gz, z0, z1).ravel()).reshape(gx.shape) - .4  # coarse land for the horizon, only outside the area with real ground, so that it can never cover a street
+    q = np.dstack([gx, h, gz]); c = [v.reshape(-1, 3) for v in (q[1:, :-1], q[1:, 1:], q[:-1, 1:], q[:-1, :-1])]; f = np.cross(c[1] - c[0], c[3] - c[0]); f *= np.sign(f[:, 1:2]); mid_ = sum(c) / 4; out_ = (mid_[:, 0] < x0) | (mid_[:, 0] > x1) | (mid_[:, 2] < z0) | (mid_[:, 2] > z1); c, f = [v[out_] for v in c], f[out_]; m.quads(("grass", "VIS", 1, 30000), *c, [v[:, [0, 2]] / 24 for v in c], f / np.linalg.norm(f, axis=1)[:, None])
     e = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
     side = np.tile(kind == 0, 3)
     third = np.r_[T[:, 2], T[:, 0], T[:, 1]]
@@ -514,7 +515,7 @@ def plant(q, y, h, turn, kind, m, close=(0, 160)):
         lobes = [(np.r_[np.cos(f) * R * v, rng.uniform(-.45, .55) * V, np.sin(f) * R * v], rng.uniform(.42, .62)) for f, v in zip(a + np.arange(8) * .785 + rng.uniform(-.3, .3, 8), rng.uniform(.4, .8, 8))] + [(np.r_[0, V * .55, 0], .6)]  # a crown is a heap of uneven bunches, not a ball
         for o, big in lobes:
             for e in rng.normal(size=(7, 3)):
-                e /= np.linalg.norm(e); e[1] = abs(e[1]) * .9 - .25; c = C + o + e * [R * big * .5, V * big * .7, R * big * .5]; w = R * big * rng.uniform(.52, .78) * (1 if wide else 1.25); nn = e + rng.normal(0, .5, 3); nn /= np.linalg.norm(nn); s = np.cross(nn, [.3, .1, 1.0]); s /= np.linalg.norm(s); t = np.cross(s, nn); light = (o + e * R * .3) / R * .5 + [0, .7, 0]
+                e /= np.linalg.norm(e); e[1] = abs(e[1]) * .9 - .25; c = C + o + e * [R * big * .5, V * big * .7, R * big * .5]; w = R * big * rng.uniform(.52, .78) * (1 if wide else 1.25); c[1] = max(c[1], y0 + 3.0 + w * .8); nn = e + rng.normal(0, .5, 3); nn /= np.linalg.norm(nn); s = np.cross(nn, [.3, .1, 1.0]); s /= np.linalg.norm(s); t = np.cross(s, nn); light = (o + e * R * .3) / R * .5 + [0, .7, 0]
                 sprays["bloom" if ipe else "spray"].append((c - s * w - t * w, c + s * w - t * w, c + s * w + t * w, c - s * w + t * w, int(rng.integers(4)), light / np.linalg.norm(light)))
     for name, parts in sprays.items():
         A, B, C, D = (np.array([x[k] for x in parts]) for k in range(4)); n = np.array([x[5] for x in parts], float)

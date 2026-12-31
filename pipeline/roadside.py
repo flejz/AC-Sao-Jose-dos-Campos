@@ -105,6 +105,7 @@ def build(kit, L, data, net, G, road, m):
         for i in range(len(q)):
             twin = next((t for t in taken if np.hypot(*(t[0] - q[i])) < 2.2), None); low = 2.15 if twin is None else twin[1] + .72
             if low > 3.2: continue
+            if twin is None and road.intersects(shapely.Point(q[i]).buffer(.3)): continue
             if twin is None: from_box(B, q[i], d[i], .03, .03, y[i] - .2, y[i] + 2.95, 250, "steel")
             else: twin[1] = low
             c = q[i] - d[i] * .05; face(B, ("roadsigns", "VIS", 1, 250), c, y[i] + low, y[i] + low + .68, np.array([-d[i][1], d[i][0]]), .34, d[i], (u + e, v + e, u + 1 / COLS - e, v + .25 - e), 0, False); face(B, ("signbacks", "VIS", 1, 250), c + d[i] * .012, y[i] + low + .05, y[i] + low + .63, np.array([d[i][1], -d[i][0]]), .29, -d[i], (0, 0, 1, 1), 0, False)
@@ -121,21 +122,21 @@ def build(kit, L, data, net, G, road, m):
         i = every.query(q)[1]; d = Dn[i]; p = np.c_[P[i, :2] if middle else q, P[i, 2]] - np.c_[d * long / 2, np.zeros(len(d))]; flat(B, ("decals", "VIS", 1, 250), p, d, np.c_[-d[:, 1], d[:, 0]], half, long, .024, uv); return len(q)
     count["manholes"] = decal(("object--manhole",), .34, .68, (.005, .02, .245, .98), 4); count["drains"] = decal(("object--catch-basin",), .45, .5, (.255, .15, .495, .85), 5); count["PARE"] = decal(("marking--discrete--text--stop",), 1.25, 2.6, (.505, .01, .995, .99), 3, True)
     for name, kind, script, off, lod in (("junction boxes", "object--junction-box", CABINET, .7, 200), ("bins", "object--trash-can", props.BIN, .5, 120), ("mailboxes", "object--mailbox", MAIL, .7, 150), ("hydrants", "object--fire-hydrant", HYDRANT, .5, 120)):
-        q, d, r, y = beside(detail.points(data, area, kind), off); count[name] = props.scatter(kit, script, q, r, y, lod)
+        q, d, r, y = beside(detail.points(data, area, kind), off); q, ok = props.fits(road, q, r, .4, .4) if len(q) else (q, np.zeros(0, bool)); count[name] = props.scatter(kit, script, q[ok], r[ok], y[ok], lod) if ok.any() else 0
     q, d, r, y = beside(detail.points(data, area, "object--cctv-camera"), .6)
     for i in range(len(q)):
         f = np.linspace(0, np.pi / 2, 6); b = q[i] - r[i] * (1.4 * (1 - np.cos(f)))[:, None]; pipe(B, ("steel", "VIS", 1, 300), np.vstack([[q[i][0], y[i] - .3, q[i][1]], np.c_[b[:, 0], y[i] + 4.6 + 1.3 * np.sin(f), b[:, 1]], [q[i][0] - r[i][0] * 2.4, y[i] + 5.95, q[i][1] - r[i][1] * 2.4]]), .06); from_box(B, q[i] - r[i] * 2.4, d[i], .22, .08, y[i] + 5.7, y[i] + 5.9, 250, "ac")
     count["cameras"] = len(q)
     at_ = lambda f: np.array([p.mean(0) for _, k, t, p in D["osm"] if f(t)]).reshape(-1, 2); north = lambda q: np.tile([0., 1.], (len(q), 1)); put = lambda s, q, lod: props.scatter(kit, s, q, north(q), G(*q.T) + .1, lod) if len(q) else 0
-    count["fountains"] = put(FOUNTAIN, at_(lambda t: t.get("amenity") == "fountain"), 400); count["obelisks"] = put(OBELISK, at_(lambda t: t.get("historic") == "monument"), 500); count["busts"] = put(BUST, at_(lambda t: t.get("artwork_type") in ("statue", "bust")), 200)
-    q, d, r, y = beside(at_(lambda t: t.get("amenity") == "taxi"), 1.4, 30); count["taxi ranks"] = props.scatter(kit, RANK, q, r, y, 250)
+    q = at_(lambda t: t.get("amenity") == "fountain"); room = shapely.distance(shapely.points(q), road) if len(q) else q; count["fountains"] = put(FOUNTAIN, q[room > 7.5], 400) if len(q) else 0; count["obelisks"] = put(OBELISK, at_(lambda t: t.get("historic") == "monument"), 500); count["busts"] = put(BUST, at_(lambda t: t.get("artwork_type") in ("statue", "bust")), 200)
+    q, d, r, y = beside(at_(lambda t: t.get("amenity") == "taxi"), 1.4, 30); q, ok = props.fits(road, q, r, 2.7, 1.2); count["taxi ranks"] = props.scatter(kit, RANK, q[ok], r[ok], G(*q[ok].T) + .14, 250) if ok.any() else 0
     lamps = walls = 0
     for _, k, t, p in D["osm"]:  # gardens of the squares: low brick edge with openings, and lamps with two globes
         if t.get("leisure") != "park" or not t.get("name", "").startswith("Praça") or k != "way": continue
         g = detail.polygon(p); inner = g.buffer(-5.8 if g.area > 6000 else -2.5)
         for a in shapely.get_parts(inner):
             if a.area < 60: continue
-            c = shapely.get_coordinates(a.exterior.segmentize(3.0)); s, e = c[:-1], c[1:]; v = e - s; l = np.hypot(*v.T); keep = (np.arange(len(s)) % 9 < 7) & (l > .3) & ~shapely.contains_xy(road, *((s + e) / 2).T); y = G(*((s + e) / 2).T)
+            c = shapely.get_coordinates(a.exterior.segmentize(3.0)); s, e = c[:-1], c[1:]; v = e - s; l = np.hypot(*v.T); keep = (np.arange(len(s)) % 9 < 7) & (l > .3) & (shapely.distance(shapely.linestrings(np.stack([s, e], 1)), road) > .5); y = G(*((s + e) / 2).T)
             for i in np.flatnonzero(keep): from_box(B, (s[i] + e[i]) / 2, v[i] / l[i], l[i] / 2 + .02, .13, y[i] - .3, y[i] + .52, 250, "brickwork"); walls += 1
             h = shapely.get_coordinates(a.buffer(-3).exterior.segmentize(20)) if a.buffer(-3).geom_type == "Polygon" and not a.buffer(-3).is_empty else np.zeros((0, 2)); h = h[:-1:1] if len(h) else h; h = h[detail.spread(h, 16)] if len(h) else h; lamps += put(GLOBES, h, 250) if len(h) else 0
     count["garden walls"], count["garden lamps"] = walls, lamps
