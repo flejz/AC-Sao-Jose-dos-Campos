@@ -87,7 +87,7 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
             if hole: recess(a, b, lo + f * s, lo + (f + 1) * s, u0, u0 + part / 2, v0, v1, n[r], name, hole, hide)
 
     spec = shopfront.survey().get(str(number)); drawn = shopfront.faces(spec, d, L, n) if spec else {}
-    if spec: top = base + spec.get("top", top - base); t = {k: v for k, v in t.items() if k not in ("sign", "awning")}; shop = "none"; kind = kind if top - base > 12 else "blank"; toward = toward | np.isin(np.arange(len(L)), list(drawn))
+    if spec: top = base + spec.get("top", top - base); t = {k: v for k, v in t.items() if k not in ("sign", "awning")}; shop = spec.get("rest", "none"); kind = kind if top - base > 12 else "blank"; toward = toward | np.isin(np.arange(len(L)), list(drawn))
     for i, w in drawn.items():
         shopfront.build(B, {**w, "h": min(w["h"], top - base)}, A[i], C[i], n[i][[0, 2]], base, hide, number + i); one = np.arange(len(L)) == i
         if w.get("part"): continue
