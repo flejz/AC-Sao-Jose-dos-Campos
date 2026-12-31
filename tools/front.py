@@ -16,6 +16,7 @@ if __name__ == "__main__":  # the textures are made by worker processes, which r
         P = buildings.trimmed(i, OSM[i][0], OSM[i][1], road, Counter()); r = shapely.get_coordinates(P.exterior); A, C = r[:-1], r[1:]; L = np.hypot(*(C - A).T); k = L > .05; A, C, L = A[k], C[k], L[k]; d = C - A; return P, A, C, d, L, np.c_[d[:, 1], np.zeros(len(d)), -d[:, 0]] / L[:, None]
     if out == "walls":
         for i in map(int, ids):
+            if buildings.trimmed(i, OSM[i][0], OSM[i][1], road, Counter()) is None: print(i, "is left out of the map"); continue
             P, A, C, d, L, n = ring(i); print(i, OSM[i][0].get("name"), facts.get(str(i), {}).get("building:levels"), "levels;", ", ".join(f"{l:.1f} m to {math.degrees(math.atan2(v[0], -v[2])) % 360:.0f}° (street {shapely.distance(road, shapely.Point((a + c) / 2)):.0f} m)" for a, c, l, v in zip(A, C, L, n) if l > 2))
         raise SystemExit
     m = mesh.Model("front"); B = buildings.Batch(m); cams = []; tools = (buildings.wall, buildings.cap, buildings.at, buildings.ring_wall, buildings.from_box, buildings.SHOPS, buildings.SHOP_H)
