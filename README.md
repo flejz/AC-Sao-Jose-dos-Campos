@@ -69,5 +69,12 @@ Landmarks and street furniture were modelled by eye from street photos; no stree
 
 Surfaces: photo scans from [ambientCG](https://ambientcg.com) (CC0).
 
+Trees: models made from CC0 scans of [Poly Haven](https://polyhaven.com). They stand where OpenStreetMap and the canopy
+height map show them: Meta and World Resources Institute (WRI), 2024, High Resolution Canopy Height Maps (CHM), source
+imagery for CHM © 2016 Maxar, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), from the
+[Registry of Open Data](https://registry.opendata.aws/dataforgood-fb-forests).
+
+Buses: own models of the city's fleet, drawn after press photos of the city hall. No photo is part of them.
+
 Terrain: Copernicus GLO-30 elevation model, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided
 under Copernicus by the European Union and ESA.

@@ -9,6 +9,7 @@ fi
 rm -f $OUT/models/*.kn5
 "$PY" -u mesh.py $D $OUT land > $OUT/land.log 2>&1 & a=$!; "$PY" -u mesh.py $D $OUT city > $OUT/city.log 2>&1 & b=$!
 wait $a || { echo "LAND FAILED"; tail -5 $OUT/land.log; kill $b; exit 1; }; wait $b || { echo "CITY FAILED"; tail -5 $OUT/city.log; exit 1; }
+"$PY" buses.py stand $WORK/buses/show $D $OUT & a=$!; "$PY" -X utf8 planting.py $D $OUT & b=$!; wait $a && wait $b || { echo "BUSES OR TREES FAILED"; exit 1; }
 grep -hE "kn5|trees|poles|missing| s$" $OUT/land.log $OUT/city.log
 # the checks read different things, so they run side by side
 { "$PY" export.py $OUT $WORK/ref/sp $DIST && "$PY" "$REPO/tools/check_starts.py" $OUT $DIST; } > $OUT/export.log 2>&1 & a=$!

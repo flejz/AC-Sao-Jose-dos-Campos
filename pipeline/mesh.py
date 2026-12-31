@@ -447,88 +447,6 @@ def arch(net, G, m):
     return low
 
 
-def trees(data, G, road, walk, feet, main_pts, avenue, rows, box_, m):
-    ctx = json.loads((data / "osm_context.json").read_text(encoding="utf8"))["elements"]
-    rng = np.random.default_rng(5)
-    reach = cKDTree(main_pts)
-    spots = []
-    for e in ctx:
-        t = e.get("tags", {})
-        if t.get("natural") == "tree" and "lat" in e:
-            spots.append(np.c_[network.project([e["lon"]], [e["lat"]])])
-        elif "geometry" in e and (t.get("natural") in ("wood", "scrub") or t.get("landuse") in ("forest", "grass", "meadow") or t.get("leisure") in ("park", "garden")):
-            P = Polygon(np.c_[network.project([q["lon"] for q in e["geometry"]], [q["lat"] for q in e["geometry"]])]) if len(e["geometry"]) > 3 else None
-            if P is None or not P.is_valid:
-                continue
-            P = P.intersection(shapely.box(*box_))
-            dense = 1 / 70 if t.get("natural") == "wood" or t.get("landuse") == "forest" else 1 / 420
-            if P.is_empty:
-                continue
-            k = min(int(P.area * dense), 30000); b = P.bounds
-            q = rng.uniform(b[:2], b[2:], (int(k * (b[2] - b[0]) * (b[3] - b[1]) / P.area) if P.area > 1 else 0, 2))[:200000]
-            shapely.prepare(P)
-            spots.append(q[shapely.contains_xy(P, *q.T)] if len(q) else q)
-    a = rng.uniform(0, 2 * np.pi, len(main_pts)); r = rng.uniform(5, 34, len(main_pts))  # street trees OSM does not map
-    spots.append((main_pts + np.c_[np.cos(a), np.sin(a)] * r[:, None])[rng.random(len(main_pts)) < 0.3])
-    q = thin(np.vstack([rows, *spots]), 4.5)
-    q = q[reach.query(q)[0] < 300]
-    clear = road.buffer(.6); shapely.prepare(clear)
-    keep = ~shapely.contains_xy(clear, *q.T)
-    q = q[keep]
-    hit = shapely.STRtree([f.buffer(1.5) for f in feet]).query(shapely.points(q), predicate="within")[0] if feet else []
-    q = np.delete(q, hit, 0)
-    y = G(q[:, 0], q[:, 1]) - .15
-    h = rng.uniform(5, 10.5, len(q)); a = rng.uniform(0, np.pi, len(q)); kind = rng.random(len(q)); kind[cKDTree(avenue).query(q)[0] > 40] *= .93  # palms and flowering ipês mostly line the avenues
-    big = detail.squares(str(data), box_)  # old trees of the squares
-    if big is not None: shapely.prepare(big); h = np.where(shapely.contains_xy(big, *q.T), h * 1.75, h)
-    near = cKDTree(avenue).query(q)[0] < 45
-    if near.sum() and box_[2] - box_[0] < 6000: plant(q[near], y[near], h[near], a[near], kind[near], m); far = 160.0  # in full detail areas the trees along the streets are solid ones, flat ones only take over in the distance
-    else: near[:] = False; far = 0
-    for name, sel in (("tree_a", kind < .42), ("tree_b", (kind >= .42) & (kind < .84)), ("palm", (kind >= .84) & (kind < .95)), ("ipe", kind >= .95)):
-        for turn in (0, np.pi / 3, 2 * np.pi / 3):
-            d = np.c_[np.cos(a + turn), np.sin(a + turn)][sel] * h[sel][:, None] / 2; p, b, t = q[sel], y[sel], (y + h)[sel]
-            A, B = p - d, p + d; v = lambda s, yy: np.c_[s[:, 0], yy, s[:, 1]]; o = np.zeros(len(p))
-            k4 = ("tree_a", "tree_b", "palm", "ipe").index(name); uv = [np.c_[(k4 % 2 + q0) / 2, (k4 // 2 + q1) / 2] for q0, q1 in ((o + .004, o + .996), (o + .996, o + .996), (o + .996, o + .004), (o + .004, o + .004))]  # four kinds on one sheet
-            up = np.tile([0, 1.0, 0], (len(p), 1))
-            for s in (1, -1):
-                n = up
-                for part, lod in ((near[sel], (far, 700)), (~near[sel], 700)):
-                    if part.any(): m.quads(("trees", "VIS", 1, lod), *(w[part] for w in (v(A, b), v(B, b), v(B, t), v(A, t))), [w[part] for w in uv], n[part])
-    print(f"trees: {len(q)}")
-
-
-def plant(q, y, h, turn, kind, m, close=(0, 160)):
-    """Solid street trees: a trunk that forks into limbs, and sprays of leaves around them. Shapes follow the trees common in the city:
-    broad umbrella crowns (sibipiruna, tipuana), dense round ones (oiti) and flowering ipê; palms get a tall trunk and arching fronds."""
-    rng = np.random.default_rng(31); sprays, limbs = defaultdict(list), []
-    for p, y0, size, a, k in zip(q, y, h, turn, kind):
-        if .84 <= k < .95:
-            H = size * 1.35; limbs.append((np.r_[p[0], y0, p[1]], np.r_[p[0] + .2, y0 + H, p[1]], .2, .13))
-            for f in np.arange(11) * 2 * np.pi / 11 + a:
-                d = np.r_[np.cos(f), 0, np.sin(f)]; c = np.r_[p[0] + .2, y0 + H, p[1]]; s = np.cross(d, [0, 1.0, 0]) * .5; w = rng.uniform(.85, 1.1)
-                A, B, C = c, c + d * 1.5 * w + [0, .75, 0], c + d * 3.0 * w + [0, -.5 * w, 0]
-                for u0, u1, P0, P1 in ((0, .5, A, B), (.5, 1, B, C)): sprays["frond"].append((P0 - s, P1 - s, P1 + s, P0 + s, (u0, u1), [0, 1.0, 0]))
-            continue
-        wide = k < .42; ipe = k >= .95; H = size * (1.12 if wide else .95); fork = H * (.36 if wide else .3); R = H * (.62 if wide else .36); C = np.r_[p[0], y0 + H * (.76 if wide else .64), p[1]]; V = H * (.24 if wide else .35)
-        base, top = np.r_[p[0], y0, p[1]], np.r_[p[0] + rng.uniform(-.2, .2), y0 + fork, p[1] + rng.uniform(-.2, .2)]; limbs.append((base, top, .03 * H, .021 * H))
-        for b in range(5): f = a + b * 2 * np.pi / 5 + rng.uniform(-.3, .3); limbs.append((top, C + [np.cos(f) * R * .62, rng.uniform(-.25, .35) * V, np.sin(f) * R * .62], .013 * H, .004 * H))
-        lobes = [(np.r_[np.cos(f) * R * v, rng.uniform(-.45, .55) * V, np.sin(f) * R * v], rng.uniform(.42, .62)) for f, v in zip(a + np.arange(8) * .785 + rng.uniform(-.3, .3, 8), rng.uniform(.4, .8, 8))] + [(np.r_[0, V * .55, 0], .6)]  # a crown is a heap of uneven bunches, not a ball
-        for o, big in lobes:
-            for e in rng.normal(size=(7, 3)):
-                e /= np.linalg.norm(e); e[1] = abs(e[1]) * .9 - .25; c = C + o + e * [R * big * .5, V * big * .7, R * big * .5]; w = R * big * rng.uniform(.52, .78) * (1 if wide else 1.25); c[1] = max(c[1], y0 + 3.0 + w * .8); nn = e + rng.normal(0, .5, 3); nn /= np.linalg.norm(nn); s = np.cross(nn, [.3, .1, 1.0]); s /= np.linalg.norm(s); t = np.cross(s, nn); light = (o + e * R * .3) / R * .5 + [0, .7, 0]
-                sprays["bloom" if ipe else "spray"].append((c - s * w - t * w, c + s * w - t * w, c + s * w + t * w, c - s * w + t * w, int(rng.integers(4)), light / np.linalg.norm(light)))
-    for name, parts in sprays.items():
-        A, B, C, D = (np.array([x[k] for x in parts]) for k in range(4)); n = np.array([x[5] for x in parts], float)
-        if name == "frond": u = np.array([x[4] for x in parts]); o = np.zeros(len(u)); uv = [np.c_[u[:, 0], o], np.c_[u[:, 1], o], np.c_[u[:, 1], o + 1], np.c_[u[:, 0], o + 1]]
-        else: i = np.array([x[4] for x in parts]); uv = [np.c_[(i % 2 + x) / 2, (i // 2 + z) / 2] for x, z in ((0, 1), (1, 1), (1, 0), (0, 0))]
-        m.quads((name, "VIS", 1, close), A, B, C, D, uv, n); m.quads((name, "VIS", 1, close), B, A, D, C, [uv[1], uv[0], uv[3], uv[2]], n)
-    P, Q, r0, r1 = (np.array([x[k] for x in limbs]) for k in range(4)); d = Q - P; d /= np.linalg.norm(d, axis=1)[:, None]; s = np.cross(d, [.13, .07, 1.0]); s /= np.linalg.norm(s, axis=1)[:, None]; t = np.cross(d, s); L = np.linalg.norm(Q - P, axis=1)[:, None]
-    for f in range(6):
-        e, g = ((s * np.cos(b) + t * np.sin(b)) for b in (f * np.pi / 3, (f + 1) * np.pi / 3)); o = np.zeros_like(L)
-        m.quads(("bark", "VIS", 1, close), P + g * r0[:, None], P + e * r0[:, None], Q + e * r1[:, None], Q + g * r1[:, None], [np.c_[o + (f + 1) / 6, L / 2], np.c_[o + f / 6, L / 2], np.c_[o + f / 6, o], np.c_[o + (f + 1) / 6, o]], (e + g) / np.linalg.norm(e + g, axis=1)[:, None])
-    print(f"solid trees: {len(q)}")
-
-
 def divider(net, G, road, m):
     """Concrete divider of the motorway."""
     shapely.prepare(road)
@@ -575,7 +493,7 @@ if __name__ == "__main__":
     net = pickle.load(open(out / "heights.pkl", "rb")); lg = pickle.load(open(out / "lanes.pkl", "rb"))
     L = lg["lanes"]
     part = sys.argv[3] if len(sys.argv) > 3 else "all"
-    TEXTURES = {**tex.make(), **facades.make()}; skin.PALM = TEXTURES["palm.png"]
+    TEXTURES = {**tex.make(), **facades.make()}
     settle(net)
     G = Ground(net)
     xz = np.vstack([c["xz"] for c in net["chains"]])
@@ -600,7 +518,7 @@ if __name__ == "__main__":
     if net["region"] == "centro":
         look = [(q.mean(0), t) for _, t, q in houses if t.get("facade")]; buildings.LOOKS[:] = [np.array([p for p, _ in look]), [t for _, t in look], np.array([int(t.get("building:levels", 2)) for _, t in look])]
     if len(sys.argv) > 4: houses = [h for h in houses if box_[0] < h[2][0, 0] < box_[2] and box_[1] < h[2][0, 1] < box_[3]]
-    models = {k: Model(k) for k in {"land": ("ground", "structures"), "city": ("city", "green", "furniture")}.get(part, ("ground", "structures", "city", "green", "furniture"))}
+    models = {k: Model(k) for k in {"land": ("ground", "structures"), "city": ("city", "furniture")}.get(part, ("ground", "structures", "city", "furniture"))}
     if part != "city":
         ground_mesh(net, G, road, walk, lg["turns"], models["ground"], box_, thin(np.vstack([(q[:-1] + (q[1:] - q[:-1]) * f) for _, _, q in houses for f in (0, .5)]), 3), special)
         zebras = detail.crossings(str(data), net["region"], net); markings(L, models["ground"], bool(zebras)); street.zebras(zebras, G, models["ground"])
@@ -614,7 +532,6 @@ if __name__ == "__main__":
         sheets = landmarks.build(info, G, main_pts, buildings.Batch(city), city)
         arch(net, G, city)
         street.fences(road, walk, info, lots, G, city)
-        trees(data, G, road, walk, feet, main_pts, avenue, street.tree_rows(L), box_, models["green"])
         street.car_parks(lots, G, road, feet, box_, items, landmarks.Kit(None, items, G, None, {}) if net["region"] == "centro" else None)
         street.road_paint(L, walk, items, net["region"] != "centro"); zebra = detail.crossings(str(data), net["region"], net); kit = landmarks.Kit(None, items, G, None, {}) if zebra else None; street.parked(L, zebra, items, kit); props.furniture(kit, str(data), net, G, road, zebra); found = roadside.build(kit, L, str(data), net, G, road, items) if kit else {}
         divider(net, G, road, items)

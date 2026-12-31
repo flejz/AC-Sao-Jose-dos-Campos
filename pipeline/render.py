@@ -1,13 +1,14 @@
 """Render the exported KN5 files in Blender to check them without starting the game.
 
 Usage: blender -b --factory-startup -P pipeline/render.py -- MODELS_DIR OUT_PREFIX "x,y,z,dx,dz[,pitch[,vertical fov]]" ...
+Trees are read from the list and the tree files the game gets, when the variable TREES names that list.
 """
-import math, sys, tempfile
+import math, os, sys, tempfile
 from pathlib import Path
 import bpy, mathutils
 import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
-import kn5
+import kn5, treefile
 src, prefix, *cams = sys.argv[sys.argv.index("--") + 1:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 shown = []; views = [list(map(float, c.split(","))) for c in cams]
@@ -55,6 +56,22 @@ for f in Path(src).glob("*.kn5"):
         me = bpy.data.meshes.new(n["name"]); me.from_pydata(np.c_[v[:, 0], -v[:, 2], v[:, 1]].tolist(), [], t.tolist())
         uv = me.uv_layers.new(); q = v[t.ravel(), 6:8].copy(); q[:, 1] = 1 - q[:, 1]; uv.data.foreach_set("uv", q.ravel()); me.materials.append(mats[n["material"]])
         o = bpy.data.objects.new(n["name"], me); bpy.context.collection.objects.link(o); shown.append((o, seen))
+kinds = {}
+for name, x, y, z, turn, size, width in (treefile.rows(os.environ["TREES"]) if os.environ.get("TREES") else ()):
+    d = [math.hypot(x - v[0], z - v[2]) for v in views]
+    if min(d) > 900: continue
+    if name not in kinds:
+        H, W, lods, pics = treefile.load(Path(os.environ["TREES"]).with_name(name)); sub = tmp / name.replace(".", "_"); sub.mkdir(); [(sub / n).write_bytes(b) for n, b in pics.items()]; mats = {}; made = []
+        for l in lods:
+            vv, tt, uu, nn, mm = [], [], [], [], []; o = 0
+            for pic, P, T in l:
+                if pic not in mats:
+                    b = bpy.data.materials.new(pic); b.use_nodes = True; t = b.node_tree; p = t.nodes["Principled BSDF"]; p.inputs["Roughness"].default_value = .9; q = t.nodes.new("ShaderNodeTexImage"); q.image = bpy.data.images.load(str(sub / pic)); t.links.new(q.outputs["Color"], p.inputs["Base Color"]); t.links.new(q.outputs["Alpha"], p.inputs["Alpha"]); mats[pic] = b
+                if not P.size: continue
+                vv.append(P["p"] * [W / 2, H, W / 2] @ np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]])); nn.append(P["n"] @ np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]])); tt.append(T.astype(int) + o); uu.append(P["uv"][T.ravel()] * [1, -1] + [0, 1]); mm.append(np.full(len(T), list(mats).index(pic))); o += len(P)
+            me = bpy.data.meshes.new(name); me.from_pydata(np.vstack(vv).tolist(), [], np.vstack(tt).tolist()); me.uv_layers.new().data.foreach_set("uv", np.vstack(uu).ravel()); [me.materials.append(b) for b in mats.values()]; me.polygons.foreach_set("material_index", np.concatenate(mm)); me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); me.normals_split_custom_set_from_vertices(np.vstack(nn).tolist()); made.append(me)
+        kinds[name] = made
+    lod = os.environ.get("LOD"); near = min(d); o = bpy.data.objects.new(name, kinds[name][min(int(lod) if lod else (near > 45) + (near > 130), len(kinds[name]) - 1)]); o.location = (x, -z, y); o.rotation_euler = (0, 0, math.radians(turn)); o.scale = (size * width, size * width, size); bpy.context.collection.objects.link(o)
 s = bpy.context.scene; s.world = bpy.data.worlds.new("w"); s.world.use_nodes = True; s.world.node_tree.nodes["Background"].inputs[0].default_value = (.5, .68, .95, 1); s.world.node_tree.nodes["Background"].inputs[1].default_value = .7
 sun = bpy.data.objects.new("s", bpy.data.lights.new("s", "SUN")); sun.data.energy = 3.2; sun.rotation_euler = (.75, .2, .6); bpy.context.collection.objects.link(sun)
 cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); cam.data.lens = 24; cam.data.clip_end = 6000; bpy.context.collection.objects.link(cam); s.camera = cam

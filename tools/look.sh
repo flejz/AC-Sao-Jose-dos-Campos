@@ -8,6 +8,7 @@ n = pickle.load(open(sys.argv[1], "rb")); surface.settle(n); G = surface.Ground(
 for a in sys.argv[3:]: x, z, h, *t = map(float, a.split(",")); r = math.radians(h); print(f"{x},{float(G([x], [z])[0]) + 1.7:.2f},{z},{math.sin(r):.4f},{-math.cos(r):.4f},{t[0] if t else 5},60")
 P
 )
+T=$DIST/content/tracks/$TRACK/extension/trees/trees.txt; [ -f "$T" ] && export TREES=${TREES-$T}
 "$BLENDER" -b --factory-startup -P "$PIPE/render.py" -- $OUT/models "$OUT/look" "${C[@]}" 2>&1 | grep -iE "error|Traceb" | head -3
 "$PY" - "$O" "$OUT/look" ${#C[@]} <<'P'
 import sys; from PIL import Image

@@ -80,17 +80,6 @@ def parked(L, C, m, kit=None):
     print(f"cars parked at the kerb: {sum(map(len, Q))}")
 
 
-def tree_rows(L):
-    """Trees planted along the footway and the median of the avenues."""
-    rng = np.random.default_rng(9); out = [np.zeros((0, 2))]
-    for l in L:
-        if l["connector"] or not 1.9 < l["road"]["rank"] < 4.6 or l["road"]["layer"]: continue
-        for side in ([edge(l) + 1.5] if l["right"] is None else []) + ([-l["road"]["lane"] / 2 - 1.7] if l["left"] is None and not l["two_way"] else []):
-            t = np.arange(rng.uniform(4, 14), length(l["p"])[-1] - 12, 15.0); t = t[rng.random(len(t)) < .6]
-            if len(t): q, _, r, _ = along(l["p"], t); out.append(q[:, :2] + r * side)
-    return np.vstack(out)
-
-
 # outline of a small hatchback, metres from its middle and above the ground
 CAR = np.array([(-1.98, .3), (-1.96, .85), (-1.72, 1.38), (-1.3, 1.47), (.35, 1.45), (1.15, .98), (1.86, .84), (1.98, .55), (1.98, .3)])
 
