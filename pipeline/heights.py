@@ -20,8 +20,8 @@ from scipy.spatial import cKDTree
 
 import network
 
-TIE = 6.0  # how firmly overlapping roads share one height
-NEAR = 25  # points (about a metre each) around a bridge or tunnel where that tie is left out
+TIE = 1.5  # how firmly overlapping roads share one height; at 6 some streets float 10 m above the ground
+LEVEL = 0.8  # metres; overlapping roads further apart than this are on different levels
 CLEARANCE = 6.0  # road surface to road surface: 5 m of headroom plus the deck
 DATUM = 550.0  # metres above sea level at y = 0
 GLO30 = "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S24_00_W046_00_DEM/Copernicus_DSM_COG_10_S24_00_W046_00_DEM.tif"
@@ -133,29 +133,31 @@ def solve(net, terrain):
     ids = np.flatnonzero(beside)
     chain = np.repeat(np.arange(len(ch)), [len(c["xz"]) for c in ch])[ids]
     side = cKDTree(xz[ids]).query_pairs(22, output_type="ndarray")
-    side = side[chain[side[:, 0]] != chain[side[:, 1]]]
+    side = side[chain[side[:, 0]] != chain[side[:, 1]]]; merge = np.empty((0, 2), int)
     if len(side):
         gap = np.hypot(*(xz[ids[side[:, 0]]] - xz[ids[side[:, 1]]]).T)
         w = (0.12 * (1 - gap / 23) + 0.8 * np.clip(1 - gap / 12, 0, 1))[:, None]
         add(ids[side], w * np.array([[1.0, -1.0]]), 0.0)
-        # where two roads really overlap, as in a merge, they are one surface: tie each point to its nearest neighbour firmly
-        near_bridge = np.concatenate([binary_dilation(free[s:s + len(c["xz"])], iterations=NEAR) for c, s in zip(ch, start)])  # there one of the two may be climbing over the other
+        # where two roads really overlap, as in a merge, they are one surface; each point is tied to its nearest neighbour below
         half = np.concatenate([np.array([network.width(ways[w]["road"]) / 2 for w, _ in c["owner"]])[np.r_[c["seg"], c["seg"][-1]]] for c in ch])[ids]
         both = np.r_[side, side[:, ::-1]]; g2 = np.r_[gap, gap]; order = np.lexsort((g2, chain[both[:, 1]], both[:, 0])); both, g2 = both[order], g2[order]
-        first = np.r_[True, (np.diff(both[:, 0]) != 0) | (np.diff(chain[both[:, 1]]) != 0)] & (g2 < half[both[:, 0]] + half[both[:, 1]]) & ~near_bridge[ids[both]].any(1)
-        add(ids[both[first]], TIE * np.array([[1.0, -1.0]]), 0.0)
+        first = np.r_[True, (np.diff(both[:, 0]) != 0) | (np.diff(chain[both[:, 1]]) != 0)] & (g2 < half[both[:, 0]] + half[both[:, 1]])
+        merge = ids[both[first]]
     active = np.zeros(len(pairs), bool)
-    for _ in range(8):
-        R, C, V, B = (np.concatenate(v) for v in (rows, cols, vals, rhs))
-        if active.any():
-            p = pairs[active]; m = len(p)
-            R, C, V, B = np.r_[R, np.repeat(np.arange(k, k + m), 2)], np.r_[C, p.ravel()], np.r_[V, np.tile([60.0, -60.0], m)], np.r_[B, np.full(m, 60 * (CLEARANCE + 0.1))]
-        A = sparse.csr_matrix((V, (R, C)), shape=(k + active.sum(), n))
-        h = spsolve((A.T @ A).tocsc(), A.T @ B)
-        low = (h[pairs[:, 0]] - h[pairs[:, 1]] < CLEARANCE - 0.05) & ~active if len(pairs) else active
-        if not low.any():
-            break
-        active |= low
+    for tied in (False, True):  # first without the ties, to see which overlapping roads really are on one level
+        if tied:
+            near = merge[np.abs(h[merge[:, 0]] - h[merge[:, 1]]) < LEVEL]; add(near, TIE * np.array([[1.0, -1.0]]), 0.0)
+        for _ in range(8):
+            R, C, V, B = (np.concatenate(v) for v in (rows, cols, vals, rhs))
+            if active.any():
+                p = pairs[active]; m = len(p)
+                R, C, V, B = np.r_[R, np.repeat(np.arange(k, k + m), 2)], np.r_[C, p.ravel()], np.r_[V, np.tile([60.0, -60.0], m)], np.r_[B, np.full(m, 60 * (CLEARANCE + 0.1))]
+            A = sparse.csr_matrix((V, (R, C)), shape=(k + active.sum(), n))
+            h = spsolve((A.T @ A).tocsc(), A.T @ B)
+            low = (h[pairs[:, 0]] - h[pairs[:, 1]] < CLEARANCE - 0.05) & ~active if len(pairs) else active
+            if not low.any():
+                break
+            active |= low
     for c, s in zip(ch, start):
         c["y"] = h[s:s + len(c["xz"])]
     return {"ground": ground, "pairs": pairs, "h": h, "odd": odd, "same": same, "free": free}
