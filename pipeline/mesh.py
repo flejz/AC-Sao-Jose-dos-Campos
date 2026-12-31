@@ -20,6 +20,8 @@ from surface import Ground, layers, settle
 
 TILE = 250.0
 KERB = 0.14
+DRAW = {"1GUIA": 350, "1CALCADA": 900, "marks": 3000, "mark_signs": 700}  # metres at which a surface or material disappears when its part does not say
+FAR = 1500
 IDENTITY = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 # material: texture, ambient, diffuse, specular, alpha tested, drawn on top of the road
 MATERIALS = {"asphalt": ("asphalt", .32, .32, .06, 0, 0), "walk": ("walk", .3, .3, .03, 0, 0), "grass": ("grass", .3, .3, 0, 0, 0), "yard": ("yard", .3, .3, .02, 0, 0), "concrete": ("concrete", .3, .3, .04, 0, 0),
@@ -68,7 +70,8 @@ class Model:
             T[flip] = T[flip][:, ::-1]
             T = T[np.linalg.norm(g, axis=1) > 1e-5]
             mid = V[T].mean(1)
-            cell = np.floor(mid[:, [0, 2]] / TILE).astype(int)
+            lo_, hi_ = lod if isinstance(lod, tuple) else (0, lod or DRAW.get(mat, DRAW.get(prefix, FAR)))
+            cell = np.floor(mid[:, [0, 2]] / (TILE * 2 if lo_ else TILE)).astype(int)
             _, inv = np.unique(cell, axis=0, return_inverse=True)
             for t in np.split(np.argsort(inv.ravel(), kind="stable"), np.cumsum(np.bincount(inv.ravel()))[:-1]):
                 for s in range(0, len(t), 21000):
@@ -82,14 +85,14 @@ class Model:
                     out = np.hstack([v, nn, U[use], tan]).astype("<f4")
                     top = MATERIALS[mat][5] or mat.startswith("tree")
                     root["children"].append({"type": 2, "name": f"{prefix}_{mat}_{serial}", "active": 1, "flags": (0 if MATERIALS[mat][5] or MATERIALS[mat][4] == 2 else 1, int(shown), int(MATERIALS[mat][4] == 2)), "vertices": out.tobytes(), "indices": idx.ravel().astype("<u2").tobytes(),
-                                             "material": order[mat], "layer": 0, "lod_in": 0.0, "lod_out": float(lod), "sphere": (*map(float, c), float(np.linalg.norm(v - c, axis=1).max())), "renderable": int(shown), "children": []})
+                                             "material": order[mat], "layer": 0, "lod_in": float(lo_), "lod_out": float(hi_), "sphere": (*map(float, c), float(np.linalg.norm(v - c, axis=1).max())), "renderable": int(shown), "children": []})
                     serial += 1
         images = {MATERIALS[m][0] + ".png" for m in mats}
         everything = TEXTURES
         materials = []
         for m in mats:
             t, amb, dif, spec, cut, paint = MATERIALS[m]
-            props = [("ksAmbient", amb), ("ksDiffuse", dif), ("ksSpecular", spec), ("ksSpecularEXP", 14.0), ("ksAlphaRef", 0.5 if cut == 1 else 0.0), ("ksEmissive", 0.0)]
+            props = [("ksAmbient", amb * .8), ("ksDiffuse", dif * .8), ("ksSpecular", spec), ("ksSpecularEXP", 14.0), ("ksAlphaRef", 0.5 if cut == 1 else 0.0), ("ksEmissive", 0.0)]
             materials.append({"name": m, "shader": "ksPerPixelAT" if cut == 1 else "ksPerPixel", "blend": int(cut == 2), "alpha_test": int(cut == 1), "depth": 0, "props": [(k, (v,) + (0.0,) * 9) for k, v in props], "samples": [("txDiffuse", 0, t + ".png")]})
         return kn5.dumps({"version": 5, "extra": None, "textures": [(1, i, everything[i]) for i in sorted(images)], "materials": materials, "root": root})
 
@@ -239,9 +242,11 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     up = V + np.c_[np.zeros(len(P)), lift, np.zeros(len(P))]
     m.add(("asphalt", "1ROAD", 1, 0), V, n, P / 5, T[kind == 0])
     m.add(("walk", "1CALCADA", 1, 0), up, n, P / 3, T[kind == 1])
-    m.add(("grass", "1GRASS", 1, 0), up, n, P / 6, T[kind == 2])
-    m.add(("yard", "1CALCADA", 1, 0), up, n, P / 6, T[kind == 4])
-    for k, mat, surface in ((5, "lot", "1CALCADA"), (6, "water", "1GRASS"), (7, "court", "1CALCADA")): m.add((mat, surface, 1, 0), up, n, P / 6, T[kind == k])
+    reach = near_edge.query(mid)[0] < 45  # land farther than this from a road is only looked at, which spares the physics engine
+    for k, mat, surface in ((2, "grass", "1GRASS"), (4, "yard", "1CALCADA"), (5, "lot", "1CALCADA"), (6, "water", "1GRASS"), (7, "court", "1CALCADA")):
+        for pre, part in ((surface, reach), ("VIS", ~reach)): m.add((mat, pre, 1, 900 if k == 4 else FAR), up, n, P / 6, T[(kind == k) & part])
+    gx, gz = np.meshgrid(np.arange(x0 - 4000, x1 + 4100, 100.0), np.arange(z0 - 4000, z1 + 4100, 100.0)); h = net["terrain"](np.clip(gx, x0, x1).ravel(), np.clip(gz, z0, z1).ravel()).reshape(gx.shape) - 1.5  # coarse land for the horizon
+    q = np.dstack([gx, h, gz]); c = [v.reshape(-1, 3) for v in (q[1:, :-1], q[1:, 1:], q[:-1, 1:], q[:-1, :-1])]; f = np.cross(c[1] - c[0], c[3] - c[0]); f *= np.sign(f[:, 1:2]); m.quads(("grass", "VIS", 1, (1050, 0)), *c, [v[:, [0, 2]] / 24 for v in c], f / np.linalg.norm(f, axis=1)[:, None])
     e = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
     side = np.tile(kind == 0, 3)
     third = np.r_[T[:, 2], T[:, 0], T[:, 1]]
@@ -402,7 +407,7 @@ def arch(net, G, m):
     for A, B in zip(ring, ring[1:] + ring[:1]):
         n = (A + B)[:-1] / 2 - axis[:-1]; n /= np.linalg.norm(n, axis=1)[:, None]
         v = s[:, None] / 4; o = np.zeros_like(v)
-        m.quads(("concrete", "1WALL", 1, 0), A[:-1], B[:-1], B[1:], A[1:], [np.c_[o, v][:-1], np.c_[o + 1, v][:-1], np.c_[o + 1, v][1:], np.c_[o, v][1:]], n)
+        m.quads(("concrete", "1WALL", 1, 9000), A[:-1], B[:-1], B[1:], A[1:], [np.c_[o, v][:-1], np.c_[o + 1, v][:-1], np.c_[o + 1, v][1:], np.c_[o, v][1:]], n)
     stays = []
     for p, y, w in decks:
         l, R = length(p), right(tangent(p)); k0 = int(np.argmin(np.hypot(*(p - mid).T)))
@@ -425,7 +430,7 @@ def arch(net, G, m):
         z = (B - A) / np.linalg.norm(B - A); f = np.cross(z, [0, 1.0, 0]); f /= np.linalg.norm(f); c = [.09 * (f * np.cos(b) + np.cross(z, f) * np.sin(b)) for b in np.arange(4) * np.pi / 2]
         for i in range(4):
             uv = np.array([[0, 0], [.1, 0], [.1, 1], [0, 1]], float)
-            m.quads(("white", "VIS", 1, 0), *(q_[None] for q_ in (A + c[i], A + c[i - 1], B + c[i - 1], B + c[i])), [x[None] for x in uv], ((c[i] + c[i - 1]) / np.linalg.norm(c[i] + c[i - 1]))[None])
+            m.quads(("white", "VIS", 1, 4000), *(q_[None] for q_ in (A + c[i], A + c[i - 1], B + c[i - 1], B + c[i])), [x[None] for x in uv], ((c[i] + c[i - 1]) / np.linalg.norm(c[i] + c[i - 1]))[None])
     print(f"arch: {len(decks)} decks, {len(stays)} stays, lowest stay over a lane {low:.1f} m")
     return low
 

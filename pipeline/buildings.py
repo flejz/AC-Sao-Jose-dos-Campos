@@ -129,7 +129,7 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
         if P is None: continue
         rng = np.random.default_rng(number % 2 ** 32); c = q.mean(0); h, how = height(number, t, P.area, seen, dsm, rng); stats[how] += 1
         ring = shapely.get_coordinates(P.exterior); gy = G(ring[:, 0], ring[:, 1]); y0 = gy.min() - .6; base = max(gy[np.argmin(reach.query(ring)[0])], gy.max() - .6 * h)  # ground floor level with the street, not with the top of the slope
-        feet.append(P); kind = t.get("building", "yes"); near = reach.query(c)[0] < 130; pre, hide = ("1WALL", 0) if near else ("VIS", 1500 if h > 15 else 800)
+        feet.append(P); kind = t.get("building", "yes"); near = reach.query(c)[0] < 130; pre, hide = "1WALL" if near else "VIS", 1500 if h > 15 else 800
         A, C = ring[:-1], ring[1:]; d = C - A; L = np.hypot(*d.T); ok = L > .05; A, C, d, L = A[ok], C[ok], d[ok], L[ok]; n = np.c_[d[:, 1], np.zeros(len(d)), -d[:, 0]] / L[:, None]
         info.append([P, base, h, number, number in special])  # last: open to the street, no wall in front
         if number in special: continue
@@ -177,9 +177,9 @@ def ring_wall(B, A, C, n, L, y, h, far):
     for s in (1, -1): wall(B, ("slab", "VIS", 1, min(far, 700)), *((A, C) if s > 0 else (C, A)), y, y + h, 0, L / 4, .2, 0, n * s)
 
 
-def from_box(B, mid, d, a, b, y0, y1, far, key="slab"):
+def from_box(B, mid, d, a, b, y0, y1, far, key="slab", pre="VIS"):
     r = np.array([-d[1], d[0]]); q = np.array([mid - d * a - r * b, mid + d * a - r * b, mid + d * a + r * b, mid - d * a + r * b]); C = np.roll(q, -1, 0); e = C - q; L = np.hypot(*e.T); n = np.c_[e[:, 1], np.zeros(4), -e[:, 0]] / L[:, None]
-    wall(B, (key, "VIS", 1, far), q, C, y0, y1, 0, L / 4, (y1 - y0) / 4, 0, n); o = np.zeros((1, 2)); B.add((key, "VIS", 1, far), *(at(q[i:i + 1], y1) for i in range(4)), [o, o + [1, 0], o + 1, o + [0, 1]], np.array([[0, 1.0, 0]]))
+    wall(B, (key, pre, 1, far), q, C, y0, y1, 0, L / 4, (y1 - y0) / 4, 0, n); o = np.zeros((1, 2)); B.add((key, "VIS", 1, far), *(at(q[i:i + 1], y1) for i in range(4)), [o, o + [1, 0], o + 1, o + [0, 1]], np.array([[0, 1.0, 0]]))
 
 
 def fronts(B, pre, hide, A, C, d, L, n, base, which, rng, busy):

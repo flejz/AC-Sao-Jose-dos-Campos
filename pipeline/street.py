@@ -120,20 +120,20 @@ def car_parks(lots, G, road, feet, box, m):
 
 def poles(L, road, m):
     """Concrete poles with cables along one side of the street and lamp arms on both; steel lamp posts on the motorways. Returns the lamps for night lighting."""
-    B = Batch(m); shapely.prepare(road); lamps, spans = [], 0
+    B = Batch(m); shapely.prepare(road); lamps, spans = [], 0; driven = cKDTree(np.vstack([along(l["p"], np.arange(0, length(l["p"])[-1], 1.0))[0][:, :2] for l in L if length(l["p"])[-1] > 1]))  # solid poles keep clear of every lane
     for l in L:
         if l["connector"] or l["right"] is not None or l["road"]["layer"]: continue
         s = length(l["p"])[-1]
         if s < 20: continue
-        fast = l["road"]["rank"] < 2; t = np.arange(12, s - 6, 36 if fast else 34); q, d, r, _ = along(l["p"], t); p = q[:, :2] + r * (edge(l) + (.9 if fast else .62)) if len(t) else np.zeros((0, 2)); ok = ~shapely.contains_xy(road, *p.T) if len(t) else []
+        fast = l["road"]["rank"] < 2; t = np.arange(12, s - 6, 36 if fast else 34); q, d, r, _ = along(l["p"], t); p = q[:, :2] + r * (edge(l) + (.9 if fast else .62)) if len(t) else np.zeros((0, 2)); ok = ~shapely.contains_xy(road, *p.T) & (driven.query(p)[0] > 1.7) if len(t) else []
         grid = not fast and (not l["two_way"] or d[0] @ (.8, .6) > 0) if len(t) else False; last = None
         for i in range(len(t)):
             if not ok[i]: last = None; continue
-            y = q[i, 2]; key = ("metal", "VIS", 1, 450) if fast else ("pole", "1WALL", 1, 0); lamps.append((p[i], d[i], r[i], y))
+            y = q[i, 2]; lamps.append((p[i], d[i], r[i], y))
             if fast:
                 from_box(B, p[i], d[i], .07, .07, y - .3, y + 9, 450, "metal"); from_box(B, p[i] - r[i] * 1.3, d[i], .07, 1.3, y + 8.9, y + 9.02, 450, "metal"); continue
             if grid:
-                from_box(B, p[i], d[i], .15, .13, y - .3, y + 10.2, 500, "pole"); from_box(B, p[i], d[i], .06, 1.05, y + 9.55, y + 9.7, 260, "pole")
+                from_box(B, p[i], d[i], .15, .13, y - .3, y + 10.2, 500, "pole", "1WALL"); from_box(B, p[i], d[i], .06, 1.05, y + 9.55, y + 9.7, 260, "pole")
                 if (i * 7 + l["way"]) % 9 == 3: from_box(B, p[i] + d[i] * .5, d[i], .38, .32, y + 7.4, y + 8.6, 260, "metal")  # transformer
                 if last is not None and np.hypot(*(p[i] - p[last])) < 50:
                     f = np.linspace(0, 1, 5); k = p[last] + (p[i] - p[last]) * f[:, None]; h = q[last, 2] + (y - q[last, 2]) * f + 9.75 - 2.4 * f * (1 - f); n = np.r_[r[i][0], 0, r[i][1]]; spans += 1
@@ -144,7 +144,7 @@ def poles(L, road, m):
                         for sg in (1, -1): B.add(("wires", "VIS", 1, 200), *((C[:-1], C[1:], A[1:], A[:-1]) if sg > 0 else (C[1:], C[:-1], A[:-1], A[1:])), [c(z)[:-1], c(z)[1:], c(0)[1:], c(0)[:-1]] if sg > 0 else [c(z)[1:], c(z)[:-1], c(0)[:-1], c(0)[1:]], np.tile(n * sg, (4, 1)))
                 last = i
             else:
-                from_box(B, p[i], d[i], .08, .08, y - .3, y + 8.6, 400, "pole")
+                from_box(B, p[i], d[i], .08, .08, y - .3, y + 8.6, 400, "pole", "1WALL")
             from_box(B, p[i] - r[i] * 1.1, d[i], .035, 1.1, y + 8.35, y + 8.45, 300, "metal"); from_box(B, p[i] - r[i] * 2.3, d[i], .13, .35, y + 8.35, y + 8.5, 300, "metal")
     B.flush(); print(f"poles: {len(lamps)}, cable spans: {spans}")
     return lamps
@@ -248,12 +248,12 @@ def fences(road, walk, info, lots, G, m):
     A, C, N = a[i] + n[i] * .1, b[i] + n[i] * .1, n[i]; w = np.minimum(1, L[i] / 6); y0, y1 = G(*A.T) + .1, G(*C.T) + .1; e = 1 / 4096; u, v = col / FENCES[0], row / FENCES[1]
     H = np.where(tall, 2.7, 2.2 + (seed % 5) * .1); q = lambda P, y: np.c_[P[:, 0], y, P[:, 1]]; f = lambda x, z: np.c_[np.broadcast_to(x, len(i)), np.broadcast_to(z, len(i))]; nn = np.c_[-N[:, 0], np.zeros(len(i)), -N[:, 1]]
     uv = [f(u + e, v + 1 / FENCES[1] - 2 * e), f(u + w / FENCES[0] - e, v + 1 / FENCES[1] - 2 * e), f(u + w / FENCES[0] - e, v + 2 * e), f(u + e, v + 2 * e)]
-    B.add(("fences", "1WALL", 1, 0), q(A, y0 - .3), q(C, y1 - .3), q(C, y1 + H), q(A, y0 + H), uv, nn); B.add(("fences", "VIS", 1, 250), q(A, y0 - .3), q(C, y1 - .3), q(C, y1 + H), q(A, y0 + H), uv, -nn)
+    B.add(("fences", "1WALL", 1, 250), q(A, y0 - .3), q(C, y1 - .3), q(C, y1 + H), q(A, y0 + H), uv, nn); B.add(("fences", "VIS", 1, 250), q(A, y0 - .3), q(C, y1 - .3), q(C, y1 + H), q(A, y0 + H), uv, -nn)
     # railings on a low wall around the car parks, open every ninth piece for the entrances
     A, C = [np.zeros((0, 2))], [np.zeros((0, 2))]
     for p in lots:
         if p.area > 800:
             r = shapely.get_coordinates(shapely.segmentize(p.exterior.simplify(1), 6.0)); far_ = shapely.distance(shapely.points((r[1:] + r[:-1]) / 2), road); use = (far_ > 1.4) & (far_ < 16) & (np.arange(len(r) - 1) % 9 != 4) & ~shapely.intersects(shapely.linestrings(np.stack([r[:-1], r[1:]], 1)), road); A.append(r[:-1][use]); C.append(r[1:][use])
     A, C = np.vstack(A), np.vstack(C); o = shapely.contains_xy(shapely.box(*area.bounds), *A.T); A, C = A[o], C[o]; D = C - A; w = np.hypot(*D.T); ok = w > .5; A, C, D, w = A[ok], C[ok], D[ok], w[ok]; n = np.c_[D[:, 1], np.zeros(len(D)), -D[:, 0]] / w[:, None]; y0, y1 = G(*A.T) + .1, G(*C.T) + .1; u = 4 / FENCES[0]; v = 3 / FENCES[1]; f = lambda x, z: np.c_[np.broadcast_to(x, len(A)), np.full(len(A), z)]; ww = u + np.minimum(1, w / 6) / FENCES[0] - e; vv = (v + 1 / FENCES[1] - 2 * e, v + 2 * e)
-    for pre, far_, sg in (("1WALL", 0, 1), ("VIS", 250, -1)): B.add(("fences", pre, 1, far_), q(A, y0 - .3), q(C, y1 - .3), q(C, y1 + 1.9), q(A, y0 + 1.9), [f(u + e, vv[0]), f(ww, vv[0]), f(ww, vv[1]), f(u + e, vv[1])], n * sg)
+    for pre, far_, sg in (("1WALL", 250, 1), ("VIS", 250, -1)): B.add(("fences", pre, 1, far_), q(A, y0 - .3), q(C, y1 - .3), q(C, y1 + 1.9), q(A, y0 + 1.9), [f(u + e, vv[0]), f(ww, vv[0]), f(ww, vv[1]), f(u + e, vv[1])], n * sg)
     B.flush(); print(f"front walls: {len(i)} pieces, {L[i].sum() / 1000:.0f} km")
