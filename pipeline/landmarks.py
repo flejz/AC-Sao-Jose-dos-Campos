@@ -506,7 +506,7 @@ def ues(k, P):
 def caixa_dagua(k, P):
     """Bare concrete water tower of Rua Euclides Miragaia: a thick round stem that opens into a wide bowl. The bowl is as wide as mapped, the height is judged from photos."""
     y0, y = k.base(P); q = P.centroid; c = np.array([q.x, q.y]); r = float(np.sqrt(P.area / np.pi))
-    k.cone(c, 3.6, 3.1, y0 - .6, y + 20, "stone", 24); k.cone(c, 3.1, r * .72, y + 20, y + 24, "stone", 32); k.cone(c, r * .72, r, y + 24, y + 27, "stone", 32); k.tube(c, r, y + 27, y + 28.2, "stone", sides=32); k.dome(c, r, y + 28.2, 1.6, "grey")
+    k.cone(c, 3.6, 3.1, y0 - .6, y + 20, "grey", 24); k.cone(c, 3.1, r * .72, y + 20, y + 24, "grey", 32); k.cone(c, r * .72, r, y + 24, y + 27, "grey", 32); k.tube(c, r, y + 27, y + 28.2, "grey", sides=32); k.dome(c, r, y + 28.2, 1.6, "grey")
 
 
 WHAT = {658818434: caixa_dagua, 923857193: presbiteriana, 660796997: igreja_listrada, 658959864: ues, 754032847: terminal, 478141203: biblioteca, 217690611: igreja_crista, 265355733: sao_benedito, 217481072: mural, 238085157: mario_covas, 217478039: vale_sul, 217479895: colinas, 338552105: green_tower, 338552107: tulip, 218661752: centervale, 642606579: flor_do_ype, 255230496: matriz, 255230494: mercado, 238081362: city_hall, 217497122: hospital, 487981079: dimas, 217889410: camara, 316616326: pavilhao}
