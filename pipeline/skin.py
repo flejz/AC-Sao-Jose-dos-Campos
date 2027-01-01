@@ -15,7 +15,7 @@ from scipy.ndimage import gaussian_filter
 import kn5
 from textures import noise
 
-PHOTOS = Path("D:/ac-sjc/tex")
+PHOTOS = Path(os.environ.get("SJC_WORK", "D:/ac-sjc")) / "tex"
 KEPT = PHOTOS.parent / "build/kept"  # finished facade pictures of earlier builds
 SPAN = 60.0  # metres covered by the large stain maps of the ground
 GROUND = {"asphalt": 5, "lot": 6, "walk": 3, "grass": 6, "yard": 6, "plaza": 6, "bike": 6}  # material: metres per texture repeat in the plain model

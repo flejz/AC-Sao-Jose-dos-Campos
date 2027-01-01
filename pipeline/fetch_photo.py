@@ -1,10 +1,10 @@
+"""Satellite photo of the whole map (INPE, CBERS-4A, 2 m, CC BY 4.0), only for overlay.py. One request at a time, or the server blocks. Usage: python pipeline/fetch_photo.py BUILD_DIR DATA_DIR"""
 import os,sys,pickle,time
 os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR',GDAL_HTTP_USERAGENT='map-research/1.0',GDAL_HTTP_TIMEOUT='240',GDAL_HTTP_MAX_RETRY='8',GDAL_HTTP_RETRY_DELAY='15',GDAL_HTTP_MULTIRANGE='SINGLE_GET',CPL_VSIL_CURL_CHUNK_SIZE='1048576',GDAL_CACHEMAX='256')
-sys.path.insert(0,'C:/Users/jaime/code/AC-Sao-Jose-dos-Campos/pipeline')
 import numpy as np,rasterio,network,heights
 from rasterio.warp import transform_bounds; from rasterio.windows import from_bounds,Window
-n=pickle.load(open('D:/ac-sjc/build/v3/routes/heights.pkl','rb')); X=np.vstack([c['xz'] for c in n['chains']]); lo,hi=X.min(0)-1200,X.max(0)+1200; print('map box',lo,hi)
-T='D:/ac-sjc/data/'
+n=pickle.load(open(sys.argv[1]+'/heights.pkl','rb')); X=np.vstack([c['xz'] for c in n['chains']]); lo,hi=X.min(0)-1200,X.max(0)+1200; print('map box',lo,hi)
+T=sys.argv[2]+'/'
 for d,p in (('20251112_201_142','201/142/2025/11'),('20230724_202_142','202/142/2023/7')):
     o=f'{T}inpe_{d}.tif'
     if os.path.exists(o): continue

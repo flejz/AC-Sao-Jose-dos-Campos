@@ -1,5 +1,5 @@
 """Build one landmark alone and render it in seconds: tools/landmark.py NAME [OUT.png]. NAME is a function of pipeline/landmarks.py that uses Kit.place."""
-import subprocess, sys
+import os, subprocess, sys
 from pathlib import Path
 
 import numpy as np
@@ -7,7 +7,7 @@ import shapely
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline")); import detail, landmarks, solids
 
-name = sys.argv[1]; number = next(n for n, f in landmarks.WHAT.items() if f.__name__ == name); P = next(detail.polygon(p) for i, _, t, p in detail.load("D:/ac-sjc/data", "centro")["osm"] if i == number); last = []; view = sys.argv[3] if len(sys.argv) > 3 else 'iso'
+name = sys.argv[1]; number = next(n for n, f in landmarks.WHAT.items() if f.__name__ == name); P = next(detail.polygon(p) for i, _, t, p in detail.load(os.environ.get("SJC_WORK", "D:/ac-sjc") + "/data", "centro")["osm"] if i == number); last = []; view = sys.argv[3] if len(sys.argv) > 3 else 'iso'
 class Flat:
     def query(self, q): q = np.atleast_2d(q); return np.hypot(*(q - P.centroid.coords[0]).T) * .01, None  # no streets here: the longest wall counts as the front
 k = landmarks.Kit(type("B", (), {"add": lambda *a: None})(), type("M", (), {"add": lambda *a: None, "quads": lambda *a: None})(), lambda x, z: np.zeros(len(np.ravel(x))), Flat(), {n: (0, 0, 1, 1) for n in landmarks.SIGNS})
