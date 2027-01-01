@@ -23,6 +23,8 @@ _TM = Transformer.from_crs("EPSG:4326", f"+proj=tmerc +lat_0={LAT0} +lon_0={LON0
 # south, west, north, east
 REGIONS = {"slice": (-23.1960, -45.8930, -23.1690, -45.8310), "routes": (-23.3050, -45.9650, -23.1050, -45.7350),
            "centro": (-23.1925, -45.8985, -23.1700, -45.8720)}  # small area where a new look is proved before the whole city gets it
+# areas modelled in full detail from survey/AREA and detail_AREA.json, and where the cars of each stand at the start (x, z)
+DETAILED = {"centro": (-1184., -1650.)}
 # districts of "routes" where every street is kept whole: the city centre with Vila Adyana and Jardim Esplanada
 DISTRICTS = [(-23.2130, -45.9080, -23.1760, -45.8690)]
 # districts where all roads with traffic are kept, and other streets only near them: Zona Sul
@@ -114,7 +116,7 @@ def load(path, region):
                 ways.append({"id": d["id"], "nodes": r, "road": None, "tags": d["tags"]})
     for q in ways:
         q["road"] = road(q["tags"], assumed)
-        if region == "centro" and q["road"]["kind"] in ("residential", "unclassified"): q["road"]["main"] = True  # here every street carries traffic
+        if region in DETAILED and q["road"]["kind"] in ("residential", "unclassified"): q["road"]["main"] = True  # here every street carries traffic
     if region == "routes":
         ways = _corridor(ways, pos)
     near = cKDTree([pos[k] for q in ways if q["road"]["main"] for k in _dense_nodes(q, pos)]) if any(q["road"]["main"] for q in ways) else None

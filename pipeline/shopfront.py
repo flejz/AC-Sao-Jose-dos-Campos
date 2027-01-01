@@ -34,9 +34,9 @@ def rgb(c): return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
 
 
 @lru_cache(None)
-def survey(area="centro"):
-    f = ROOT / "survey" / area / "fronts.json"
-    return json.loads(f.read_text(encoding="utf8")) if f.exists() else {}
+def survey():
+    """The drawn fronts of every area, by building number."""
+    return {k: v for f in sorted(ROOT.glob("survey/*/fronts.json")) for k, v in json.loads(f.read_text(encoding="utf8")).items()}
 
 
 @lru_cache(None)

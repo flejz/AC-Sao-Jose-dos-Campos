@@ -41,12 +41,13 @@ def tops(H, rng):
     return r[alive], c[alive], h[alive]
 
 
-def mapped(data, box):
+def mapped(data, box, area):
     """Trees seen in photos (survey/AREA/trees.json) and those of OpenStreetMap: place, height or 0, and whether it is a palm."""
     out = {}
-    for f in ("osm_context.json", "centro_osm.json"):
+    for f in ("osm_context.json", f"detail_{area}.json"):
+        if not (data / f).exists(): continue
         d = json.loads((data / f).read_text(encoding="utf8"))
-        for e in d["elements"] if isinstance(d, dict) else d:
+        for e in d.get("elements") or d["osm"] if isinstance(d, dict) else d:
             t = e.get("tags", {})
             if t.get("natural") == "tree" and "lat" in e:
                 try: h = float(t.get("height", "0").split()[0])
@@ -103,7 +104,7 @@ if __name__ == "__main__":
     t0 = time.time(); data, out = map(Path, sys.argv[1:3]); rng = np.random.default_rng(5); net = pickle.load(open(out / "heights.pkl", "rb")); settle(net); G = Ground(net); scene = pickle.load(open(out / "scene.pkl", "rb")); road, walk, _ = pickle.load(open(out / "shapes.pkl", "rb"))[1]
     b = road.bounds; box = [float(np.floor(b[0] - 150)), float(np.floor(b[1] - 150)), float(np.ceil(b[2] + 150)), float(np.ceil(b[3] + 150))]; H = canopy(data, box); cell = lambda x, z: (np.clip((z - box[1]).astype(int), 0, H.shape[0] - 1), np.clip((x - box[0]).astype(int), 0, H.shape[1] - 1))
     feet = [shapely.make_valid(shapely.Polygon(q)) for _, t, q in mesh.footprints(data, net, np.vstack([c["xz"] for c in net["chains"]])) if "building" in t]; bad = obstacles(data, net, scene, road, feet)
-    things = furniture(out, G); bad["street furniture"] = list(shapely.buffer(shapely.points(things), .45)); M = mapped(data, box); r, c, h = tops(H, rng); T = np.c_[c + box[0] + .5, r + box[1] + .5]
+    things = furniture(out, G); bad["street furniture"] = list(shapely.buffer(shapely.points(things), .45)); M = mapped(data, box, net["region"]); r, c, h = tops(H, rng); T = np.c_[c + box[0] + .5, r + box[1] + .5]
     seen = maximum_filter(H, 5)[cell(M[:, 0], M[:, 1])]; mh = np.where(M[:, 2] > 0, M[:, 2], np.where(seen > LOW, seen, rng.uniform(4, 6, len(M))))
     free = cKDTree(M[:, :2]).query(T)[0] > 1.2 + .22 * h if len(M) else np.ones(len(T), bool)  # a mapped tree owns the crown above it
     P = np.vstack([M[:, :2], T[free]]); h = np.r_[mh, h[free]]; palm = np.r_[M[:, 3] > 0, np.zeros(free.sum(), bool)]; first = np.arange(len(P)) < len(M)

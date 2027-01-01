@@ -230,8 +230,8 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     T = Delaunay(P).simplices
     mid = P[T].mean(1)
     kind = np.where(shapely.contains_xy(road, *mid.T), 0, np.where(shapely.contains_xy(walk, *mid.T), 1, 2))
-    kind[(kind == 2) & (cKDTree(built).query(mid)[0] < (14 if net["region"] == "centro" else 8))] = 4
-    if net["region"] == "centro": kind[(kind > 1) & (cKDTree(built).query(mid)[0] < 14) & (cKDTree(ring_points(road, 2.0)).query(mid)[0] < 10)] = 1  # in the centre the footway reaches the walls
+    kind[(kind == 2) & (cKDTree(built).query(mid)[0] < (14 if net["region"] in network.DETAILED else 8))] = 4
+    if net["region"] in network.DETAILED: kind[(kind > 1) & (cKDTree(built).query(mid)[0] < 14) & (cKDTree(ring_points(road, 2.0)).query(mid)[0] < 10)] = 1  # in the centre the footway reaches the walls
     at_, p_ = shapely.STRtree(shapely.points(mid)).query([p for _, p in special], predicate="contains")[::-1]
     land = kind[at_] >= 2; kind[at_[land]] = np.array([k for k, _ in special])[p_[land]]
     y = G(P[:, 0], P[:, 1])
@@ -512,10 +512,10 @@ if __name__ == "__main__":
         road, walk = (shapely.clip_by_rect(g, *box_) for g in (road, walk))
     main_pts = thin(np.vstack([l["p"][:, :2] for l in L if not l["connector"]]), 6)
     avenue = thin(np.vstack([l["p"][:, :2] for l in L if not l["connector"] and 1.9 < l["road"]["rank"] < 4.6]), 5)
-    if net["region"] == "centro": avenue = np.vstack([avenue, detail.shopping(str(data), net)])
+    if net["region"] in network.DETAILED: avenue = np.vstack([avenue, detail.shopping(str(data), net)])
     lots = [p for k, p in areas(data) if k == 5]; special = areas(data) + detail.areas(str(data), net["region"])
     known = survey.facts("buildings"); houses = [(n, survey.apply(t, known.get(str(n))), q) for n, t, q in footprints(data, net, main_pts)]; houses = [h for h in houses if "building" in h[1]]  # a survey can say that a mapped building is not one
-    if net["region"] == "centro":
+    if net["region"] in network.DETAILED:
         look = [(q.mean(0), t) for _, t, q in houses if t.get("facade")]; buildings.LOOKS[:] = [np.array([p for p, _ in look]), [t for _, t in look], np.array([int(t.get("building:levels", 2)) for _, t in look])]
     if len(sys.argv) > 4: houses = [h for h in houses if box_[0] < h[2][0, 0] < box_[2] and box_[1] < h[2][0, 1] < box_[3]]
     models = {k: Model(k) for k in {"land": ("ground", "structures"), "city": ("city", "furniture")}.get(part, ("ground", "structures", "city", "furniture"))}
@@ -523,7 +523,7 @@ if __name__ == "__main__":
         ground_mesh(net, G, road, walk, lg["turns"], models["ground"], box_, thin(np.vstack([(q[:-1] + (q[1:] - q[:-1]) * f) for _, _, q in houses for f in (0, .5)]), 3), special)
         zebras = detail.crossings(str(data), net["region"], net); markings(L, models["ground"], bool(zebras)); street.zebras(zebras, G, models["ground"])
         bridges(net, G, road, deck, models["structures"])
-    n = spawns(L, models.get("ground", Model("unused")), np.array([-1184.0, -1650.0] if net["region"] == "centro" else [-1080.0, -2850.0]))
+    n = spawns(L, models.get("ground", Model("unused")), np.array(network.DETAILED.get(net["region"], (-1080.0, -2850.0))))
     if part != "land":
         raw = heights.Terrain.load(data, *np.meshgrid(np.arange(box_[0], box_[2], 15), np.arange(box_[1], box_[3], 15))) - heights.DATUM
         dsm = lambda x, z: raw[np.clip((z - box_[1]) / 15, 0, raw.shape[0] - 1).astype(int), np.clip((x - box_[0]) / 15, 0, raw.shape[1] - 1).astype(int)] - net["terrain"](x, z)
@@ -532,8 +532,8 @@ if __name__ == "__main__":
         sheets = landmarks.build(info, G, main_pts, buildings.Batch(city), city)
         arch(net, G, city)
         street.fences(road, walk, info, lots, G, city)
-        street.car_parks(lots, G, road, feet, box_, items, landmarks.Kit(None, items, G, None, {}) if net["region"] == "centro" else None)
-        street.road_paint(L, walk, items, net["region"] != "centro"); zebra = detail.crossings(str(data), net["region"], net); kit = landmarks.Kit(None, items, G, None, {}) if zebra else None; street.parked(L, zebra, items, kit); props.furniture(kit, str(data), net, G, road, zebra); found = roadside.build(kit, L, str(data), net, G, road, items) if kit else {}
+        street.car_parks(lots, G, road, feet, box_, items, landmarks.Kit(None, items, G, None, {}) if net["region"] in network.DETAILED else None)
+        street.road_paint(L, walk, items, net["region"] not in network.DETAILED); zebra = detail.crossings(str(data), net["region"], net); kit = landmarks.Kit(None, items, G, None, {}) if zebra else None; street.parked(L, zebra, items, kit); props.furniture(kit, str(data), net, G, road, zebra); found = roadside.build(kit, L, str(data), net, G, road, items) if kit else {}
         divider(net, G, road, items)
         lamps = street.poles(L, road, items, detail.points(str(data), net["region"], "object--support--utility-pole"))
         sheets |= found; sheets["cars"] = street.car_sheet(); sheets |= fronts.sheets() | fronts.shopfront.sheets()
