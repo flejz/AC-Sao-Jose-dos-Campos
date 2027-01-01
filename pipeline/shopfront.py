@@ -31,6 +31,7 @@ FONTS = {"bold": "arialbd", "black": "ariblk", "plain": "arial", "italic": "aria
 KEPT = Path(os.environ.get("SJC_WORK", "D:/ac-sjc")) / "build/kept/fronts"; CODE = "".join((Path(__file__).parent / f"{n}.py").read_text(encoding="utf8") for n in ("facades", "logos"))
 ROAD = [None]  # the carriageway of the map being built
 _sheets, _shelves, _used = [], [], []  # pictures so far; rows as [sheet, x, y, height]; [height in use, part of town] of every sheet
+_last = [None]  # the part of town of the last picture
 _block = [None]  # part of town being built, as large as one piece of the model: a sheet used in one piece only is drawn in one go
 
 
@@ -51,10 +52,18 @@ def logo(name, ink=None):
     return i
 
 
+class Packed:
+    """A sheet of a part of town that is finished, as a PNG: a tenth of its 64 MB, and there are well over a hundred."""
+    def __init__(self, img): b = io.BytesIO(); img.save(b, "png", compress_level=1); self.png, self.height, self.size = b.getvalue(), img.height, img.size
+    def open(self): return Image.open(io.BytesIO(self.png)).copy()
+    def __array__(self, dtype=None, copy=None): return np.asarray(self.open(), dtype)
+
+
 def place(img):
     """Put a picture on a sheet; returns the sheet number and its corner. The fourth channel marks glass, which reflects."""
     if img.mode == "RGB": img = img.convert("RGBA"); img.putalpha(0)
     w, h = img.width + 2 * GAP, img.height + 2 * GAP; assert w <= SHEET and h <= SHEET, f"wall picture of {img.size} is too large"
+    if _last[0] != _block[0]: _last[0] = _block[0]; _sheets[:] = [Packed(s) if _used[n][1] != _block[0] and not isinstance(s, Packed) else s.open() if _used[n][1] == _block[0] and isinstance(s, Packed) else s for n, s in enumerate(_sheets)]
     fits = [s for s in _shelves if _used[s[0]][1] == _block[0] and s[1] + w <= SHEET and h <= s[3] <= h * 1.35]
     if fits: s = min(fits, key=lambda s: s[3])
     else:
@@ -272,7 +281,7 @@ def behind(spec, A, C, n):
 def build(B, spec, A, C, n, base, hide, seed=0):
     """Add one wall that runs from A to C, A being on the right for someone in front of it. n: (x, z) pointing to the street."""
     if spec.get("part"): a, b = spec["part"]; u = (A - C) / np.hypot(*(A - C)); A, C = C + u * b + n * .04, C + u * a + n * .04
-    spec = behind(spec, A, C, n); L = float(np.hypot(*(C - A))); H = spec["h"]; img, X, Y, D, items = kept(spec, round(L, 3), H, seed); fine = .5 if H > 14 or not any(k["k"] in ("text", "logo", "shop") for k in items) else 1; fit = min(fine, (SHEET - 2 * GAP) / img.width); img = img if fit == 1 else shrunk(img, max(2, int(img.width * fit)), max(2, int(img.height * fine)))  # towers, houses and side walls have little to read: half the pixels; a wall over 42 m gets fewer along it
+    spec = behind(spec, A, C, n); L = float(np.hypot(*(C - A))); H = spec["h"]; img, X, Y, D, items = kept(spec, round(L, 3), H, seed); fine = .25 if not items else .5 if H > 14 or not any(k["k"] in ("text", "logo", "shop") for k in items) else 1; fit = min(fine, (SHEET - 2 * GAP) / img.width); img = img if fit == 1 else shrunk(img, max(2, int(img.width * fit)), max(2, int(img.height * fine)))  # towers, houses and side walls have little to read: half the pixels; a wall over 42 m gets fewer along it
     number, px, py = place(img); key = (f"surveyed_f{number}", "VIS", 1, hide); along = (A - C) / L
     P = lambda x, y, o: np.stack([C[0] + along[0] * x + n[0] * o, base + y, C[1] + along[1] * x + n[1] * o], -1).reshape(-1, 3); uv = lambda x, y: np.stack([(px + np.clip(x * PX * fit, .5, img.width - .5)) / SHEET, (py + np.clip((H - y) * PX * fine, .5, img.height - .5)) / SHEET], -1).reshape(-1, 2)
     face = lambda v: np.array([[v[0], v[1], v[2]]], float); a1 = lambda *v: tuple(np.array([float(k)]) for k in v)

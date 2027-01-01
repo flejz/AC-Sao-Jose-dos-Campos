@@ -67,6 +67,7 @@ class Model:
             lo_, hi_ = lod if isinstance(lod, tuple) else (0, lod or DRAW.get(mat, DRAW.get(prefix, FAR)))
             if not lo_: hi_ = 250 if hi_ <= 300 else 800 if hi_ <= 1000 else 1500 if hi_ <= 1600 else hi_
             if hi_ == 800 and mat.startswith(("surveyed", "slab", "walls", "shops", "towers")): hi_ = 1500  # whole buildings share one distance
+            if mat.startswith("sig_"): hi_ = 450  # six lamps, each a material of its own
             if mat in FLAT and prefix == "VIS" and hi_ >= 800: hi_ = 30000  # land is seen from any distance
             if prefix == "1WALL" and shown:  # what is seen and what is hit are separate: together with the other visible parts it costs one drawing call less, and nothing hidden is drawn
                 packed["solid", "1WALL", 0, (0, FAR)] += parts; prefix = "VIS"
@@ -80,7 +81,7 @@ class Model:
             T[flip] = T[flip][:, ::-1]
             T = T[np.linalg.norm(g, axis=1) > 1e-5]
             mid = V[T].mean(1)
-            size = 1e6 if hi_ >= 30000 else TILE * 4 if mat in FLAT and prefix == "VIS" else TILE * 2 if hi_ >= 800 and not lo_ else TILE  # the game measures to the middle of a piece, so every distance grows by the reach of one
+            size = 1e6 if hi_ >= 30000 else TILE * 4 if mat in FLAT and prefix == "VIS" else TILE * 2 if (hi_ >= 800 or mat.startswith("sig_")) and not lo_ else TILE  # the game measures to the middle of a piece, so every distance grows by the reach of one
             if 0 < lo_ < 1000: lo_ += size * .7
             if hi_: hi_ += size * .7
             cell = np.floor(mid[:, [0, 2]] / size).astype(int)
