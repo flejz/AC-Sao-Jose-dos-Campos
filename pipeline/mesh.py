@@ -386,6 +386,7 @@ def box(m, key, at, d, along, across, y0, y1):
 
 
 def markings(L, m, real):
+    """Lines of the lanes. real: the mapped zebra crossings; without them one is drawn at every traffic light."""
     for l in L:
         if l["connector"]:
             continue
@@ -416,7 +417,8 @@ def markings(L, m, real):
                 c = [q[:2] + d * e + r * (off + f) for e, f in ((a, -half), (b, -half), (b, half), (a, half))]
                 c = [np.array([[v[0], q[2] + .02, v[1]]]) for v in c]
                 m.quads(("white", "VIS", 1, 300), *c, [np.array([[0, 0]]), np.array([[1, 0]]), np.array([[1, 1.]]), np.array([[0, 1.]])])
-            bar(-.4, 0, 0, w)
+            back = min([0] + [v - 3.4 for c, e, _ in real if abs(e @ d) > .7 and abs((c - q[:2]) @ r) < 12 and -12 < (v := (c - q[:2]) @ d) < 3.4])  # the line stays 1.6 m before a zebra
+            bar(back - .4, back, 0, w)
             for off in np.arange(-w + .3, w, .8) if not real else ():  # real: crossings are drawn where they are mapped
                 bar(.8, 3.6, off, .2)
 
@@ -546,7 +548,7 @@ if __name__ == "__main__":
     models = {k: Model(k) for k in {"land": ("ground", "structures"), "city": ("city", "furniture")}.get(part, ("ground", "structures", "city", "furniture"))}
     if part != "city":
         ground_mesh(net, G, road, walk, lg["turns"], models["ground"], box_, thin(np.vstack([(q[:-1] + (q[1:] - q[:-1]) * f) for _, _, q in houses for f in (0, .5)]), 3), special)
-        zebras = detail.crossings(str(data), net["region"], net); markings(L, models["ground"], bool(zebras)); street.zebras(zebras, G, models["ground"])
+        zebras = detail.crossings(str(data), net["region"], net); markings(L, models["ground"], zebras); street.zebras(zebras, G, models["ground"])
         bridges(net, G, road, deck, models["structures"])
     n = spawns(L, models.get("ground", Model("unused")), np.array(network.DETAILED.get(net["region"], (-1080.0, -2850.0))))
     if part != "land":
