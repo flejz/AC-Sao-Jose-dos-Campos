@@ -3,7 +3,7 @@
 Usage: blender -b --factory-startup -P pipeline/render.py -- MODELS_DIR OUT_PREFIX "x,y,z,dx,dz[,pitch[,vertical fov]]" ...
 Trees are read from the list and the tree files the game gets, when the variable TREES names that list.
 """
-import math, os, sys, tempfile
+import atexit, math, os, shutil, sys, tempfile
 from pathlib import Path
 import bpy, mathutils
 import numpy as np
@@ -12,7 +12,7 @@ import kn5, treefile
 src, prefix, *cams = sys.argv[sys.argv.index("--") + 1:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 shown = []; views = [list(map(float, c.split(","))) for c in cams]
-tmp = Path(tempfile.mkdtemp())
+tmp = Path(tempfile.mkdtemp()); atexit.register(shutil.rmtree, tmp, ignore_errors=True)  # a gigabyte of pictures each time
 for f in Path(src).glob("*.kn5"):
     m = kn5.loads(f.read_bytes()); mats = []
     for _, n, d in m["textures"]: (tmp / n).write_bytes(d)
