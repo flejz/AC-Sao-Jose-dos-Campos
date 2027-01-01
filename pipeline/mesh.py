@@ -107,6 +107,12 @@ class Model:
         return kn5.dumps(skin.skin({"version": 5, "extra": None, "textures": [(1, i, everything[i]) for i in sorted(images)], "materials": materials, "root": root}))
 
 
+def corners(road, near, paths):
+    """What to pave so that kerbs get a radius at the junctions `near`. The strip between two carriageways is no corner: only its tips are closed, and the `paths` of turning vehicles stay paved."""
+    fill = road.buffer(5).buffer(-5).intersection(near).difference(road); wide = shapely.union_all([p for p in shapely.get_parts(fill) if p.area > 25])
+    return fill.difference(wide).union(road.buffer(1.5).buffer(-1.5).union(paths).intersection(wide))
+
+
 def polygons(net, turns, lanes):
     """Road area on the ground, footways beside city roads, and bridge outlines."""
     city, fast, deck = [], [], []
@@ -136,8 +142,8 @@ def polygons(net, turns, lanes):
     near = [e.buffer(9).difference(shapely.union_all([g for g in city + fast if 1 < g.distance(e) < 12]).buffer(2.6)) for e in landing]  # but not the street that passes below
     landed = shapely.union_all(deck).intersection(shapely.union_all(near))  # where a bridge meets the ground: asphalt, no kerb or grass across it
     road = shapely.union_all(city + fast + loops + [landed])
-    rounded = road.buffer(5).buffer(-5).intersection(shapely.union_all(around))  # corners get a kerb radius
-    road = shapely.union_all([road, rounded]).buffer(0.02).simplify(0.05)
+    paths = [LineString(l["p"][:, :2]).buffer(1.35, cap_style="flat") for l in lanes if l["connector"] and not l["road"]["layer"]]
+    road = shapely.union_all([road, corners(road, shapely.union_all(around), shapely.union_all(paths))]).buffer(0.02).simplify(0.05)
     road = shapely.union_all([p if p.area > 4 else Polygon() for p in shapely.get_parts(road)])
     road = shapely.union_all([Polygon(p.exterior, [h for h in p.interiors if Polygon(h).area > 6]) for p in shapely.get_parts(road) if not p.is_empty])
     walk = shapely.union_all(city).buffer(2.6).difference(shapely.union_all(fast).buffer(1.5)).difference(road)
@@ -220,7 +226,8 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     strips = [("bike", p) for k, p in special if k == 9] + [("grass", shapely.Polygon(o["within"]).intersection(road.buffer(o["width"]))) for o in survey.things("verges")]; special = [q for q in special if q[0] != 9]
     decks, tunnels = list(spans(net, False)), list(spans(net, True))
     rims = [LineString(p).buffer(h + e, cap_style="flat") for runs, e in ((decks, 1.0), (tunnels, 0.3)) for p, _, h in runs]
-    edge = thin(np.vstack([ring_points(road, 2.5), ring_points(walk, 5.0)] + [ring_points(r, 2.5) for r in rims]), 0.25)
+    slim = road.buffer(1.6).buffer(-1.6).difference(road).buffer(.3); shapely.prepare(slim); fine = ring_points(road, .7); fine = fine[shapely.contains_xy(slim, *fine.T)]  # a thin median needs points close together, or its kerb jumps across
+    edge = thin(np.vstack([ring_points(road, 2.5), fine, ring_points(walk, 5.0)] + [ring_points(r, 2.5) for r in rims]), 0.25)
     shore = thin(np.vstack([ring_points(p, 4.0 if p.area > 400 else 2.0) for _, p in special]), 1.2)
     rails = []
     for c in net["chains"]:
@@ -516,7 +523,7 @@ if __name__ == "__main__":
     G = Ground(net)
     xz = np.vstack([c["xz"] for c in net["chains"]])
     box_ = (*(xz.min(0) - 500), *(xz.max(0) + 500))
-    stamp = hashlib.md5(b"".join([inspect.getsource(polygons).encode(), (out / "heights.pkl").read_bytes(), (out / "lanes.pkl").read_bytes()])).hexdigest(); kept = out / "shapes.pkl"
+    stamp = hashlib.md5(b"".join([(inspect.getsource(polygons) + inspect.getsource(corners)).encode(), (out / "heights.pkl").read_bytes(), (out / "lanes.pkl").read_bytes()])).hexdigest(); kept = out / "shapes.pkl"
     was, shapes = pickle.load(open(kept, "rb")) if kept.exists() else (None, None)
     if was != stamp:
         shapes = polygons(net, lg["turns"], L)
