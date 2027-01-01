@@ -1,0 +1,22 @@
+[
+ {"name": "mario_covas", "x": -1215.7, "z": -1742.9, "heading": 108.8, "pitch": 0.141, "fov": 60},
+ {"name": "shopping_centro", "x": -1156.9, "z": -1754.4, "heading": 123.9, "pitch": 0.141, "fov": 60},
+ {"name": "mercado", "x": -1155.0, "z": -2177.5, "heading": 143.1, "pitch": 0.141, "fov": 60},
+ {"name": "matriz", "x": -1357.9, "z": -2152.3, "heading": 49.8, "pitch": 0.141, "fov": 60},
+ {"name": "sao_benedito", "x": -1193.2, "z": -1561.4, "heading": 215.0, "pitch": 0.141, "fov": 60},
+ {"name": "pavilhao", "x": -1369.3, "z": -2911.4, "heading": 52.9, "pitch": 0.141, "fov": 60},
+ {"name": "biblioteca", "x": -1265.9, "z": -2056.7, "heading": 97.0, "pitch": 0.141, "fov": 60},
+ {"name": "ues", "x": -1376.6, "z": -1475.8, "heading": 79.1, "pitch": 0.141, "fov": 60},
+ {"name": "igreja_listrada", "x": -604.1, "z": -2191.5, "heading": 97.6, "pitch": 0.141, "fov": 60},
+ {"name": "terminal", "x": -1384.4, "z": -2284.3, "heading": 143.4, "pitch": 0.141, "fov": 60},
+ {"name": "presbiteriana", "x": -895.5, "z": -2132.9, "heading": 110.7, "pitch": 0.141, "fov": 60},
+ {"name": "mural", "x": -1128, "z": -1758, "heading": 108, "pitch": 0.249, "fov": 60},
+ {"name": "city_hall", "x": -342, "z": -1625, "heading": 0, "pitch": 0.176, "fov": 60},
+ {"name": "water_tower", "x": -1650, "z": -880, "heading": 262, "pitch": 0.249, "fov": 60},
+ {"name": "hotel_dan_inn", "x": -1126.9, "z": -1282.7, "heading": 40, "pitch": 0.466, "fov": 60},
+ {"name": "quinze", "x": -1239.7, "z": -1999.8, "heading": 312, "pitch": 0.105, "fov": 60},
+ {"name": "quinze_sorria", "x": -1239.7, "z": -1999.8, "heading": 42, "pitch": 0.105, "fov": 60},
+ {"name": "domingues_oyo", "x": -1459.2, "z": -1055.7, "heading": 268, "pitch": 0.105, "fov": 60},
+ {"name": "nelson_davila", "x": -1129.1, "z": -1294.5, "heading": 290, "pitch": 0.105, "fov": 60},
+ {"name": "mapfre", "x": -1106.4, "z": -1140.3, "heading": 304, "pitch": 0.105, "fov": 60}
+]

@@ -10,7 +10,9 @@ if do in ("lua", "cams"):
     sys.path.insert(0, str(Path(__file__).parent.parent / "pipeline"))
     ch = pickle.load(open(sys.argv[4], "rb"))["chains"]
     P = np.vstack([np.c_[c["xz"], c["y"]] for c in ch]); D = np.vstack([np.gradient(c["xz"], axis=0) for c in ch]); D /= np.maximum(np.hypot(*D.T), 1e-9)[:, None]
+    if any("photo" not in b for b in book): import surface; net = pickle.load(open(sys.argv[4], "rb")); surface.settle(net); G = surface.Ground(net)
     for b in book:
+        if "photo" not in b: b["y"] = round(float(G([b["x"]], [b["z"]])[0]) + b.get("up", 1.7), 2); continue  # chosen by hand: stay exactly there
         d = np.hypot(P[:, 0] - b["x"], P[:, 1] - b["z"]); a = math.radians(b["heading"])
         d = d + 40 * (np.abs(D @ (math.sin(a), -math.cos(a))) < .85); k = d.argmin()  # positions of photos are up to 15 m off: stand on the street that runs the way the camera looks
         assert d[k] < 25, f"no road near {b}"; off = (b["x"] - P[k, 0]) * -D[k, 1] + (b["z"] - P[k, 1]) * D[k, 0]; keep = max(-3, min(3, off)) - off
