@@ -59,7 +59,7 @@ print(len(good),'photos along it,',len(pick),'picked: forward',sum(i['fw'] is Tr
 for n in range(0,len(pick),4):
     O=Image.new('RGB',(2*W,2*H))
     for j,(i,f) in enumerate(zip(pick[n:n+4],files[n:n+4])):
-        m=Image.open(f).convert('RGB'); m=m.resize((W,min(H,int(W*m.height/m.width)))); d=ImageDraw.Draw(m)
+        m=photos.bright(Image.open(f).convert('RGB')); m=m.resize((W,min(H,int(W*m.height/m.width)))); d=ImageDraw.Draw(m)
         for side,s0,b,L,to,A,E in rows:
             c=(A+E)/2; g=float(Gd(*c[:,None])[0]); q,z=project(i,np.array([[A[0],g,A[1]],[E[0],g,E[1]],[A[0],g+4,A[1]],[E[0],g+4,E[1]],[c[0],g+4,c[1]]]))
             if (z<2).any() or np.hypot(*(c-i['p']))>48: continue

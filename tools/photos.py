@@ -30,6 +30,11 @@ def api(path, **k):
     raise SystemExit(f"Mapillary {path}: {err}")
 
 
+def bright(m):
+    """A photo taken against the light, lifted so that its signs can be read."""
+    v = np.asarray(m.convert("L")).mean(); return m if v > 85 else m.point([min(255, int(255 * (j / 255) ** .6)) for j in range(256)] * 3)
+
+
 def near(x, z, r):
     """Photos around a point, at their GPS position moved on by the lag of the camera."""
     x0, z0, r0 = x, z, r; r = r + 45

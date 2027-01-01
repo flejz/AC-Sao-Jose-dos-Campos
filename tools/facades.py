@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
 import photos
-from photos import ROOT, TILT, WORK, fetch, near
+from photos import ROOT, TILT, WORK, fetch, near, bright
 import detail, surface, survey
 
 area = sys.argv[1]; only = {int(i) for i in sys.argv[3].split(",")} if sys.argv[2] == "ids" else None
@@ -82,7 +82,7 @@ order = sorted(found, key=lambda b: (round(math.atan2(*(np.array(B[b].centroid.c
 for s in range(0, len(order), 12):
     S = Image.new("RGB", (4 * W, 3 * H)); g = ImageDraw.Draw(S)
     for n, b in enumerate(order[s:s + 12]):
-        _, i, q, L = found[b]; m = Image.open(files[b]).convert("RGB"); w, h = m.size; pad = max(np.ptp(q[:, 0]) * .25, .04); box = [max(0, q[:, 0].min() - pad), max(0, min(q[:, 1].min() - .06, .75)), min(1, q[:, 0].max() + pad), min(1, max(q[:, 1].max() + .05, .3))]
+        _, i, q, L = found[b]; m = bright(Image.open(files[b]).convert("RGB")); w, h = m.size; pad = max(np.ptp(q[:, 0]) * .25, .04); box = [max(0, q[:, 0].min() - pad), max(0, min(q[:, 1].min() - .06, .75)), min(1, q[:, 0].max() + pad), min(1, max(q[:, 1].max() + .05, .3))]
         d = ImageDraw.Draw(m); d.polygon([tuple(v * (w, h)) for v in q], outline="yellow", width=3); c = m.crop([int(box[0] * w), int(box[1] * h), max(int(box[2] * w), int(box[0] * w) + 9), max(int(box[3] * h), int(box[1] * h) + 9)]); k = min((W - 4) / c.width, (H - 18) / c.height); c = c.resize((max(1, int(c.width * k)), max(1, int(c.height * k))))
         x, y = n % 4 * W, n // 4 * H; S.paste(c, (x, y + 15)); g.text((x + 3, y + 1), f"{b}  front {L:.0f} m  {tags[b].get('name', '')[:28]}".encode("latin1", "replace").decode("latin1"), fill="yellow")
     f = WORK / f"photos/facades_{name}_{s // 12 + 1}.jpg"; S.save(f, quality=88); print(f)
