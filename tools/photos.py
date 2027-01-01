@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "pipeline")); import network
 BACK = Transformer.from_crs(network._TM.target_crs, "EPSG:4326", always_xy=True)
 # "geometry" is the camera's own GPS: 2-3 m from the street here, while Mapillary's computed positions are up to 10 m off
 FIELDS = "id,captured_at,geometry,computed_compass_angle,camera_parameters,camera_type,width,height,creator,quality_score,sequence"
-LAG = {"yaf1": 2.7}  # seconds by which the GPS of a camera runs behind its pictures, measured on shop fronts whose place is known
+LAG = {"yaf1": 3.7}  # seconds by which the GPS of a camera runs behind its pictures, measured on shop fronts whose place is known
 
 
 def api(path, **k):

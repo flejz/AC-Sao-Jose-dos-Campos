@@ -3,7 +3,7 @@
 Usage: python -X utf8 tools/street_photos.py AREA "STREET" TAG [METRES BETWEEN PHOTOS] [PIECE]   writes WORK/photos/strip_TAG_N.jpg, or strip_TAG_PIECE_N.jpg
 
 Each line gives the side, the metres along the street where the wall starts and ends, the building, its width and the way it faces. Photos that look sideways come last, on their own sheets; their compass is often wrong, so trust the order of the shops there.
-The numbers can be up to 9 m off along the street: count the shops and use house numbers. If WORK/drafts/names.json exists (see street_names.py), names of places nearby are listed too.
+The numbers can still be up to 6 m off along the street: count the shops and use house numbers. If WORK/drafts/names.json exists (see street_names.py), names of places nearby are listed too.
 """
 import glob,json,math,os,pickle,sys,time
 from pathlib import Path
