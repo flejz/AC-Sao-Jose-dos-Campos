@@ -5639,12 +5639,14 @@
   "facade": "windows",
   "building:colour": "#ddd2ac",
   "shop:front": "glass",
-  "sign:back": "#c02030",
+  "sign:back": "#c01c30",
   "_photo": "514800386879707",
   "_at": [
    -666.5,
    -1551.2
-  ]
+  ],
+  "sign": "poupacred",
+  "sign:colour": "#ffffff"
  },
  "472951183": {
   "building:levels": "1",
@@ -5666,7 +5668,10 @@
   "_at": [
    -715.9,
    -1529.6
-  ]
+  ],
+  "sign": "100 Tintas",
+  "sign:back": "#d8d4c0",
+  "sign:colour": "#33332e"
  },
  "2959171633": {
   "building:levels": "3",
