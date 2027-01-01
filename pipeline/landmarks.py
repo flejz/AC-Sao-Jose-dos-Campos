@@ -4,7 +4,7 @@ import shapely
 from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
-import aranha, detail, grounds, network, places, solids
+import aranha, detail, grounds, network, places, solids, stations
 from scipy.spatial import Delaunay
 
 from buildings import at, cap, from_box, wall
@@ -12,9 +12,10 @@ from facades import font, png, sign_sheet, window, worn, write
 
 N, C = 8, 256  # cells per side of the painted sheet, pixels per cell
 COLOURS = dict(white=(238, 238, 234), cream=(240, 226, 190), ochre=(228, 178, 98), peach=(222, 176, 140), blue=(24, 112, 200), navy=(34, 60, 92), dark=(48, 48, 50), red=(200, 34, 40), grey=(176, 178, 180), lightblue=(176, 204, 226), slate=(70, 84, 128), yellow=(238, 204, 110),
-               orange=(226, 120, 40), green=(34, 92, 66), steel=(200, 204, 208), brick=(150, 84, 62), stone=(206, 190, 160), glass=(40, 58, 74), clay=(178, 92, 60), gold=(250, 206, 40), apricot=(218, 152, 96), paleblue=(186, 210, 232), teal=(70, 160, 158), lime=(178, 196, 66), mint=(176, 208, 156), timber=(126, 92, 54), olive=(172, 158, 92), oxblood=(104, 42, 36), ivory=(232, 226, 204), rose=(168, 134, 126), slab_dark=(92, 92, 96), blue_deep=(36, 66, 138), moss=(112, 126, 108))
-CELLS = {k: i for i, k in enumerate(("tower_stripe", "tower_glass", "deck", "arch", "gate", "church", "door", "city_hall", "hotel", "bands", "mall_glass", "round", "office", "shopfront", "belfry", "ward", "mural", "facets", "coronel_sign", "coronel_wall", "coronel_door", "coronel_hatch", "coronel_canopy"))}
+               orange=(226, 120, 40), green=(34, 92, 66), steel=(200, 204, 208), brick=(150, 84, 62), stone=(206, 190, 160), glass=(40, 58, 74), clay=(178, 92, 60), gold=(250, 206, 40), apricot=(218, 152, 96), paleblue=(186, 210, 232), teal=(70, 160, 158), lime=(178, 196, 66), mint=(176, 208, 156), timber=(126, 92, 54), olive=(172, 158, 92), oxblood=(104, 42, 36), ivory=(232, 226, 204), rose=(168, 134, 126), slab_dark=(92, 92, 96), blue_deep=(36, 66, 138), moss=(112, 126, 108), moss_dark=(30, 58, 56))
+CELLS = {k: i for i, k in enumerate(("tower_stripe", "tower_glass", "deck", "arch", "gate", "church", "door", "city_hall", "hotel", "bands", "mall_glass", "round", "office", "shopfront", "belfry", "ward", "mural", "facets", "coronel_sign", "coronel_wall", "coronel_door", "coronel_hatch", "coronel_canopy", "prices", "green_glass"))}
 ORDER = list(COLOURS)
+assert len(CELLS) + len(ORDER) <= N * N, "the painted sheet is full"  # cells fill it from the first corner, colours from the last
 
 
 def sheet():
@@ -23,6 +24,8 @@ def sheet():
         x, y = k % N * C, k // N * C; R = lambda a, b, c, e, f: d.rectangle((x + a, y + b, x + c - 1, y + e - 1), fill=f); K = COLOURS; W = lambda a, b, w, h, **o: window(d, x + a, y + b, w, h, rng, **o)
         arch = lambda a, b, c, e, f: (d.pieslice((x + a, y + b, x + c, y + b + (c - a)), 180, 360, fill=f), R(a, b + (c - a) // 2, c, e, f))
         if name.startswith("coronel"): places.coronel_cells(img, d, x, y, name, C)
+        elif name == "prices": stations.prices(d, x, y, C)
+        elif name == "green_glass": R(0, 0, C, C, (30, 62, 60)); R(26, 0, 136, C, (112, 158, 160)); R(78, 0, 84, C, (52, 84, 82)); R(168, 0, 222, C, (92, 92, 82)); R(0, 0, C, 14, (30, 62, 60)); R(26, 14, 136, 60, (84, 124, 130))
         elif name == "tower_stripe": R(0, 0, C, C, (44, 62, 80)); [R(i, 0, i + 2, C, (66, 84, 100)) for i in range(0, C, 32)]; R(0, 140, C, C, (232, 234, 234))
         elif name == "tower_glass": R(0, 0, C, C, (40, 58, 78)); [R(i, 0, i + 2, C, (62, 80, 98)) for i in range(0, C, 32)]; R(0, 0, C, 5, (62, 80, 98)); R(0, 128, C, 132, (54, 72, 90))
         elif name == "deck": R(0, 0, C, C, (24, 25, 28)); R(0, 120, C, C, (226, 226, 220)); R(0, 0, 16, C, (206, 206, 200)); [R(i, 92, i + 26, 100, (190, 186, 160)) for i in (60, 160)]
@@ -62,13 +65,15 @@ def sheet():
                     for t in T: d.polygon([(x + p, y + q) for p, q in t], fill=tone(), outline=(206, 130, 60))
     img = worn(img, 5, .5, False)
     img = img if isinstance(img, Image.Image) else Image.fromarray(np.asarray(img).astype("u1")); d = ImageDraw.Draw(img)
-    for i, k in enumerate(ORDER): x, y = i % N * C, (N - 1 - i // N) * C; d.rectangle((x, y, x + C - 1, y + C - 1), fill=COLOURS[k])
+    for i, k in enumerate(ORDER): x, y = (N - 1 - i % N) * C, (N - 1 - i // N) * C; d.rectangle((x, y, x + C - 1, y + C - 1), fill=COLOURS[k])
     return img
 
 
 SIGNS = {"ues": ("UNIDADE DE ESPECIALIDADES DE SAÚDE", (240, 170, 60), (255, 250, 235)), "terminal": ("TERMINAL CENTRAL", (30, 104, 78), (236, 240, 236)), "library": ("BIBLIOTECA PÚBLICA CASSIANO RICARDO", (240, 226, 190), (90, 60, 30)), "crista": ("IGREJA CRISTÃ EVANGÉLICA", (150, 84, 62), (250, 246, 240)), "carol": ("ÓTICAS CAROL", (39, 64, 143), (255, 255, 255)), "vale": ("VALE SUL SHOPPING", (238, 238, 234), (200, 34, 40)), "renner": ("RENNER", (200, 34, 40), (255, 255, 255)), "rchlo": ("RCHLO", (40, 40, 42), (255, 255, 255)), "cinema": ("CINÉPOLIS", (30, 60, 140), (255, 255, 255)), "colinas": ("COLINAS SHOPPING", (238, 238, 234), (60, 66, 70)), "green": ("GREEN TOWER", (40, 58, 74), (240, 240, 240)),
          "tulip": ("GOLDEN TULIP", (40, 48, 90), (250, 220, 120)), "center": ("CENTERVALE SHOPPING", (190, 194, 198), (60, 60, 64)), "ype": ("PADARIA FLOR DO YPÊ", (24, 112, 200), (255, 255, 255)), "posto": ("AUTO POSTO FLOR DE YPÊ", (24, 84, 170), (250, 206, 40)), "mercado": ("MERCADO MUNICIPAL", (218, 152, 96), (80, 44, 20)), "hosp": ("HOSPITAL MUNICIPAL", (236, 234, 226), (30, 90, 120)),
          "hall": ("PREFEITURA MUNICIPAL", (240, 236, 224), (40, 60, 90)), "camara": ("CÂMARA MUNICIPAL", (220, 218, 210), (40, 50, 60)), "dimas": ("CATEDRAL SÃO DIMAS", (232, 214, 172), (90, 70, 40)), "pav": ("PAVILHÃO DE EXPOSIÇÕES", (150, 84, 62), (245, 240, 230)), "c": ("C", (190, 194, 198), (200, 34, 40))}
+
+SIGNS.update(stations.SIGNS)
 
 
 class Kit:
@@ -85,7 +90,7 @@ class Kit:
         r = shapely.get_coordinates(P.exterior); y = self.G(*r.T); return float(self.G(*shapely.get_coordinates(shapely.segmentize(P.exterior, 3)).T).min()) - .4, float(y[np.argmin(self.reach.query(r)[0])])
 
     def colour(self, k):
-        i = ORDER.index(k); return (i % N + .5) / N, (N - 1 - i // N + .5) / N
+        i = ORDER.index(k); return (N - 1 - i % N + .5) / N, (N - 1 - i // N + .5) / N
 
     def plain(self, P, y0, y1, colour, top=None, solid=False):
         """Plain painted block with a flat roof."""
@@ -557,7 +562,16 @@ def quiosque_fundos(k, P):
     y0, y = k.base(P); k.plain(P, y0, y + 3.9, "white", "grey", True)
 
 
-WHAT = {16012152: places.coronel, 303894211: familia, 1226916882: quiosque, 1623534405: quiosque, 2562217254: quiosque, 4191765401: quiosque_fundos, 658818434: caixa_dagua, 923857193: presbiteriana, 660796997: igreja_listrada, 658959864: ues, 754032847: terminal, 478141203: biblioteca, 217690611: igreja_crista, 265355733: sao_benedito, 217481072: mural, 238085157: mario_covas, 217478039: vale_sul, 217479895: colinas, 338552105: green_tower, 338552107: tulip, 218661752: centervale, 642606579: flor_do_ype, 255230496: matriz, 255230494: mercado, 238081362: city_hall, 217497122: hospital, 487981079: dimas, 217889410: camara, 316616326: pavilhao, **aranha.WHAT}
+def torre_verde(floors):
+    """Stepped hotel tower beside the Dutra: dark green glass in upright strips, a light concrete shaft in the corner that rises above the roofs."""
+    def f(k, P):
+        y0 = k.base(P)[0]; g = float(k.G(np.array([-838.0]), np.array([336.0]))[0]); top = g + floors * 3.35 + 1.5; wall_ = P.buffer(-.02)
+        k.bays(wall_, g, top - 1.5, "green_glass", 4.2, 3.35); k.plain(P, top - 1.5, top, "moss_dark", "slab_dark"); k.plain(P, y0 - .6, g + .02, "moss_dark", False, True)
+        if floors == 13 and P.area > 200: k.tube(np.array([-838.8, 332.0]), 3.3, y0 - .6, top + 5, "stone", sides=24)
+    f.__name__ = "torre_verde"; return f
+
+
+WHAT = {16012152: places.coronel, **{492177052 + i: torre_verde(n) for i, n in enumerate((13, 13, 11, 9, 13, 11, 9))}, 303894211: familia, 1226916882: quiosque, 1623534405: quiosque, 2562217254: quiosque, 4191765401: quiosque_fundos, 658818434: caixa_dagua, 923857193: presbiteriana, 660796997: igreja_listrada, 658959864: ues, 754032847: terminal, 478141203: biblioteca, 217690611: igreja_crista, 265355733: sao_benedito, 217481072: mural, 238085157: mario_covas, 217478039: vale_sul, 217479895: colinas, 338552105: green_tower, 338552107: tulip, 218661752: centervale, 642606579: flor_do_ype, 255230496: matriz, 255230494: mercado, 238081362: city_hall, 217497122: hospital, 487981079: dimas, 217889410: camara, 316616326: pavilhao, **aranha.WHAT}
 
 
 def build(info, G, main_pts, B, m, data=None, region=None, road=None, box=None):
@@ -566,6 +580,7 @@ def build(info, G, main_pts, B, m, data=None, region=None, road=None, box=None):
     for P, base, h, number, _ in info:
         if number in WHAT: WHAT[number](k, P); done.append(WHAT[number].__name__)
     D = (detail.load(data, region) or {"osm": []})["osm"] if data else []
+    if D: print("petrol stations:", stations.build(k, D, road, info, box))
     for _, kind, t, p in D:
         if kind != "way" or t.get("landuse") != "cemetery": continue
         P = detail.polygon(p); mid = P.centroid

@@ -588,8 +588,9 @@ if __name__ == "__main__":
         raw = heights.Terrain.load(data, *np.meshgrid(np.arange(box_[0], box_[2], 15), np.arange(box_[1], box_[3], 15))) - heights.DATUM
         dsm = lambda x, z: raw[np.clip((z - box_[1]) / 15, 0, raw.shape[0] - 1).astype(int), np.clip((x - box_[0]) / 15, 0, raw.shape[1] - 1).astype(int)] - net["terrain"](x, z)
         city, items = models["city"], models["furniture"]
+        own = {**landmarks.WHAT, **landmarks.stations.find((detail.load(str(data), net["region"]) or {"osm": []})["osm"])[0]}  # drawn by landmarks.build
         houses = buildings.real(houses, road, {e[0] for e in detail.traced(data)}, {**survey.facts("buildings"), **fronts.shopfront.survey()})
-        feet, info = buildings.buildings(houses, G, road, main_pts, avenue, data, dsm, landmarks.WHAT, lots, city)
+        feet, info = buildings.buildings(houses, G, road, main_pts, avenue, data, dsm, own, lots, city)
         sheets, drawn = landmarks.build(info, G, main_pts, buildings.Batch(city), city, str(data), net["region"], road, box_)
         arch(net, G, city)
         street.fences(road, walk, info, lots, G, city, drawn)
@@ -598,7 +599,7 @@ if __name__ == "__main__":
         divider(net, G, road, items)
         lamps = street.poles(L, road, items, detail.points(str(data), net["region"], "object--support--utility-pole"))
         sheets |= found; sheets["cars"] = street.car_sheet(); sheets |= fronts.sheets() | fronts.shopfront.sheets()
-        sheets |= street.signs(L, net, buildings.named_places(data, info, main_pts, box_, landmarks.WHAT), road, items)
+        sheets |= street.signs(L, net, buildings.named_places(data, info, main_pts, box_, own), road, items)
         fronts.shopfront.tidy(); fronts.shopfront._sheets.clear()  # 64 MB each: let go of every sheet as soon as it is packed
         for k in list(sheets):
             img = sheets.pop(k); TEXTURES[f"{k}.png"] = tex.png(np.asarray(img)); MATERIALS.setdefault(k, (k, .34, .32, .06, 0, 0))

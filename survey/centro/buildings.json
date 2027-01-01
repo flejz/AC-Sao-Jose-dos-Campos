@@ -646,7 +646,8 @@
   "building:colour": "#dcdcda",
   "facade:trim": "#24427c",
   "shop:front": "open",
-  "_photo": "379519420669054"
+  "_photo": "379519420669054",
+  "brand": "Sete Estrelas"
  },
  "658935633": {
   "building:levels": "2",
@@ -9920,5 +9921,9 @@
   "shop:front": "none",
   "_photo": "1405654893836478",
   "_note": "cream tower, pinkish-beige stripe and balconies; stands behind a white retaining wall"
+ },
+ "638633494": {
+  "brand": "Petrobras",
+  "_note": "green and yellow BR canopy in the photos of Avenida São João"
  }
 }
