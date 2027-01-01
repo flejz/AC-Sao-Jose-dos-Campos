@@ -8646,5 +8646,1243 @@
   "shop:front": "none",
   "_photo": "4785746584868075",
   "_note": "only its garden wall is clear"
+ },
+ "638633472": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#cfc4b4",
+  "shop:front": "none",
+  "_photo": "502418774887081"
+ },
+ "638633482": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#8f9192",
+  "shop:front": "none",
+  "_photo": "678876816635225"
+ },
+ "638633483": {
+  "building:levels": "3",
+  "facade": "blank",
+  "building:colour": "#1f2024",
+  "shop:front": "none",
+  "_photo": "1904922759703877"
+ },
+ "638633481": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#b01f30",
+  "shop:front": "none",
+  "_photo": "385768296694925"
+ },
+ "638633484": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#4a4c50",
+  "shop:front": "none",
+  "_photo": "636576744109172"
+ },
+ "638633487": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#3f6484",
+  "shop:front": "none",
+  "_photo": "139048685270968"
+ },
+ "638633393": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#dedcd4",
+  "shop:front": "none",
+  "_photo": "343892980814630"
+ },
+ "638633394": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e6e7e6",
+  "shop:front": "none",
+  "_photo": "706183537420849"
+ },
+ "638633488": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cdbfa8",
+  "facade:trim": "#8a4a34",
+  "shop:front": "none",
+  "_photo": "166478632382736",
+  "_note": "old tiled house behind an iron fence and a garden, between Art Colchões and Intra"
+ },
+ "4275753637": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b9b1a2",
+  "shop:front": "none",
+  "_photo": "2524020691065926",
+  "_at": [
+   -2578.7,
+   296.7
+  ]
+ },
+ "638633490": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e4e7e8",
+  "shop:front": "none",
+  "_photo": "693835231789057"
+ },
+ "638633489": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#c98a4a",
+  "shop:front": "none",
+  "_photo": "1555969931454422"
+ },
+ "638633491": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#b5a98e",
+  "shop:front": "none",
+  "_photo": "1768650713324758"
+ },
+ "661311119": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d2c69c",
+  "shop:front": "none",
+  "_photo": "1121356515314920"
+ },
+ "661311120": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b8a898",
+  "facade:trim": "#8a4a34",
+  "shop:front": "none",
+  "_photo": "654361742346344",
+  "_note": "old tiled house behind a garden wall with a for-sale board"
+ },
+ "638633396": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c4c2bc",
+  "shop:front": "none",
+  "_photo": "3167925260156525"
+ },
+ "638633395": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#9a826a",
+  "shop:front": "none",
+  "_photo": "1008916926691756"
+ },
+ "3870747834": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#3a3c40",
+  "shop:front": "none",
+  "_photo": "1050625675519824",
+  "_at": [
+   -2478.3,
+   318.4
+  ]
+ },
+ "661311125": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d8dad8",
+  "shop:front": "none",
+  "_photo": "322450879939887"
+ },
+ "638773592": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b07a4e",
+  "shop:front": "none",
+  "_photo": "1108708339926635"
+ },
+ "661311128": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#a09a8e",
+  "shop:front": "none",
+  "_photo": "1013758566225645"
+ },
+ "661311127": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#a09a8e",
+  "shop:front": "none",
+  "_photo": "1013758566225645"
+ },
+ "661311129": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8e8c8a",
+  "shop:front": "none",
+  "_photo": "729142848072907"
+ },
+ "661311131": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#9fb8a8",
+  "shop:front": "none",
+  "_photo": "1304935676642680"
+ },
+ "661311130": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#9fb8a8",
+  "shop:front": "none",
+  "_photo": "1304935676642680",
+  "_note": "low part between Grayce's and Santta Madre, hardly visible"
+ },
+ "661311132": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#26272a",
+  "shop:front": "none",
+  "_photo": "989666138592829"
+ },
+ "1304672915": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#c07a7c",
+  "shop:front": "none",
+  "_photo": "343636744356371",
+  "_at": [
+   -2401.0,
+   361.8
+  ]
+ },
+ "661311135": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#b8b4ae",
+  "shop:front": "none",
+  "_photo": "155139760286243"
+ },
+ "661311136": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdedd",
+  "shop:front": "none",
+  "_photo": "374161360884370"
+ },
+ "661311137": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#dedfde",
+  "shop:front": "none",
+  "_photo": "2185313891619401"
+ },
+ "661311138": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#26346e",
+  "shop:front": "none",
+  "_photo": "920466825783458"
+ },
+ "661311139": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#a8a69e",
+  "shop:front": "none",
+  "_photo": "1006638013601934"
+ },
+ "661311140": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#dfe2e2",
+  "shop:front": "none",
+  "_photo": "4817124445003789"
+ },
+ "659711825": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e4e6e6",
+  "shop:front": "none",
+  "_photo": "1079799672934621"
+ },
+ "638633495": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e6dcba",
+  "shop:front": "none",
+  "_photo": "158839673336960"
+ },
+ "638633504": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d8cfb8",
+  "shop:front": "none",
+  "_photo": "362688912660122"
+ },
+ "638633502": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#a89c8a",
+  "shop:front": "none",
+  "_photo": "371780268192939"
+ },
+ "659711802": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#e6ddc6",
+  "shop:front": "none",
+  "_photo": "505575731118166"
+ },
+ "659711801": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#1f2023",
+  "shop:front": "none",
+  "_photo": "535593131251862"
+ },
+ "659711800": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#6c6b68",
+  "shop:front": "none",
+  "_photo": "3065500933763911"
+ },
+ "638633492": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#4a4c50",
+  "shop:front": "none",
+  "_photo": "514641833675417"
+ },
+ "659711796": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#3c3e43",
+  "shop:front": "none",
+  "_photo": "198955865796010"
+ },
+ "638633398": {
+  "building:levels": "3",
+  "facade": "blank",
+  "building:colour": "#dcdedc",
+  "shop:front": "none",
+  "_photo": "198955865796010"
+ },
+ "659711736": {
+  "building:levels": "6",
+  "facade": "windows",
+  "building:colour": "#e6e4da",
+  "facade:trim": "#5a5d60",
+  "shop:front": "none",
+  "_photo": "104942685495755",
+  "_note": "Edifício Silvia, white; the photo shows 4 floors over a parking floor at least"
+ },
+ "638633417": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#b8d2e0",
+  "shop:front": "none",
+  "_photo": "407519294491654"
+ },
+ "638633416": {
+  "building:levels": "7",
+  "facade": "windows",
+  "building:colour": "#d9cdb6",
+  "facade:trim": "#c0a080",
+  "shop:front": "none",
+  "_photo": "407519294491654",
+  "_note": "Edifício Esmeralda, cream tower behind the vet"
+ },
+ "638633415": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#dca850",
+  "shop:front": "none",
+  "_photo": "288322870150519"
+ },
+ "659711733": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#3a4a2a",
+  "shop:front": "none",
+  "_photo": "757423952121261"
+ },
+ "638633414": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#b9973a",
+  "shop:front": "none",
+  "_photo": "1355984654891136"
+ },
+ "684798169": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#8f7a5c",
+  "shop:front": "none",
+  "_photo": "3170346919900032"
+ },
+ "684798173": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#3e4145",
+  "shop:front": "none",
+  "_photo": "443240004310893"
+ },
+ "684798171": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#3e4145",
+  "shop:front": "none",
+  "_photo": "443240004310893"
+ },
+ "1518896537": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#9a9080",
+  "shop:front": "none",
+  "_photo": "451237379796940",
+  "_at": [
+   -2382.0,
+   405.2
+  ]
+ },
+ "684798178": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a8b0b4",
+  "shop:front": "none",
+  "_photo": "451237379796940"
+ },
+ "684798175": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c9bb98",
+  "shop:front": "none",
+  "_photo": "451237379796940"
+ },
+ "684798177": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b8954e",
+  "shop:front": "none",
+  "_photo": "1126216114808981"
+ },
+ "684798176": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#22252c",
+  "shop:front": "none",
+  "_photo": "1159762021548281"
+ },
+ "684798167": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c8b294",
+  "shop:front": "none",
+  "_photo": "360763679546881"
+ },
+ "303894210": {
+  "building:levels": "14",
+  "facade": "windows",
+  "building:colour": "#e8e6e0",
+  "shop:front": "none",
+  "_photo": "963560301187465",
+  "facade:trim": "#d8683c"
+ },
+ "638633397": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8fb8a8",
+  "shop:front": "none",
+  "_photo": "249775920693184",
+  "_note": "green gatehouse and white garage box seen here; the house itself is hidden by trees"
+ },
+ "660021113": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#6a6c6e",
+  "shop:front": "none",
+  "_photo": "149218087553233",
+  "_note": "low dark grey shop before the flats, not clear in any photo"
+ },
+ "307256406": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#ded6c0",
+  "facade:trim": "#8a7058",
+  "shop:front": "none",
+  "_photo": "149218087553233",
+  "_note": "cream flats, brown and beige bands, white diagonal lattice at the garages"
+ },
+ "660021110": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e4e4de",
+  "shop:front": "none",
+  "_photo": "373409804608132"
+ },
+ "660021062": {
+  "building:levels": "20",
+  "facade": "windows",
+  "building:colour": "#d6d4cc",
+  "facade:trim": "#c4c0b4",
+  "shop:front": "none",
+  "_photo": "1073481629878278",
+  "_note": "tower with small windows behind a long white wall and trees"
+ },
+ "660021063": {
+  "building:levels": "20",
+  "facade": "windows",
+  "building:colour": "#e0dccc",
+  "facade:trim": "#ccc6b4",
+  "shop:front": "none",
+  "_photo": "678421886539450",
+  "_note": "twin tower behind a long white wall"
+ },
+ "660021078": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c8ccca",
+  "shop:front": "none",
+  "_photo": "1026679174862414"
+ },
+ "660021079": {
+  "building:levels": "3",
+  "facade": "blank",
+  "building:colour": "#4e5158",
+  "shop:front": "none",
+  "_photo": "957275681432035"
+ },
+ "660021077": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#2f6290",
+  "shop:front": "none",
+  "_photo": "2740781136229276"
+ },
+ "660021076": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#8a8684",
+  "shop:front": "none",
+  "_photo": "1274674780033455"
+ },
+ "660021075": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#cfb8a0",
+  "shop:front": "none",
+  "_photo": "1274674780033455"
+ },
+ "660021065": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c8b8a4",
+  "facade:trim": "#8a5a40",
+  "shop:front": "none",
+  "_photo": "653494349318785",
+  "_note": "low house behind a fence, between the beige house and the brick flats"
+ },
+ "660021074": {
+  "building:levels": "7",
+  "facade": "windows",
+  "building:colour": "#b0563e",
+  "shop:front": "none",
+  "_photo": "146306104521073"
+ },
+ "660021070": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b87a58",
+  "shop:front": "none",
+  "_photo": "680812309644632"
+ },
+ "303709437": {
+  "building:levels": "21",
+  "facade": "windows",
+  "building:colour": "#d8c8a8",
+  "facade:trim": "#b8706a",
+  "shop:front": "none",
+  "_photo": "358692002637951",
+  "_note": "beige tower with pink upright ribs, open garage below"
+ },
+ "660021032": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d2b060",
+  "shop:front": "none",
+  "_photo": "153763623683098"
+ },
+ "660021030": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#9c5a42",
+  "shop:front": "none",
+  "_photo": "455640129395300"
+ },
+ "660021029": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e6e8e8",
+  "shop:front": "none",
+  "_photo": "455640129395300"
+ },
+ "799065568": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdad2",
+  "shop:front": "none",
+  "_photo": "1021766488773355"
+ },
+ "697587282": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdedc",
+  "shop:front": "none",
+  "_photo": "998518144405271"
+ },
+ "659590411": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdad4",
+  "shop:front": "none",
+  "_photo": "379709537304082"
+ },
+ "659590412": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#3f9c8c",
+  "shop:front": "none",
+  "_photo": "998518144405271"
+ },
+ "659590404": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#c4c6c6",
+  "shop:front": "none",
+  "_photo": "142033534978038"
+ },
+ "659590408": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#8a8c8e",
+  "shop:front": "none",
+  "_photo": "278715374265596"
+ },
+ "659590417": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b0b2b0",
+  "shop:front": "none",
+  "_photo": "1864293073763087"
+ },
+ "659590418": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c6c6c2",
+  "shop:front": "none",
+  "_photo": "1864293073763087"
+ },
+ "659590419": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d2d2ce",
+  "shop:front": "none",
+  "_photo": "1020038485581257"
+ },
+ "659590421": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cfccc4",
+  "shop:front": "none",
+  "_photo": "1249100092285503"
+ },
+ "656622287": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e2e2dc",
+  "shop:front": "none",
+  "_photo": "308972891219828"
+ },
+ "656622428": {
+  "building:levels": "22",
+  "facade": "windows",
+  "building:colour": "#d4d0cc",
+  "facade:trim": "#c4c0bc",
+  "shop:front": "none",
+  "_photo": "308972891219828",
+  "_note": "tall tower, grey-white, nearly blank side to the corner, white wall at the street"
+ },
+ "656622431": {
+  "building:levels": "10",
+  "facade": "windows",
+  "building:colour": "#e0ceb0",
+  "facade:trim": "#a88a78",
+  "shop:front": "none",
+  "_photo": "1109304309855051",
+  "_note": "beige tower with brown and white upright bands, white railings on two levels"
+ },
+ "659590454": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d8a830",
+  "shop:front": "none",
+  "_photo": "735235900794130"
+ },
+ "659590455": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cfc8ae",
+  "shop:front": "none",
+  "_photo": "735235900794130"
+ },
+ "659590456": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#9cc890",
+  "shop:front": "none",
+  "_photo": "3109110846083854"
+ },
+ "656622294": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#6a6460",
+  "shop:front": "none",
+  "_photo": "519691412836777"
+ },
+ "280273910": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8e8c8a",
+  "shop:front": "none",
+  "_photo": "331740932346719"
+ },
+ "656622363": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d8d4c8",
+  "shop:front": "none",
+  "_photo": "343472914209336"
+ },
+ "307819090": {
+  "building:levels": "14",
+  "facade": "windows",
+  "building:colour": "#e2e2de",
+  "facade:trim": "#8a9a90",
+  "shop:front": "none",
+  "_photo": "453155016536771",
+  "_note": "white tower, green-grey balconies, white fence"
+ },
+ "656622357": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e6e4de",
+  "shop:front": "none",
+  "_photo": "479673867197113"
+ },
+ "656622356": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e0ded6",
+  "shop:front": "none",
+  "_photo": "479673867197113"
+ },
+ "307256415": {
+  "building:levels": "13",
+  "facade": "windows",
+  "building:colour": "#ddd6c4",
+  "facade:trim": "#c4b8a0",
+  "shop:front": "none",
+  "_photo": "129059559650379",
+  "_note": "cream and white tower set back behind the houses"
+ },
+ "656622358": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dedcd4",
+  "shop:front": "none",
+  "_photo": "284478950481007"
+ },
+ "2723380162": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dedcd4",
+  "facade:trim": "#8a5a48",
+  "shop:front": "none",
+  "_photo": "284478950481007",
+  "_note": "old white tiled house behind a long wall",
+  "_at": [
+   -1708.5,
+   -607.3
+  ]
+ },
+ "656622338": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8a8e94",
+  "shop:front": "none",
+  "_photo": "655404515743997"
+ },
+ "639112653": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dedcd6",
+  "shop:front": "none",
+  "_photo": "499488471622296",
+  "_note": "white low house, 863"
+ },
+ "639112652": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d4d0c8",
+  "facade:trim": "#8a5a48",
+  "shop:front": "none",
+  "_photo": "149218087553233",
+  "_note": "small house behind a turquoise wall"
+ },
+ "660020973": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a8b8a8",
+  "shop:front": "none",
+  "_photo": "499488471622296"
+ },
+ "303709435": {
+  "building:levels": "7",
+  "facade": "windows",
+  "building:colour": "#cfc8bc",
+  "facade:trim": "#b0a694",
+  "shop:front": "none",
+  "_photo": "647645853193793",
+  "_note": "grey-white flats with beige bands and strip windows"
+ },
+ "660021039": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#4a4c54",
+  "shop:front": "none",
+  "_photo": "298566682365261",
+  "_note": "low part before Enoteca Decanter, behind trees"
+ },
+ "639112644": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#4a4642",
+  "shop:front": "none",
+  "_photo": "298566682365261"
+ },
+ "660020976": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#4a4240",
+  "shop:front": "none",
+  "_photo": "637112507577925"
+ },
+ "660020977": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#6a3034",
+  "shop:front": "none",
+  "_photo": "688963302553376"
+ },
+ "3398222181": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d8d0c4",
+  "shop:front": "none",
+  "_photo": "991969918111052",
+  "_at": [
+   -1946.8,
+   76.4
+  ]
+ },
+ "639112578": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d6b04c",
+  "shop:front": "none",
+  "_photo": "1026679174862414"
+ },
+ "660020996": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d6c48a",
+  "shop:front": "none",
+  "_photo": "957275681432035"
+ },
+ "660020997": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c8c8c4",
+  "shop:front": "none",
+  "_photo": "2740781136229276"
+ },
+ "660020964": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e6e6de",
+  "shop:front": "none",
+  "_photo": "653494349318785"
+ },
+ "660020962": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#3f8cc0",
+  "shop:front": "none",
+  "_photo": "653494349318785"
+ },
+ "660020959": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dfe6e0",
+  "shop:front": "none",
+  "_photo": "303803795106158"
+ },
+ "660020985": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#cfc4b4",
+  "shop:front": "none",
+  "_photo": "641929846891856"
+ },
+ "660020998": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#bcc8c4",
+  "shop:front": "none",
+  "_photo": "358692002637951"
+ },
+ "660021001": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e8e2d4",
+  "shop:front": "none",
+  "_photo": "1415386952264878"
+ },
+ "660021000": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8c48a",
+  "shop:front": "none",
+  "_photo": "1415386952264878"
+ },
+ "660020999": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcc896",
+  "shop:front": "none",
+  "_photo": "153763623683098"
+ },
+ "656622396": {
+  "building:levels": "15",
+  "facade": "windows",
+  "building:colour": "#dedad0",
+  "facade:trim": "#a8a49c",
+  "shop:front": "none",
+  "_photo": "1021766488773355",
+  "_note": "white-beige tower with grey window bands, stone wall at the street"
+ },
+ "656622395": {
+  "building:levels": "15",
+  "facade": "windows",
+  "building:colour": "#dedad0",
+  "facade:trim": "#a8a49c",
+  "shop:front": "none",
+  "_photo": "354532429907557",
+  "_note": "twin of Adriático, stone wall at the street"
+ },
+ "659590398": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#eae8e2",
+  "shop:front": "none",
+  "_photo": "379709537304082"
+ },
+ "659590396": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d4ccb8",
+  "shop:front": "none",
+  "_photo": "379709537304082"
+ },
+ "659590399": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e6e8e0",
+  "shop:front": "none",
+  "_photo": "278715374265596"
+ },
+ "656622420": {
+  "building:levels": "5",
+  "facade": "windows",
+  "building:colour": "#dcd6c8",
+  "shop:front": "none",
+  "_photo": "278715374265596"
+ },
+ "659590400": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d4c4a8",
+  "shop:front": "none",
+  "_photo": "1140514640046162"
+ },
+ "659590402": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e8e6e0",
+  "shop:front": "none",
+  "_photo": "1020038485581257"
+ },
+ "3362840983": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b4d4ac",
+  "shop:front": "none",
+  "_photo": "4749777861794288",
+  "_at": [
+   -1791.9,
+   -303.4
+  ]
+ },
+ "659590444": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#ddd4a4",
+  "shop:front": "none",
+  "_photo": "4749777861794288"
+ },
+ "656622427": {
+  "building:levels": "11",
+  "facade": "windows",
+  "building:colour": "#e4e8e6",
+  "facade:trim": "#6a9ca4",
+  "shop:front": "none",
+  "_photo": "1383615928824318",
+  "_note": "white tower with blue-green upright panels and curved balconies, white wall and green railing at the street"
+ },
+ "659590447": {
+  "building:levels": "15",
+  "facade": "blank",
+  "building:colour": "#d0d2d0",
+  "shop:front": "none",
+  "_photo": "548687870201937"
+ },
+ "659590448": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8d0bc",
+  "shop:front": "none",
+  "_photo": "493779788949602"
+ },
+ "659590449": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d6cdb6",
+  "shop:front": "none",
+  "_photo": "680979646657497"
+ },
+ "659590450": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdad2",
+  "shop:front": "none",
+  "_photo": "471999704566227"
+ },
+ "658818454": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dfe2e6",
+  "shop:front": "none",
+  "_photo": "519691412836777"
+ },
+ "656622383": {
+  "building:levels": "3",
+  "facade": "blank",
+  "building:colour": "#dfd6bc",
+  "shop:front": "none",
+  "_photo": "343472914209336"
+ },
+ "656622382": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b4b4ae",
+  "shop:front": "none",
+  "_photo": "726092168796934"
+ },
+ "656622381": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#9c9c98",
+  "shop:front": "none",
+  "_photo": "453155016536771"
+ },
+ "656622384": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e4e8e4",
+  "shop:front": "none",
+  "_photo": "363854618753545"
+ },
+ "656622385": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8dcdc",
+  "shop:front": "none",
+  "_photo": "363854618753545"
+ },
+ "656622386": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdcd6",
+  "shop:front": "none",
+  "_photo": "363854618753545"
+ },
+ "656622387": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e2e0d8",
+  "shop:front": "none",
+  "_photo": "479673867197113"
+ },
+ "656622380": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c0b49c",
+  "shop:front": "none",
+  "_photo": "129059559650379"
+ },
+ "656622379": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#55555a",
+  "shop:front": "none",
+  "_photo": "129059559650379"
+ },
+ "656622378": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b8ae9a",
+  "shop:front": "none",
+  "_photo": "284478950481007"
+ },
+ "656622377": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e0dccc",
+  "shop:front": "none",
+  "_photo": "1340503016374563"
+ },
+ "638773355": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdcd6",
+  "shop:front": "none",
+  "_photo": "638337420599193"
+ },
+ "638773354": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e2e0d8",
+  "shop:front": "none",
+  "_photo": "346218184088678"
+ },
+ "638773351": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e2e0d8",
+  "shop:front": "none",
+  "_photo": "383866976471099"
+ },
+ "638773442": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e4e2da",
+  "shop:front": "none",
+  "_photo": "341344187930368"
+ },
+ "639112676": {
+  "building:levels": "10",
+  "facade": "windows",
+  "building:colour": "#e0dcd0",
+  "facade:trim": "#d0ccc0",
+  "shop:front": "none",
+  "_photo": "341344187930368",
+  "_note": "white tower with very small windows, set back"
+ },
+ "638773361": {
+  "building:levels": "10",
+  "facade": "windows",
+  "building:colour": "#dcd2b8",
+  "facade:trim": "#b8946a",
+  "shop:front": "none",
+  "_photo": "1054295575125809",
+  "_note": "cream tower, nearly blank side to the corner with one row of windows, fence and palms in front"
+ },
+ "639112675": {
+  "building:levels": "11",
+  "facade": "windows",
+  "building:colour": "#e2d2a8",
+  "facade:trim": "#d8b090",
+  "shop:front": "none",
+  "_photo": "1402985503497813",
+  "_note": "cream tower with pinkish panels under the windows, white lattice gates at the street"
+ },
+ "660021121": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8d4c8",
+  "facade:trim": "#3f9a9c",
+  "shop:front": "none",
+  "_photo": "105845958658462",
+  "_note": "low building behind a dark blue wall with a turquoise edge"
+ },
+ "638773392": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#8fc8ac",
+  "shop:front": "none",
+  "_photo": "5044165305678385"
+ },
+ "638773371": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#8a8a8c",
+  "shop:front": "none",
+  "_photo": "638337420599193",
+  "_note": "set back 18 m; the dark front of Art Molduras stands at the footway before it and is not on the map"
+ },
+ "532400750": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#55565a",
+  "shop:front": "none",
+  "_photo": "346218184088678",
+  "_note": "dark grey shed of the frame shop, set back",
+  "_at": [
+   -2025.1,
+   352.7
+  ]
+ },
+ "660021015": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#4e4d4c",
+  "shop:front": "none",
+  "_photo": "383866976471099"
+ },
+ "638773441": {
+  "building:levels": "13",
+  "facade": "windows",
+  "building:colour": "#e6e6e4",
+  "facade:trim": "#c8483a",
+  "shop:front": "none",
+  "_photo": "1054295575125809",
+  "_note": "white tower, red upright fin and red balcony bands, purple balconies, long white wall at the street"
+ },
+ "303709422": {
+  "building:levels": "17",
+  "facade": "windows",
+  "building:colour": "#e2dcca",
+  "facade:trim": "#c8c0aa",
+  "shop:front": "none",
+  "_photo": "287107936896679",
+  "_note": "cream-white tower with rows of balconies, brick gate house, dark fence and hedge"
  }
 }
