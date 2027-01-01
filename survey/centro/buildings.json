@@ -7580,5 +7580,380 @@
    -1382.6,
    488.8
   ]
+ },
+ "635379301": {
+  "building:levels": "9",
+  "facade": "windows",
+  "building:colour": "#dfeae0",
+  "facade:trim": "#8fb89a",
+  "shop:front": "none",
+  "_photo": "693945281781651"
+ },
+ "819637527": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ecebe4",
+  "shop:front": "none",
+  "_photo": "1039269433327196"
+ },
+ "819637526": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c98e74",
+  "shop:front": "none",
+  "_photo": "5594754273874504",
+  "_note": "tile roof, white grid gate"
+ },
+ "3828314539": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e0d8c4",
+  "shop:front": "none",
+  "_photo": "625606321870585",
+  "_note": "tile roof behind a beige garden wall",
+  "_at": [
+   -2039.5,
+   831.8
+  ]
+ },
+ "635379300": {
+  "building:levels": "16",
+  "facade": "windows",
+  "building:colour": "#ecdfd6",
+  "facade:trim": "#ffffff",
+  "shop:front": "none",
+  "_photo": "155727373549600"
+ },
+ "856838972": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e6e4dc",
+  "shop:front": "none",
+  "_photo": "1041556910040577",
+  "_note": "ochre canopy, white grid gate",
+  "_at": [
+   -2030.0,
+   794.4
+  ]
+ },
+ "638773161": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dfe8e2",
+  "facade:trim": "#7c2c28",
+  "shop:front": "none",
+  "_photo": "985912768727230",
+  "_note": "red-brown eaves, trees in front"
+ },
+ "638773200": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8b878",
+  "shop:front": "none",
+  "_photo": "684722359625511",
+  "_note": "tile roof, iron fence"
+ },
+ "638773205": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e4e0d6",
+  "shop:front": "none",
+  "_photo": "1401062637014654",
+  "_note": "long low front with a magenta band; no sign read"
+ },
+ "820303501": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#3cc4bc",
+  "facade:trim": "#f0e8d0",
+  "shop:front": "none",
+  "_photo": "1401062637014654",
+  "_note": "turquoise garden wall; blue awnings upstairs"
+ },
+ "638773492": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8b49c",
+  "shop:front": "none",
+  "_photo": "536784974759642",
+  "_note": "low tile-roof house; a hairdresser's board stands at the pavement"
+ },
+ "1183740730": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e6dcc0",
+  "shop:front": "none",
+  "_photo": "950346145676286",
+  "_note": "cream wall, dark pointed roof"
+ },
+ "638773230": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e8e8e4",
+  "shop:front": "none",
+  "_photo": "662436268404505",
+  "_note": "tile roof, ramp"
+ },
+ "681785329": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dcc07c",
+  "shop:front": "none",
+  "_photo": "949979759239134",
+  "_note": "tile roof, white fence; was for sale"
+ },
+ "639112596": {
+  "building:levels": "2",
+  "facade": "glass",
+  "building:colour": "#4c5a64",
+  "shop:front": "none",
+  "_photo": "1306000559922421",
+  "_note": "dark glass front behind a tree"
+ },
+ "660021093": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dfa488",
+  "facade:trim": "#7c2c34",
+  "shop:front": "none",
+  "_photo": "351507750194129",
+  "_note": "house with fence"
+ },
+ "655248016": {
+  "building:levels": "10",
+  "facade": "bands",
+  "building:colour": "#ece9e0",
+  "shop:front": "none",
+  "_photo": "1499481080453568",
+  "_note": "storeys counted on a part of the building only"
+ },
+ "656622299": {
+  "building:levels": "12",
+  "facade": "windows",
+  "building:colour": "#868c90",
+  "facade:trim": "#c85060",
+  "shop:front": "none",
+  "_photo": "341561687736940"
+ },
+ "1031183503": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#7a4030",
+  "shop:front": "none",
+  "_photo": "285523410329410",
+  "_note": "low bar with an awning, sign not readable",
+  "_at": [
+   -1649.4,
+   -312.9
+  ]
+ },
+ "662530947": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b0a698",
+  "facade:trim": "#8c8c8c",
+  "shop:front": "none",
+  "_photo": "285523410329410",
+  "_note": "balcony upstairs, shutters below"
+ },
+ "656622308": {
+  "building:levels": "14",
+  "facade": "windows",
+  "building:colour": "#e0dcc8",
+  "shop:front": "none",
+  "_photo": "1501831566881335",
+  "_note": "storeys counted on a part of the building only"
+ },
+ "1415290366": {
+  "building:levels": "3",
+  "facade": "glass",
+  "building:colour": "#d4d6d4",
+  "facade:trim": "#4c5860",
+  "shop:front": "none",
+  "_photo": "103212132306860",
+  "_note": "SESC by its address: big light hall, flags, glass ground floor; no sign read"
+ },
+ "286823770": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8d4b0",
+  "facade:trim": "#a8a848",
+  "shop:front": "none",
+  "_photo": "808215160089481",
+  "_note": "tile roof, white-green fence"
+ },
+ "819637540": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#2c4a78",
+  "shop:front": "none",
+  "_photo": "469079658248134",
+  "_note": "mural wall"
+ },
+ "1466485779": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#8a8a88",
+  "shop:front": "none",
+  "_photo": "489783089386929",
+  "_note": "dark lattice garage doors",
+  "_at": [
+   -2071.9,
+   875.4
+  ]
+ },
+ "635379299": {
+  "building:levels": "11",
+  "facade": "windows",
+  "building:colour": "#e6e0d0",
+  "facade:trim": "#b89a78",
+  "shop:front": "none",
+  "_photo": "1343749276094527"
+ },
+ "638773550": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8d4c8",
+  "shop:front": "none",
+  "_photo": "386709526625778",
+  "_note": "tile roof behind a white fence"
+ },
+ "638773548": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#9c4c3c",
+  "shop:front": "none",
+  "_photo": "386709526625778",
+  "_note": "red house, tile roof; board of a hairdresser or shop in front not readable"
+ },
+ "638773547": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e6e4dc",
+  "shop:front": "none",
+  "_photo": "3193531860973212",
+  "_note": "white gable, dark fence"
+ },
+ "638773090": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b0a07c",
+  "shop:front": "none",
+  "_photo": "386709526625778",
+  "_note": "ochre gable"
+ },
+ "638773546": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#a8a08c",
+  "shop:front": "none",
+  "_photo": "684186656361839",
+  "_note": "long tile roof"
+ },
+ "638773264": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#5ca07c",
+  "shop:front": "none",
+  "_photo": "924073201616569",
+  "_note": "green house, tile roof, green wall with a round sign"
+ },
+ "500411769": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e4e4dc",
+  "shop:front": "none",
+  "_photo": "378542040436168",
+  "_note": "car park with yellow posts and a cream roof in front",
+  "_at": [
+   -1985.5,
+   567.1
+  ]
+ },
+ "638773535": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4e0dc",
+  "facade:trim": "#9c5848",
+  "shop:front": "none",
+  "_photo": "555133232211805",
+  "_note": "gable house"
+ },
+ "639112671": {
+  "building:levels": "11",
+  "facade": "windows",
+  "building:colour": "#e4d8a8",
+  "facade:trim": "#c0606c",
+  "shop:front": "none",
+  "_photo": "1306000559922421"
+ },
+ "297131043": {
+  "building:levels": "15",
+  "facade": "windows",
+  "building:colour": "#e6dcc0",
+  "facade:trim": "#b89c78",
+  "shop:front": "none",
+  "_photo": "338641661498606"
+ },
+ "297131042": {
+  "building:levels": "18",
+  "facade": "windows",
+  "building:colour": "#e6d8c0",
+  "facade:trim": "#8c5a44",
+  "shop:front": "none",
+  "_photo": "4711908872240747",
+  "_note": "storeys counted on a part of the building only"
+ },
+ "656622373": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#d8dad8",
+  "facade:trim": "#2c5c8c",
+  "shop:front": "none",
+  "_photo": "1004325343841732"
+ },
+ "656622372": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e0b0b8",
+  "shop:front": "none",
+  "_photo": "1004325343841732",
+  "_note": "pink house, tile roof, arched windows"
+ },
+ "656622370": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#a8aaa0",
+  "shop:front": "none",
+  "_photo": "513977230060607",
+  "_note": "garage with tile edge in front"
+ },
+ "656622330": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#33363a",
+  "shop:front": "none",
+  "_photo": "332802345818696",
+  "_note": "dark shed beside the Honda dealer, 2024"
+ },
+ "1198706473": {
+  "building:levels": "2",
+  "facade": "bands",
+  "building:colour": "#c8c4b4",
+  "shop:front": "none",
+  "_photo": "1051594793722946",
+  "_note": "behind the blue Sabesp fence",
+  "_at": [
+   -1585.3,
+   -767.3
+  ]
+ },
+ "659590386": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8c4c38",
+  "shop:front": "none",
+  "_photo": "5046697735418650",
+  "_note": "brick front with palms and parking"
  }
 }
