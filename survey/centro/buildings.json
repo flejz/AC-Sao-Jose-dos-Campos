@@ -6815,5 +6815,180 @@
    -1248.9,
    -1453.8
   ]
+ },
+ "2576960949": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#e08c74",
+  "shop:front": "none",
+  "_photo": "308758617914961",
+  "_at": [
+   -1259.6,
+   -2276.5
+  ]
+ },
+ "3986453394": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#d8b244",
+  "shop:front": "none",
+  "facade:trim": "#3c64a0",
+  "sign": "HOTEL VIP",
+  "sign:back": "#d8b244",
+  "sign:colour": "#203050",
+  "_photo": "300092445372577",
+  "_at": [
+   -1269.6,
+   -2295.1
+  ]
+ },
+ "4165394643": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#1c3c90",
+  "shop:front": "glass",
+  "sign": "AZUL",
+  "sign:back": "#1c3c90",
+  "sign:colour": "#ffffff",
+  "_photo": "2612817642187193",
+  "_at": [
+   -1026.1,
+   -1319.3
+  ]
+ },
+ "739295733": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e4e4e2",
+  "shop:front": "none",
+  "sign": "ESTACIONAMENTO",
+  "sign:back": "#e4e4e2",
+  "sign:colour": "#202020",
+  "_photo": "134654012412410",
+  "_at": [
+   -941.7,
+   -1267.0
+  ]
+ },
+ "1445385388": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b07c70",
+  "shop:front": "none",
+  "facade:trim": "#dcc8b0",
+  "sign": "IGREJA DO EVANGELHO QUADRANGULAR",
+  "sign:back": "#b07c70",
+  "sign:colour": "#283048",
+  "_photo": "1648825732119461",
+  "_at": [
+   -591.2,
+   -1739.8
+  ]
+ },
+ "665221329": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#8c7464",
+  "shop:front": "none",
+  "facade:trim": "#e0dcd0",
+  "_photo": "494520808753887"
+ },
+ "665221328": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d0c09c",
+  "shop:front": "none",
+  "_photo": "1371167419999677"
+ },
+ "665221317": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#a85840",
+  "shop:front": "none",
+  "_photo": "470959248032340"
+ },
+ "665221316": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#949c80",
+  "shop:front": "none",
+  "facade:trim": "#e4e4dc",
+  "_photo": "3151417038518513"
+ },
+ "665221298": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b4a888",
+  "shop:front": "none",
+  "_photo": "290925883123185"
+ },
+ "665221320": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c8c8c4",
+  "shop:front": "shutter",
+  "_photo": "343311037732135"
+ },
+ "181920190": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#b42c80",
+  "shop:front": "open",
+  "_photo": "1428758867582676",
+  "_at": [
+   -1324.1,
+   -2250.6
+  ]
+ },
+ "1864418007": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#b48858",
+  "shop:front": "none",
+  "_photo": "1117829742383770",
+  "_at": [
+   -741.8,
+   -1572.5
+  ]
+ },
+ "97821378": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ecdca0",
+  "shop:front": "none",
+  "_photo": "1102661530569575",
+  "_at": [
+   -790.2,
+   -1472.7
+  ]
+ },
+ "1546019321": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8c3c3c",
+  "shop:front": "none",
+  "_photo": "322739326556289",
+  "_at": [
+   -560.3,
+   -1832.1
+  ]
+ },
+ "659226410": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#5ca494",
+  "shop:front": "none",
+  "_photo": "1200264820508684"
+ },
+ "2530501359": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#cca048",
+  "shop:front": "none",
+  "_photo": "333944255453729",
+  "_at": [
+   -959.7,
+   -1330.6
+  ]
  }
 }
