@@ -7955,5 +7955,307 @@
   "shop:front": "none",
   "_photo": "5046697735418650",
   "_note": "brick front with palms and parking"
+ },
+ "689324592": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#eceae2",
+  "facade:trim": "#5a4034",
+  "shop:front": "none",
+  "_photo": "330235915712641",
+  "_note": "white villa behind a green hedge, brown garage door"
+ },
+ "689324597": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e0a860",
+  "facade:trim": "#6e4434",
+  "shop:front": "none",
+  "_photo": "122291010373068",
+  "_note": "behind a lime-green wall"
+ },
+ "689324599": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e6e0d2",
+  "facade:trim": "#6a4a38",
+  "shop:front": "none",
+  "_photo": "5000547189988325"
+ },
+ "689324600": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#ddd3be",
+  "shop:front": "none",
+  "_photo": "1266435557178672",
+  "_note": "behind palms and a beige fence"
+ },
+ "689324603": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8a080",
+  "facade:trim": "#b04a34",
+  "shop:front": "none",
+  "_photo": "142303064935951",
+  "_note": "red lattice gate in front"
+ },
+ "689324609": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e9d9b0",
+  "facade:trim": "#b8603c",
+  "shop:front": "none",
+  "_photo": "720847782237269",
+  "_note": "tiled porch; grey wall lettered ÁUDIO & VÍDEO AUTOMAÇÃO in front"
+ },
+ "689324613": {
+  "building:levels": "2",
+  "facade": "glass",
+  "building:colour": "#4a4844",
+  "facade:trim": "#26282a",
+  "shop:front": "none",
+  "_photo": "157638306695669",
+  "_note": "dark upper floor with a balcony and a wide tiled roof"
+ },
+ "689324617": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#efd98c",
+  "facade:trim": "#5a3028",
+  "shop:front": "none",
+  "_photo": "1002263727078513",
+  "_note": "two gables, brown gate"
+ },
+ "689687899": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#f0e2b4",
+  "facade:trim": "#eeeade",
+  "shop:front": "none",
+  "_photo": "673887800429183",
+  "_note": "behind a brown wall"
+ },
+ "689687900": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#efe0b0",
+  "facade:trim": "#e0a82c",
+  "shop:front": "none",
+  "_photo": "748558989464050",
+  "_note": "yellow eaves, stone wall"
+ },
+ "689687901": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dcd8cc",
+  "shop:front": "none",
+  "_photo": "444366767446394",
+  "_note": "behind trees and a stone wall"
+ },
+ "689687906": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#cfc4b2",
+  "facade:trim": "#8a8378",
+  "shop:front": "none",
+  "_photo": "2869748613315282",
+  "_note": "a black plate with unread white letters hangs on the street wall"
+ },
+ "1895759930": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e4e0d6",
+  "facade:trim": "#4a3c34",
+  "shop:front": "none",
+  "_photo": "2869748613315282",
+  "_at": [
+   -2966.9,
+   -766.2
+  ]
+ },
+ "689687907": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b9b2a6",
+  "shop:front": "none",
+  "_photo": "626665571761258",
+  "_note": "raw new building behind a wooden hoarding in 2021-07"
+ },
+ "689689732": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e3d6c4",
+  "facade:trim": "#f0ece4",
+  "shop:front": "none",
+  "_photo": "527915758652012",
+  "_note": "stone garden wall"
+ },
+ "689689737": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e2d3bb",
+  "facade:trim": "#8a4630",
+  "shop:front": "none",
+  "_photo": "2716136032015919",
+  "_note": "brick piers, red lattice gate and stone wall in front"
+ },
+ "689689736": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#c08a50",
+  "facade:trim": "#4a2e24",
+  "shop:front": "none",
+  "_photo": "126215953297849",
+  "_note": "large green-white free board on the corner, unread"
+ },
+ "689933335": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e6e2d6",
+  "facade:trim": "#4a4640",
+  "shop:front": "none",
+  "_photo": "445630630637704",
+  "_note": "behind a high white wall"
+ },
+ "690189597": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#eceae4",
+  "facade:trim": "#b8684a",
+  "shop:front": "none",
+  "_photo": "987972628780329"
+ },
+ "690189599": {
+  "building:levels": "2",
+  "facade": "bands",
+  "building:colour": "#f0cdb4",
+  "facade:trim": "#4a403c",
+  "shop:front": "none",
+  "_photo": "376382793958801",
+  "_note": "pink curtains behind a band of glass"
+ },
+ "690553126": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#6e4430",
+  "facade:trim": "#eceae4",
+  "shop:front": "none",
+  "_photo": "283332517120820",
+  "_note": "chalet with a tiled gable"
+ },
+ "690553119": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e8e4d6",
+  "facade:trim": "#f4f2ec",
+  "shop:front": "none",
+  "_photo": "1170598010433784",
+  "_note": "no. 325"
+ },
+ "690553113": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#a9dcc8",
+  "facade:trim": "#f2f2ee",
+  "shop:front": "none",
+  "_photo": "467727328395956",
+  "_note": "white fence, hedge"
+ },
+ "628697603": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8d2c4",
+  "shop:front": "none",
+  "_photo": "741295677256859",
+  "_at": [
+   -2102.7,
+   -792.0
+  ]
+ },
+ "689469978": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#c9b294",
+  "facade:trim": "#7a4a38",
+  "shop:front": "none",
+  "_photo": "2189781084519915"
+ },
+ "689469980": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#cbb48c",
+  "facade:trim": "#a8563c",
+  "shop:front": "none",
+  "_photo": "548285509630463",
+  "_note": "steep tiled gables"
+ },
+ "689470893": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#efeada",
+  "facade:trim": "#a8503c",
+  "shop:front": "none",
+  "_photo": "487221586403132"
+ },
+ "690189594": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b9b3a6",
+  "facade:trim": "#e6e2d8",
+  "shop:front": "none",
+  "_photo": "126440423039716",
+  "_note": "set back behind a ramp, railings and trees"
+ },
+ "689470910": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#eceae6",
+  "facade:trim": "#b0583c",
+  "shop:front": "none",
+  "_photo": "381394260044576",
+  "_note": "grey shutters, brick panel, red tiles, behind a grey wall"
+ },
+ "689472434": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b9b6ae",
+  "facade:trim": "#3a3c3e",
+  "shop:front": "none",
+  "_photo": "259111912947077",
+  "_note": "dark board with faint letters, perhaps Gnathia (no. 1206 is listed), not lettered"
+ },
+ "689472435": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#c9c6c0",
+  "facade:trim": "#3a3c3e",
+  "shop:front": "none",
+  "_photo": "1561716570881888",
+  "_note": "lattice fence lettered ALQUILABOR"
+ },
+ "689477473": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dcdad2",
+  "facade:trim": "#4a4c50",
+  "shop:front": "none",
+  "_photo": "294959442742136",
+  "_note": "behind a grey wall"
+ },
+ "689477484": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#eceae6",
+  "shop:front": "none",
+  "_photo": "359933069331798"
+ },
+ "660459117": {
+  "building:levels": "14",
+  "facade": "windows",
+  "building:colour": "#e9dcbf",
+  "facade:trim": "#c98a5a",
+  "shop:front": "none",
+  "_photo": "115115211103444",
+  "_note": "tower Cap d'Antibes, no. 817"
  }
 }
