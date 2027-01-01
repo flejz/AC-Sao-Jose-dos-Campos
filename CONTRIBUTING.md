@@ -15,7 +15,7 @@ Mapping a missing lane, crossing or building in [OpenStreetMap](https://www.open
 
 ## Set up
 
-Windows, Python 3.11, [Blender](https://www.blender.org) 5.3, Git Bash, and about 20 GB of disk. Building the centre needs about 13 GB of free memory.
+Windows, Python 3.11, [Blender](https://www.blender.org) 5.3, Git Bash, and about 20 GB of disk. Building the centre needs about 13 GB of free memory, or about 8 GB with `SJC_JOBS=1` in front of the build command (11 minutes).
 
 1. Choose a folder for downloads and build output, outside the repository, and set it: `SJC_WORK` (default `D:/ac-sjc`), `SJC_GAME` for the game and `SJC_BLENDER` for `blender.exe`.
 2. Run `python tools/doctor.py`. It lists what is missing and the command that gets each thing. Repeat until every line says `ok`.

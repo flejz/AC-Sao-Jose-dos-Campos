@@ -123,7 +123,7 @@ def facades(jobs):
     """Finished pictures of several painted sheets, made side by side. Results are kept on disk under a hash of the sheet and of the code that treats it, so only changed sheets cost time."""
     KEPT.mkdir(parents=True, exist_ok=True); code = "".join(map(inspect.getsource, (facade, relief, dds, photo))).encode(); where = {k: KEPT / f"{hashlib.sha256(code + bytes([seed]) + png).hexdigest()[:32]}.pkl" for k, (png, seed) in jobs.items()}; todo = [k for k in jobs if not where[k].exists()]
     if todo:
-        with ProcessPoolExecutor(min(3, len(todo))) as pool:  # each takes about 1.5 GB for the largest sheets
+        with ProcessPoolExecutor(min(int(os.environ.get("SJC_JOBS", 3)), len(todo))) as pool:  # each takes about 1.5 GB for the largest sheets
             for k, made in zip(todo, pool.map(facade, *zip(*(jobs[k] for k in todo)))): part = where[k].with_suffix(f".{os.getpid()}"); part.write_bytes(pickle.dumps(made)); part.replace(where[k])
     for f in where.values(): os.utime(f)
     for f in sorted(KEPT.glob("*.pkl"), key=lambda f: -f.stat().st_mtime)[max(60, 2 * len(jobs)):]: f.unlink(missing_ok=True)

@@ -2,7 +2,7 @@
 
 Every upright surface is cut at 0.5, 1.2 and 2.2 m above the road; ground surfaces must not rise above it. Also checks that far-away versions of things cannot show up close. Exits with an error if something is found.
 """
-import collections, pickle, sys
+import collections, os, pickle, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -42,7 +42,7 @@ def look(f):
 
 if __name__ == "__main__":
     bad = collections.defaultdict(list)
-    with ProcessPoolExecutor(4) as pool:
+    with ProcessPoolExecutor(int(os.environ.get("SJC_JOBS", 4))) as pool:
         for part in pool.map(look, [f for f in sorted((b / "models").glob("*.kn5"), key=lambda f: -f.stat().st_size) if f.stem != "structures"]):
             for k, p in part: bad[k].append(p)
     print("the road is clear" if not bad else "ON THE ROAD:")

@@ -25,6 +25,6 @@ What costs time, in order of weight:
 
 ## Memory while building
 
-The centre needs about 13 GB free. If a build dies without a message, memory ran out: close programs, or lower the number of facade processes. Free large pictures as soon as they are packed.
+The centre needs about 13 GB free. If a build dies without a message, memory ran out: close programs, or put `SJC_JOBS=1` in front of the build command (about 8 GB). Free large pictures as soon as they are packed.
 
 An optimisation must not change the look. Compare pictures from `tools/look.sh` before and after.
