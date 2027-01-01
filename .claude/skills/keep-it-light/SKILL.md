@@ -1,6 +1,6 @@
 ---
 name: keep-it-light
-description: Use when the São José dos Campos map stutters or drops frames, before and after adding many objects or textures, or when a build runs out of memory.
+description: Use when the São José dos Campos map is slow, stutters or drops frames (fps), before and after adding many objects, vehicles or textures, after making the map larger, or when a build runs out of memory.
 ---
 
 # Keep the map light

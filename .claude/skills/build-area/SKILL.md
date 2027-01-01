@@ -1,6 +1,6 @@
 ---
 name: build-area
-description: Use when building, rebuilding or installing a map area of the São José dos Campos track (centro or the whole city), or after changing anything in pipeline/ or survey/.
+description: Use when building, rebuilding, testing or installing the São José dos Campos track, after any change in pipeline/ or survey/, or when something blocks a street, floats or has a gap.
 ---
 
 # Build an area
@@ -16,6 +16,8 @@ description: Use when building, rebuilding or installing a map area of the São 
 6. Look at it with the `compare-with-photos` skill before installing. The checks find blocked roads, not ugly or missing buildings.
 7. `bash tools/game.sh centro install` copies it into the game. It refuses while the game is open. Each area is its own track. Our traffic is a separate step: see `traffic`.
 
-Do not edit `pipeline/` or `survey/` while a build runs: its parts would read different versions.
+Do not edit `pipeline/` or `survey/` while a build runs: its parts would read different versions. To go on working, copy `pipeline survey tools traffic assets` to another folder and build from there.
+
+Somebody says a street is blocked: `tools/check_road_clear.py` finds what stands on the asphalt. Draw the whole street as well (`tools/look.sh`, one place every 80 m, both ways): an empty plot or a missing wall is no obstacle, yet looks like a fault.
 
 Facts about one street or building belong in `survey/AREA/*.json` with the photo they come from, never in the Python code.

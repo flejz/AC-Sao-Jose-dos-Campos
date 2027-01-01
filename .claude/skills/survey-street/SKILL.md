@@ -1,6 +1,6 @@
 ---
 name: survey-street
-description: Use when making the buildings of a street or block of the São José dos Campos map look like the real ones, adding real shop signs, wall colours, storeys, awnings or façade types from photos.
+description: Use when a street, shop or block of the São José dos Campos map should look like the real one - shop names and signs, wall colours, storeys, awnings, façades - or when somebody says stores are missing, plain or wrong.
 ---
 
 # Survey the fronts of a block
@@ -23,6 +23,8 @@ description: Use when making the buildings of a street or block of the São Jos�
 - `shop:front`: `glass`, `shutter`, `open`, or `none` for houses and offices without a shop.
 - `awning`: only when there is one.
 - `_photo`: the photo number from `facades_NAME.json`. Required.
+
+A corner nobody can make out: `python -X utf8 tools/walk.py NAME X,Z 40` shows it from every photo that sees it.
 
 ## Shops people drive past slowly
 
