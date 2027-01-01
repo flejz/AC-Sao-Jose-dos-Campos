@@ -36,8 +36,12 @@ local function take(i)
 end
 local function give_back(i) local d = shown[i]; d.node:setVisible(false); local s = spare[d.file]; if not s then s = {}; spare[d.file] = s end; s[#s + 1] = d; shown[i] = nil end
 
--- one of every model now, so that none has to be read from disk while driving
-for kind, m in ipairs(models) do for _, f in ipairs(m.files) do local d = load(kind, f); d.node:setVisible(false); spare[f] = {d} end end
+-- All models now, as loading one while driving makes the picture hang for a moment: every colour once, and of each kind as many as are ever likely to be out at the same time.
+do local total = 0; for _, m in ipairs(models) do total = total + m.share end
+  for kind, m in ipairs(models) do local usual = m.share / total * (settings.VEHICLES + 20)
+    for n = 1, math.max(#m.files, math.ceil(usual + 2.5 * math.sqrt(usual))) do local f = m.files[(n - 1) % #m.files + 1]; local d = load(kind, f); d.node:setVisible(false); local s = spare[f] or {}; spare[f] = s; s[#s + 1] = d end
+  end
+end
 
 -- ---------- collisions ----------
 local player = {}

@@ -58,11 +58,12 @@ end
 wheel_rolled, wheel_wrong, wheel_turned, wheel_bends = rolled, wrong, turned, head[1] or 0; sim.cameraPosition = vec3(PX, 50, PZ)""")
 print(f"wheels: {g.wheel_rolled} frames rolling forwards, {g.wheel_wrong} backwards; front wheels point into the bend in {g.wheel_turned} of {g.wheel_bends}"); assert g.wheel_rolled > 5000 and g.wheel_wrong < g.wheel_rolled / 1000 and g.wheel_turned > .9 * g.wheel_bends > 50
 print(f"mode runs: {len(names)} game functions all known, {made} models loaded, {len(g.touched)} vehicles hit, {g.calls[b'setPosition']} placements, up to {g.most} lamps lit, {made - g.ready} models loaded while driving")
-assert g.most > 20 and made - g.ready < 60
+assert g.most > 20 and made - g.ready < 6
 
 # The player is dropped into moving traffic 60 times: every solid body must be gone in that very frame, and none may come back where the car stands. "touched" is over by now.
 lua.execute(b"""
 local function count() local n = 0; for _ in pairs(world) do n = n + 1 end; return n end
+for k = 1, 1800 do sim.gameTime = sim.gameTime + 1 / 60; script.update(1 / 60) end  -- the traffic gathers round the camera again
 most_bodies, closest = 0, 1e9; local places = {}; for _, m in ipairs(lamps) do local p = m.of.at; if p and m.of.on then places[#places + 1] = {p[1], p[2]} end end
 for hop = 1, 60 do local p = places[math.random(#places)]; while (p[1] + 5 - car.position.x) ^ 2 + (p[2] - car.position.z) ^ 2 < 4 do p = places[math.random(#places)] end; car.position:set(p[1] + 5, 50, p[2])
   for k = 1, 120 do sim.gameTime = sim.gameTime + 1 / 60; script.update(1 / 60); if k == 1 then assert(count() == 0, 'bodies left after the player was moved') end end
