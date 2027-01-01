@@ -64,6 +64,21 @@ def dump(F):
     return "{\n"+",\n".join(out)+"\n}\n"
 
 
+PHONE=re.compile(r'\d{4}[-. ]?\d{4}\b|\d{5}[-. ]?\d{4}\b')
+
+
+def private(items):
+    """Telephone numbers become plain bars: a number can belong to somebody else by now."""
+    out=[]
+    for i in items:
+        if i.get('k')=='text' and PHONE.search(i['t']):
+            t=PHONE.sub('',i['t']).strip(' -/()0123456789\n'); a=i['at']
+            if len(t)>3 and not re.fullmatch(r'(?i)(tele)?(tel|fones?|whats(app)?)[.: ]*',t): out.append({**i,'t':t}); continue
+            i={'k':'panel','at':a if None in a or min(a)<0 else [a[0],round(a[1]+(a[3]-a[1])*.3,2),a[2],round(a[3]-(a[3]-a[1])*.3,2)],'c':i.get('ink','#404040')}
+        out.append(i)
+    return out
+
+
 def merge(area,*tags):
     f=ROOT/'survey'/area/'fronts.json'; F=json.loads(f.read_text(encoding='utf8')) if f.exists() else {}; n=len(F); L=(ROOT/'pipeline/landmarks.py').read_text(encoding='utf8'); own=set(re.findall(r'(\d{6,}): \w+',L[L.index('WHAT = {'):].split('}')[0]))
     import detail; traced={str(i):p.mean(0) for i,_,_,p in detail.traced(WORK/'data')}
@@ -73,6 +88,9 @@ def merge(area,*tags):
             if k in traced: v={'at':[round(float(c),1) for c in traced[k]],**v}  # the number of a traced building can change with a later download, its place does not
             if k in F and F[k]!=v: print('replaced:',k)
             F[k]=v
+    for v in F.values():
+        for w in v['walls']:
+            w['items']=private(w['items']); [k.update(items=private(k['items'])) for k in w.get('blades',[])]
     t=dump(F); assert json.loads(t)==F; f.write_text(t,encoding='utf8',newline='\n'); print(n,'->',len(F))
 
 
