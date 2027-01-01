@@ -35,7 +35,8 @@ The folder `.claude/skills/` holds one short guide per job. They are plain text 
 | Compare with real photos | [compare-with-photos](.claude/skills/compare-with-photos/SKILL.md) |
 | Colours, storeys, signs and shop fronts | [survey-street](.claude/skills/survey-street/SKILL.md) |
 | A church, tower or other known building | [add-landmark](.claude/skills/add-landmark/SKILL.md) |
-| Traffic and vehicles | [traffic](.claude/skills/traffic/SKILL.md) |
+| Traffic | [traffic](.claude/skills/traffic/SKILL.md) |
+| Design a car for the traffic | [design-car](.claude/skills/design-car/SKILL.md) |
 | Keep the frame rate up | [keep-it-light](.claude/skills/keep-it-light/SKILL.md) |
 | Start a new neighbourhood | [add-area](.claude/skills/add-area/SKILL.md) |
 | Pictures from inside the game | [photograph-in-game](.claude/skills/photograph-in-game/SKILL.md) |

@@ -31,7 +31,7 @@ Look for the cause in the map first: two lanes that touch at a join, or a missin
 
 ## Add a vehicle
 
-Add a car to `KINDS` in `pipeline/car_models.py`, one that street photos show in the city, with its published measurements. The shape may be recognisable; no badges, logos or model lettering. Run `cars.py`, look at it with Blender, then run the traffic tests, because lengths change how junctions fill up.
+Use the `design-car` skill, then run the traffic tests here.
 
 ## Collisions
 
