@@ -59,4 +59,4 @@ The folder `.claude/skills/` holds one short guide per job. They are plain text 
 3. For changes to the traffic, `bash tools/traffic.sh centro build` must pass.
 4. Use one commit per change, with a message like `feat(survey): draw the fronts of rua sete`.
 
-The repository has no licence yet. Until it has one, ask in an issue before reusing its code or data elsewhere.
+What you add is shared under the licences in [LICENSING.md](LICENSING.md): code MIT, facts about the city ODbL, pictures and models CC BY 4.0.

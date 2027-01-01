@@ -5,7 +5,7 @@ before the rest of the city gets the same care. Work in progress: it runs in the
 
 There are three builds:
 
-- **City centre** (`centro`): the streets around Praça Afonso Pena in full detail, with 879 buildings drawn from street photos.
+- **City centre** (`centro`): the streets around Praça Afonso Pena in full detail, with 882 buildings drawn from street photos.
 - **Estrada Velha** (`slice`): the train station, Av. Sebastião Gualberto, Av. Juscelino Kubitschek past Morro do Regaço
   and the Hospital Municipal, and back to the Dutra, with the streets around it.
 - **Whole city** (`routes`): every street of the centre, the main roads of Zona Sul, the Dutra across the city, Tamoios, Carvalho Pinto, both ends of Estrada Velha, and Jorge Zarur
@@ -76,11 +76,13 @@ For the rest of the city:
 
 ## Traffic
 
-The centre runs on our own traffic (`traffic/`): cars, pickups, vans, trucks and the city's buses follow the lanes, keep their distance, give way and stop at the same lights you see. It was written from scratch. It passes its tests outside the game, but nobody has driven with it in the game yet.
+The centre runs on our own traffic (`traffic/`): cars, pickups, vans, trucks and the city's buses follow the lanes, keep their distance, give way and stop at the same lights you see. Nobody stops on a zebra crossing, and vehicles are solid: a hit is felt in the steering wheel. It was written from scratch. It has been driven in the game; the zebra rule and the collisions are newer and have only passed their tests outside it so far.
 
 The older test tracks (Estrada Velha and the highways) still use the traffic mode of [AC-Sao-Paulo](https://github.com/lleonardos/AC-Sao-Paulo) by Lorenzo Leonardos, adapted to them. Its files are not in this repository, because the release carries no licence for them.
 
 ## Data
+
+<a id="credits"></a>
 
 Roads and buildings: © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
 
@@ -101,3 +103,7 @@ Buses: own models of the city's fleet, drawn after press photos of the city hall
 
 Terrain: Copernicus GLO-30 elevation model, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided
 under Copernicus by the European Union and ESA.
+
+## Licence
+
+Use it, change it and share it, and keep the credits above. Code is [MIT](LICENSE); facts about the city are ODbL, like OpenStreetMap; pictures and models are CC BY 4.0. Shop logos belong to their owners. Details: [LICENSING.md](LICENSING.md).
