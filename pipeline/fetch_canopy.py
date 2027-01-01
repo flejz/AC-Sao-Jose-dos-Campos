@@ -10,7 +10,7 @@ import rasterio
 from rasterio.warp import transform_bounds
 from rasterio.windows import from_bounds
 
-SOURCE = "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float"; BOX = (-45.915, -23.208, -45.862, -23.155)  # west, south, east, north
+SOURCE = "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float"; BOX = (-45.917, -23.218, -45.862, -23.155)  # west, south, east, north
 
 
 if __name__ == "__main__":
