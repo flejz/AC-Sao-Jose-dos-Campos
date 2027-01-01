@@ -7326,5 +7326,259 @@
   "shop:front": "none",
   "_photo": "5127643130622991",
   "_note": "stands behind nos. 983-991"
+ },
+ "286830706": {
+  "building:levels": "18",
+  "facade": "grid",
+  "building:colour": "#dccfb6",
+  "facade:trim": "#8a8c88",
+  "shop:front": "none",
+  "_photo": "1251921420014582",
+  "_note": "Market Center: blank ribs to the avenue, window grid to the side"
+ },
+ "661300783": {
+  "building:levels": "17",
+  "facade": "bands",
+  "building:colour": "#c8763e",
+  "facade:trim": "#dccbae",
+  "shop:front": "none",
+  "_photo": "1834494660837107",
+  "_note": "hotel Monreale Plus"
+ },
+ "490147668": {
+  "building:levels": "18",
+  "facade": "windows",
+  "building:colour": "#d8c8a6",
+  "facade:trim": "#e6dac0",
+  "shop:front": "none",
+  "_photo": "769671305458940"
+ },
+ "655248025": {
+  "building:levels": "12",
+  "facade": "bands",
+  "building:colour": "#c9d6bc",
+  "facade:trim": "#f2f4f2",
+  "shop:front": "none",
+  "_photo": "720507757488188"
+ },
+ "655248024": {
+  "building:levels": "8",
+  "facade": "windows",
+  "building:colour": "#e2e6e0",
+  "facade:trim": "#c9d6bc",
+  "shop:front": "none",
+  "_photo": "1383977966033157"
+ },
+ "656622322": {
+  "building:levels": "9",
+  "facade": "bands",
+  "building:colour": "#c4c6c8",
+  "facade:trim": "#8fb4d8",
+  "shop:front": "none",
+  "_photo": "1138392498342484"
+ },
+ "661646428": {
+  "building:levels": "8",
+  "facade": "blank",
+  "building:colour": "#e2e6e9",
+  "facade:trim": "#8fa2b4",
+  "shop:front": "none",
+  "_photo": "1006411381456698"
+ },
+ "656622406": {
+  "building:levels": "7",
+  "facade": "windows",
+  "building:colour": "#d4c9ae",
+  "facade:trim": "#e2d9c4",
+  "shop:front": "none",
+  "_photo": "1658664338151829"
+ },
+ "656622405": {
+  "building:levels": "7",
+  "facade": "windows",
+  "building:colour": "#cfc5a8",
+  "facade:trim": "#a4a294",
+  "shop:front": "none",
+  "_photo": "1466966641314763"
+ },
+ "661646416": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#e6e4da",
+  "facade:trim": "#86b890",
+  "shop:front": "none",
+  "_photo": "2288710911558721",
+  "_note": "white block with a green side wall behind Campel and 1299"
+ },
+ "662530920": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8c35a",
+  "facade:trim": "#3a6aa8",
+  "shop:front": "none",
+  "_photo": "1482378823183277",
+  "_note": "Lions Clube, low, white roof"
+ },
+ "662530916": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#2f78b4",
+  "facade:trim": "#d8a52a",
+  "shop:front": "none",
+  "_photo": "1834494660837107"
+ },
+ "630784999": {
+  "building:levels": "27",
+  "facade": "windows",
+  "building:colour": "#9a9b98",
+  "facade:trim": "#cc7440",
+  "shop:front": "none",
+  "_photo": "769671305458940",
+  "_note": "Ed. Ipanema: grey concrete, orange panels under the windows"
+ },
+ "662530906": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e8e8e4",
+  "facade:trim": "#b8323a",
+  "shop:front": "none",
+  "_photo": "1324151882690944",
+  "_note": "behind the white Com-Sciencia board on the car park"
+ },
+ "662530909": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#4a4f58",
+  "facade:trim": "#c4303a",
+  "shop:front": "glass",
+  "_photo": "1537675034268329",
+  "_note": "shop of the ALE petrol station; was Shell in 2021"
+ },
+ "661646427": {
+  "building:levels": "2",
+  "facade": "glass",
+  "building:colour": "#c6c9ca",
+  "facade:trim": "#8a8e90",
+  "shop:front": "glass",
+  "_photo": "2209397909486058"
+ },
+ "661646425": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d9dbda",
+  "facade:trim": "#4a4642",
+  "shop:front": "none",
+  "_photo": "2209397909486058"
+ },
+ "661300859": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#b5542c",
+  "facade:trim": "#3a4440",
+  "shop:front": "shutter",
+  "_photo": "2181848412333908",
+  "_note": "orange site wall with wire fence, no. 427 or so"
+ },
+ "661300860": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cdbd9c",
+  "facade:trim": "#b0a284",
+  "shop:front": "none",
+  "_photo": "740759978767797",
+  "_note": "blank cream wall, no. 439"
+ },
+ "313411869": {
+  "building:levels": "20",
+  "facade": "bands",
+  "building:colour": "#eceae6",
+  "facade:trim": "#8a4436",
+  "shop:front": "none",
+  "_photo": "1291336146120480",
+  "_note": "Ed. Nacional: white balcony bands with red-brown brick"
+ },
+ "661300778": {
+  "building:levels": "2",
+  "facade": "bands",
+  "building:colour": "#c9b48c",
+  "facade:trim": "#3a3c3c",
+  "shop:front": "none",
+  "_photo": "1291336146120480",
+  "_note": "stone-clad gate house with a glass band under the roof"
+ },
+ "661300842": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a9aaa4",
+  "facade:trim": "#8a8c86",
+  "shop:front": "none",
+  "_photo": "1082656167355568",
+  "_note": "UNESP, grey shed behind a grey wall"
+ },
+ "820307948": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#9aa0a0",
+  "facade:trim": "#d4ccb0",
+  "shop:front": "none",
+  "_photo": "787775973715622",
+  "_note": "corrugated shed behind a cream wall"
+ },
+ "820307947": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a4a89e",
+  "facade:trim": "#d4ccb0",
+  "shop:front": "none",
+  "_photo": "787775973715622"
+ },
+ "239666779": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#c4c8c8",
+  "facade:trim": "#8a9094",
+  "shop:front": "none",
+  "_photo": "369217591499089",
+  "_note": "Policia Federal"
+ },
+ "819635634": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#4a4e54",
+  "facade:trim": "#d8a848",
+  "shop:front": "shutter",
+  "_photo": "1329574577554012",
+  "_note": "dark grey and yellow, board EM BREVE in 2021"
+ },
+ "660875664": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#a8a89e",
+  "facade:trim": "#8a8a80",
+  "shop:front": "glass",
+  "_photo": "651671079430437",
+  "_note": "low, tiled roof"
+ },
+ "804700379": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4e2d6",
+  "facade:trim": "#8a8c8a",
+  "shop:front": "none",
+  "_photo": "369217591499089",
+  "_note": "white block behind Cafe Status with the MRS board"
+ },
+ "2100264619": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e6e6e2",
+  "facade:trim": "#c8703c",
+  "shop:front": "none",
+  "_photo": "1142127416531144",
+  "_note": "white house in the Prontil car park",
+  "_at": [
+   -1382.6,
+   488.8
+  ]
  }
 }
