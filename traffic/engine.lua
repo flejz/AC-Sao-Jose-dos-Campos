@@ -5,7 +5,7 @@
 --   2. stop at red, and at yellow when there is room to
 --   3. where lanes share space (a "zone"), wait until the way is free and give way to the busier road
 --      beside a bus or truck in a tight bend: stay behind it, it needs part of the lane next to it
---   4. do not enter a crossing without room to leave it again
+--   4. do not enter a crossing without room to leave it again, and never stop on a zebra
 -- The position of a vehicle is its front bumper, in metres along its lane. Lists are per vehicle, index i.
 local Engine = {}
 local min, max, sqrt, floor, huge = math.min, math.max, math.sqrt, math.floor, math.huge
@@ -150,7 +150,8 @@ function Engine.new(M, models, count, seed)
       off = -S[i]; local patience = still[i]
       for k = 1, #h do local l = h[k]; if off > look or off > barrier[i] then break end
         for q = M.zone_first[l], M.zone_first[l + 1] - 1 do local d0, d1 = off + M.zone_from[q], off + M.zone_to[q]
-          if d1 > 0 and d0 < look then
+          if d1 > 0 and d0 < look and M.zone_kind[q] == 5 then nz = nz + 1; z0[nz], z1[nz], zk[nz], zfree[nz] = d0, d1, 5, true
+          elseif d1 > 0 and d0 < look then
             local beside = M.zone_kind[q] == 4; local kind, rank, b0, b1 = beside and 1 or M.zone_kind[q], M.zone_rank[q], M.zone_other_from[q], M.zone_other_to[q]; local free = true; local w = who[M.zone_lane[q]]
             local leave = (sqrt(v * v + 3 * max(0, kind == 2 and d0 + 3 or d1 + len[i])) - v) / 1.5  -- seconds until this vehicle is through, or has merged: who comes behind then keeps its distance
             for e = 1, w.n, 2 do local o, p = w[e], w[e + 1]
@@ -173,10 +174,15 @@ function Engine.new(M, models, count, seed)
         end
         off = off + L[l]
       end
+      -- a zebra: only with room for the whole vehicle behind it, also once whoever is ahead has braked
+      local before_red = false
+      for n = 1, nz do if zk[n] == 5 and z0[n] > 0 then local need = z1[n] + len[i]
+        if barrier[i] - .8 < need then zfree[n] = false; before_red = before_red or z0[n] < 9 elseif gap + vl * vl / 4.4 - 2.6 < need then zfree[n] = false end
+      end end
       -- the first zone that is not free: wait where the vehicle blocks no other crossing
       local halt = barrier[i]; held[i] = false
       for n = 1, nz do if not zfree[n] then
-        local at = z0[n]; for q = n - 1, 1, -1 do if zk[q] == 1 and z1[q] + len[i] > at and z0[q] < at then at = z0[q] end end
+        local at = z0[n]; for q = n - 1, 1, -1 do if (zk[q] == 1 and z1[q] + len[i] > at or zk[q] == 5 and z0[q] > .2 and z1[q] + len[i] > at - .8) and z0[q] < at then at = z0[q] end end
         if at <= .2 then at = z0[n] end
         if v * v / (2 * max(at, .1)) < 6 then if at < halt then halt = at; held[i] = v < .5 end; break end
       end end
@@ -191,7 +197,7 @@ function Engine.new(M, models, count, seed)
           end
         end
       end
-      leader[i] = gap < 9 and who_ahead or 0; red[i] = barrier[i] < 9 or leader[i] > 0 and red[leader[i]] or false
+      leader[i] = gap < 9 and who_ahead or 0; red[i] = barrier[i] < 9 or before_red or leader[i] > 0 and red[leader[i]] or false
       -- Intelligent Driver Model, once for the vehicle ahead and once for the place to stop
       local p, calm = pull[i], 2.2; local acc = p * (1 - (v / want) ^ 4); if v > want then acc = max(acc, -calm) end
       if gap < huge then local g = max(gap, .1); local s = 2 + max(0, v * reach[i] + v * (v - vl) / (2 * sqrt(p * calm))); acc = min(acc, p * (1 - (v / want) ^ 4 - (s / g) ^ 2)) end

@@ -27,7 +27,7 @@ def foreign(folder, release):
 
 if __name__ == "__main__":
     import pickle, subprocess
-    build, cars, buses = map(Path, sys.argv[1:4]); streets.write(pickle.load(open(build / "lanes.pkl", "rb"))["lanes"], build / "streets.txt"); out = main(build, cars, buses)
+    build, cars, buses = map(Path, sys.argv[1:4]); streets.write(pickle.load(open(build / "lanes.pkl", "rb"))["lanes"], build / "streets.txt", streets.zebras(build)); out = main(build, cars, buses)
     subprocess.run([sys.executable, Path(__file__).parent / "sounds.py", out / "sounds"], check=True)
     if len(sys.argv) > 4: bad = foreign(out, Path(sys.argv[4])); assert not bad, f"not ours: {bad}"; print("no file of the São Paulo release in it")
     print(f"{out}: {sum(f.stat().st_size for f in out.rglob('*') if f.is_file()) / 1e6:.0f} MB")
