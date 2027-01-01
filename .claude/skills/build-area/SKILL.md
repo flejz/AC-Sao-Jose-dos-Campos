@@ -5,7 +5,7 @@ description: Use when building, rebuilding or installing a map area of the São 
 
 # Build an area
 
-1. New computer: `python tools/doctor.py` says what is missing. Work on `centro` first (a few minutes, about 13 GB of free memory; `SJC_JOBS=1 bash tools/build.sh centro models` needs about 8 GB and takes 11 minutes). Build `routes`, the whole city (10 minutes, about 6 GB of memory), only when the centre looks right.
+1. New computer: `python tools/doctor.py` says what is missing. Work on `centro` first (a few minutes, about 13 GB of free memory; `SJC_JOBS=1 bash tools/build.sh centro models` needs about 8 GB and takes 11 minutes, longer the first time). Build `routes`, the whole city (10 minutes, about 6 GB of memory), only when the centre looks right.
 2. Check that no sim is open: `powershell -c "Get-Process acs,iRacingSim*"`. A build makes driving stutter.
 3. `bash tools/build.sh centro`. After changes to buildings, trees or surfaces only: `bash tools/build.sh centro models`.
 4. Read what it prints:
