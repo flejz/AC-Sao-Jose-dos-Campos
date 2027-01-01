@@ -29,6 +29,11 @@ def load(data, area):
     return out
 
 
+def traced(data):
+    """Buildings traced from satellite images where OpenStreetMap has none, in the form of load()["osm"]. The survey tools need both; the build gets them from mesh.footprints."""
+    return [(e["id"], "way", e["tags"], np.c_[network.project([q["lon"] for q in e["geometry"]], [q["lat"] for q in e["geometry"]])]) for e in json.loads((Path(data) / "more_buildings.json").read_text(encoding="utf8"))["elements"]]
+
+
 def polygon(p):
     P = Polygon(p) if len(p) > 3 else Polygon()
     return P if P.is_valid else P.buffer(0)

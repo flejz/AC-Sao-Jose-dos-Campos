@@ -17,9 +17,9 @@ from photos import ROOT, TILT, WORK, fetch, near
 import detail, surface, survey
 
 area = sys.argv[1]; only = {int(i) for i in sys.argv[3].split(",")} if sys.argv[2] == "ids" else None
-if only: q_ = np.vstack([p for i, _, _, p in detail.load(str(WORK / "data"), area)["osm"] if i in only]); at, R, name = q_.mean(0), float(np.abs(q_ - q_.mean(0)).max()) + 5, "ids"
+if only: q_ = np.vstack([p for i, _, _, p in detail.load(str(WORK / "data"), area)["osm"] + detail.traced(WORK / "data") if i in only]); at, R, name = q_.mean(0), float(np.abs(q_ - q_.mean(0)).max()) + 5, "ids"
 else: at, R, name = tuple(map(float, sys.argv[2].split(","))), float(sys.argv[3]), sys.argv[4]
-net = pickle.load(open(WORK / f"build/{area}/heights.pkl", "rb")); surface.settle(net); G = surface.Ground(net); D = detail.load(str(WORK / "data"), area)
+net = pickle.load(open(WORK / f"build/{area}/heights.pkl", "rb")); surface.settle(net); G = surface.Ground(net); D = detail.load(str(WORK / "data"), area); D["osm"] += detail.traced(WORK / "data")
 C = np.vstack([c["xz"] for c in net["chains"]]); T = np.vstack([np.gradient(c["xz"], axis=0) for c in net["chains"]]); T /= np.maximum(np.hypot(*T.T), 1e-9)[:, None]; street = cKDTree(C)
 known = survey.facts("buildings")  # already surveyed ones are left out
 B = {i: detail.polygon(p) for i, k, t, p in D["osm"] if "building" in t and k == "way" and (i in only if only else np.abs(p.mean(0) - at).max() < R and not known.get(str(i), {}).get("facade"))}; tags = {i: t for i, _, t, _ in D["osm"] if i in B}; every = {i: detail.polygon(p) for i, k, t, p in D["osm"] if "building" in t and k == "way"}; all_ids = list(every); tree = shapely.STRtree([every[i] for i in all_ids])

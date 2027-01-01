@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent; WORK = Path(os.environ.get("SJC_W
 sys.path[:0]=[str(ROOT/'pipeline'),str(ROOT/'tools')]
 import photos,detail,surface; from photos import TILT,fetch,near
 area,name,tag=sys.argv[1:4]; step=float(sys.argv[4]) if len(sys.argv)>4 else 12
-net=pickle.load(open(WORK/'build'/area/'heights.pkl','rb')); surface.settle(net); Gd=surface.Ground(net); D=detail.load(str(WORK/'data'),area)['osm']
+net=pickle.load(open(WORK/'build'/area/'heights.pkl','rb')); surface.settle(net); Gd=surface.Ground(net); D=detail.load(str(WORK/'data'),area)['osm']+detail.traced(WORK/'data')
 facts=json.load(open(ROOT/'survey'/area/'buildings.json',encoding='utf8')); done=json.load(open(ROOT/'survey'/area/'fronts.json',encoding='utf8'))
 names=DRAFTS/'names.json'; near_=json.loads(names.read_text(encoding='utf8')) if names.exists() else {}
 C=np.vstack([c['xz'] for c in net['chains']]); T=np.vstack([np.gradient(c['xz'],axis=0) for c in net['chains']]); T/=np.maximum(np.hypot(*T.T),1e-9)[:,None]; street=cKDTree(C)

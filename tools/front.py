@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent; WORK = Path(os.environ.get("SJC_W
 import buildings, detail, fronts, mesh, shopfront, survey, textures
 
 if __name__ == "__main__":  # the textures are made by worker processes, which read this file again
-    out, *ids = sys.argv[1:]; OSM = {i: (t, p) for i, k, t, p in detail.load(str(WORK / "data"), "centro")["osm"] if "building" in t and len(p) > 3}; road = pickle.load(open(WORK / "build/centro/scene.pkl", "rb"))["road"]; shapely.prepare(road); facts = survey.facts("buildings")
+    out, *ids = sys.argv[1:]; OSM = {i: (t, p) for i, k, t, p in detail.load(str(WORK / "data"), "centro")["osm"] + detail.traced(WORK / "data") if "building" in t and len(p) > 3}; road = pickle.load(open(WORK / "build/centro/scene.pkl", "rb"))["road"]; shapely.prepare(road); facts = survey.facts("buildings")
     def ring(i):
         P = buildings.trimmed(i, OSM[i][0], OSM[i][1], road, Counter()); r = shapely.get_coordinates(P.exterior); A, C = r[:-1], r[1:]; L = np.hypot(*(C - A).T); k = L > .05; A, C, L = A[k], C[k], L[k]; d = C - A; return P, A, C, d, L, np.c_[d[:, 1], np.zeros(len(d)), -d[:, 0]] / L[:, None]
     if out == "walls":

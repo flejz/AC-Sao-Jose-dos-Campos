@@ -28,7 +28,7 @@ def draw(area,n,*only):
     import shapely,detail,buildings,shopfront
     from PIL import Image,ImageDraw
     F=json.loads((DRAFTS/f'fronts_{n}.json').read_text(encoding='utf8')); F={k:v for k,v in F.items() if not only or k in only}
-    OSM={str(i):(t,p) for i,k,t,p in detail.load(str(WORK/'data'),area)['osm'] if 'building' in t and len(p)>3}; road=pickle.load(open(WORK/'build'/area/'scene.pkl','rb'))['road']; shapely.prepare(road); shopfront.survey().update(F); J=[]
+    OSM={str(i):(t,p) for i,k,t,p in detail.load(str(WORK/'data'),area)['osm']+detail.traced(WORK/'data') if 'building' in t and len(p)>3}; road=pickle.load(open(WORK/'build'/area/'scene.pkl','rb'))['road']; shapely.prepare(road); shopfront.survey().update(F); J=[]
     for k,b in F.items():
         Pn=buildings.trimmed(k,*OSM[k],road,Counter())
         if Pn is None: print(k,'LEFT OUT'); continue
@@ -62,9 +62,11 @@ def dump(F):
 
 def merge(area,*tags):
     f=ROOT/'survey'/area/'fronts.json'; F=json.loads(f.read_text(encoding='utf8')) if f.exists() else {}; n=len(F); L=(ROOT/'pipeline/landmarks.py').read_text(encoding='utf8'); own=set(re.findall(r'(\d{6,}): \w+',L[L.index('WHAT = {'):].split('}')[0]))
+    import detail; traced={str(i):p.mean(0) for i,_,_,p in detail.traced(WORK/'data')}
     for t in tags:
         for k,v in json.loads((DRAFTS/f'fronts_{t}.json').read_text(encoding='utf8')).items():
             if k in own: print('has its own model, skipped:',k); continue
+            if k in traced: v={'at':[round(float(c),1) for c in traced[k]],**v}  # the number of a traced building can change with a later download, its place does not
             if k in F and F[k]!=v: print('replaced:',k)
             F[k]=v
     t=dump(F); assert json.loads(t)==F; f.write_text(t,encoding='utf8',newline='\n'); print(n,'->',len(F))
@@ -73,7 +75,7 @@ def merge(area,*tags):
 def spots(area,*ids):
     import detail
     ch=pickle.load(open(WORK/'build'/area/'heights.pkl','rb'))['chains']; P=np.vstack([c['xz'] for c in ch]); D=np.vstack([np.gradient(c['xz'],axis=0) for c in ch]); D/=np.maximum(np.hypot(*D.T),1e-9)[:,None]
-    O={str(i):p for i,k,t,p in detail.load(str(WORK/'data'),area)['osm'] if k=='way' and str(i) in ids}
+    O={str(i):p for i,k,t,p in detail.load(str(WORK/'data'),area)['osm']+detail.traced(WORK/'data') if k=='way' and str(i) in ids}
     for a in ids:
         c=O[a].mean(0); k=np.hypot(*(P-c).T).argmin(); q=P[k]-D[k]*20; q=P[np.hypot(*(P-q).T).argmin()]; v=c-q; print(f"{q[0]:.1f},{q[1]:.1f},{math.degrees(math.atan2(v[0],-v[1]))%360:.0f},6")
 

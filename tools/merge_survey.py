@@ -1,8 +1,8 @@
 """Check survey files written from façade sheets and add them to survey/AREA/buildings.json: tools/merge_survey.py AREA FILE..."""
-import collections, json, re, sys
+import collections, json, os, re, sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline")); import landmarks
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline")); import detail, landmarks
 book = Path(__file__).resolve().parent.parent / "survey" / sys.argv[1] / "buildings.json"; S = json.loads(book.read_text(encoding="utf8")); new, bad, had = 0, [], 0; KEYS = {"building:levels", "facade", "building:colour", "facade:trim", "sign", "sign:back", "sign:colour", "shop:front", "awning", "_photo", "_note"}
 for g in sys.argv[2:]:
     for i, t in json.loads(Path(g).read_text(encoding="utf8")).items():
@@ -11,4 +11,6 @@ for g in sys.argv[2:]:
         if not good: bad.append((Path(g).name, i, t))
         elif int(i) in landmarks.WHAT or i in S: had += 1
         else: S[i] = t; new += 1
+traced = {str(i): p.mean(0) for i, _, _, p in detail.traced(os.environ.get("SJC_WORK", "D:/ac-sjc") + "/data")}
+for i in S.keys() & traced: S[i]["_at"] = [round(float(c), 1) for c in traced[i]]  # its number can change with a later download, its place does not
 book.write_text(json.dumps(S, ensure_ascii=False, indent=1), encoding="utf8", newline="\n"); print(f"{new} added, {had} already there or modelled, {len(bad)} refused", *bad[:6], sep="\n  "); print(len(S), "surveyed in all; façades", dict(collections.Counter(t.get("facade") for t in S.values())))

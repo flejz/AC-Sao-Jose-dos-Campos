@@ -5,6 +5,7 @@ description: Use when making the buildings of a street or block of the S√£o Jos√
 
 # Survey the fronts of a block
 
+0. `python tools/coverage.py centro` lists the streets with most buildings that nobody surveyed but a photo shows, with the next command for each.
 1. `python tools/facades.py centro X,Z HALF_SIZE NAME` (start with a half size of 100). It cuts the front of every building that is not surveyed yet out of real street photos and writes `D:/ac-sjc/photos/facades_NAME_1.jpg` and following, 12 fronts each, and `facades_NAME.json`.
 2. Read each sheet. The number above a picture is the building. The yellow frame is where the map has that wall. It can be up to half a shop off, so when two shops share a frame, take the one that fills most of it and check the order along the street.
 3. Write one entry per building in a JSON file, in the form below. Leave a building out when the photo does not show it (tree, bus, reflections). Never guess a sign: leave `sign` out when it cannot be read.
@@ -39,3 +40,9 @@ Rules: never make up a shop name; a sign nobody can read shows its colours and p
 Long streets are good work for a helper agent: one street each, writing drafts only.
 
 A building with a tower, dome, unusual outline or that everybody knows is a landmark: use the `add-landmark` skill.
+
+Buildings traced from satellite pictures work like mapped ones. Their number can change with a new download, so the merge keeps their place (`_at`) and `tools/check_floating.py` fails when one is lost.
+
+## Things that are not buildings
+
+Kiosks, bus shelters, boards over the street, planters, railings, flagpoles, grass strips and keep-clear boxes stand in `survey/AREA/things.json`, each with its place and `_photo` or `_note`. `pipeline/survey.py` lists the kinds.

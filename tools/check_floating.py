@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import shapely
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline")); import detail, kn5, landmarks
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline")); import detail, kn5, landmarks, shopfront, survey
 
 b = Path(sys.argv[1]); D = detail.load(sys.argv[2], sys.argv[3]); name = {i: t.get("name", "") for i, _, t, _ in D["osm"]}
 
@@ -39,4 +39,6 @@ for k in np.unique(who[gap > HEAD]):  # does anything of it stand on the ground?
 bad = gap > .05; ids = np.unique(who[bad]); worst = sorted(((float(gap[who == k].max()), int(bad[who == k].sum()), int(k)) for k in ids), reverse=True)
 print(f"walls looked at: {ok.sum()} places on {len(np.unique(who[ok]))} buildings; {len(ids)} buildings with a gap under a wall")
 for g, m, k in worst[:25]: print(f"  {g:.1f} m, {m} places: {k} {name[k]} {'(own model)' if k in landmarks.WHAT else ''} at {P[who == k].mean(0).round().astype(int).tolist()}")
-sys.exit(len(ids) > 5)
+known = {str(e[0]) for e in D["osm"] + detail.traced(sys.argv[2])}; lost = [(k, v.get("at") or v.get("_at")) for k, v in {**survey.facts("buildings"), **shopfront.survey()}.items() if k not in known]
+if lost: print(f"{len(lost)} surveyed buildings are not in the map data, give them the number of the building at that place:", lost[:10])
+sys.exit(len(ids) > 5 or bool(lost))
