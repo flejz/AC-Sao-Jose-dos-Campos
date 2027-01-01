@@ -7132,5 +7132,199 @@
   "facade:trim": "#7fb4d8",
   "shop:front": "none",
   "_photo": "639874520610199"
+ },
+ "5508955": {
+  "building:levels": "16",
+  "facade": "windows",
+  "building:colour": "#d9c9a8",
+  "facade:trim": "#b5694a",
+  "shop:front": "none",
+  "_photo": "1066156825638544"
+ },
+ "656622403": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#d8ccb0",
+  "shop:front": "none",
+  "_photo": "24517362784546752"
+ },
+ "658818479": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#d8ccb0",
+  "shop:front": "none",
+  "_photo": "24517362784546752"
+ },
+ "835178836": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c99a4e",
+  "shop:front": "none",
+  "_photo": "1110452473939506",
+  "_note": "old house, tiled roof, blue door; one part orange with grey shutters"
+ },
+ "188206777": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e2d6b6",
+  "shop:front": "none",
+  "_photo": "1724854631531229",
+  "_note": "matching by position only, no number read",
+  "_at": [
+   -1089.0,
+   283.0
+  ]
+ },
+ "638773454": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dcdcd6",
+  "facade:trim": "#6c3c2c",
+  "shop:front": "none",
+  "_photo": "663807891335468"
+ },
+ "638773410": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a4a69c",
+  "shop:front": "none",
+  "_photo": "646905723184802",
+  "_note": "only the long plaster wall in front of it is seen"
+ },
+ "639112726": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#cfc4a8",
+  "shop:front": "none",
+  "_photo": "628639698238325"
+ },
+ "639112638": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#a8ccb8",
+  "shop:front": "none",
+  "_photo": "554456298907960"
+ },
+ "639112636": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#cfc2a8",
+  "shop:front": "none",
+  "_photo": "1156727841767902"
+ },
+ "303709430": {
+  "building:levels": "19",
+  "facade": "bands",
+  "building:colour": "#e4e6e6",
+  "facade:trim": "#a8b0b0",
+  "shop:front": "none",
+  "_photo": "3174320629489740"
+ },
+ "656622309": {
+  "building:levels": "11",
+  "facade": "bands",
+  "building:colour": "#e6e4de",
+  "facade:trim": "#b8a078",
+  "shop:front": "none",
+  "_photo": "408921321000294",
+  "_note": "offices, no. 394; ground floor hidden by trees"
+ },
+ "1102433874": {
+  "building:levels": "6",
+  "facade": "windows",
+  "building:colour": "#e4e6e6",
+  "facade:trim": "#5c9c94",
+  "shop:front": "none",
+  "_photo": "327538076100370",
+  "_note": "ground floor holds something, no sign readable"
+ },
+ "659450652": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#8c9080",
+  "facade:trim": "#8c3430",
+  "shop:front": "none",
+  "_photo": "491490689042404"
+ },
+ "639112680": {
+  "building:levels": "17",
+  "facade": "windows",
+  "building:colour": "#e4d8bc",
+  "shop:front": "none",
+  "_photo": "3164318130563114"
+ },
+ "660021108": {
+  "building:levels": "12",
+  "facade": "bands",
+  "building:colour": "#e8e0b0",
+  "facade:trim": "#dcd8cc",
+  "shop:front": "none",
+  "_photo": "1423281818138854"
+ },
+ "303709425": {
+  "building:levels": "11",
+  "facade": "windows",
+  "building:colour": "#dcdcd8",
+  "facade:trim": "#a8a8a4",
+  "shop:front": "none",
+  "_photo": "168050399041778"
+ },
+ "314747888": {
+  "building:levels": "12",
+  "facade": "bands",
+  "building:colour": "#c8a070",
+  "facade:trim": "#ece4d4",
+  "shop:front": "none",
+  "_photo": "178313921242886"
+ },
+ "303709428": {
+  "building:levels": "11",
+  "facade": "bands",
+  "building:colour": "#ece2c4",
+  "facade:trim": "#c8bc9c",
+  "shop:front": "none",
+  "_photo": "797793488294659"
+ },
+ "303709436": {
+  "building:levels": "10",
+  "facade": "windows",
+  "building:colour": "#ecdcbc",
+  "facade:trim": "#d8b040",
+  "shop:front": "none",
+  "_photo": "1301554880372395"
+ },
+ "307819647": {
+  "building:levels": "17",
+  "facade": "grid",
+  "building:colour": "#cdb48c",
+  "facade:trim": "#a8896c",
+  "shop:front": "none",
+  "_photo": "1025515521712653",
+  "_note": "tower still being built in 2021 and 2022"
+ },
+ "307256416": {
+  "building:levels": "10",
+  "facade": "windows",
+  "building:colour": "#dccfa8",
+  "facade:trim": "#b83040",
+  "shop:front": "none",
+  "_photo": "351704786850209"
+ },
+ "659590482": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a8acae",
+  "shop:front": "none",
+  "_photo": "1055579795066710",
+  "_note": "building site behind a hoarding in 2022"
+ },
+ "307819094": {
+  "building:levels": "10",
+  "facade": "windows",
+  "building:colour": "#eceae4",
+  "facade:trim": "#cc7c4c",
+  "shop:front": "none",
+  "_photo": "5127643130622991",
+  "_note": "stands behind nos. 983-991"
  }
 }
