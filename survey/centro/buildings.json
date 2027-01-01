@@ -12060,7 +12060,9 @@
   "building:colour": "#a4a8ae",
   "facade:trim": "#8a5040",
   "shop:front": "none",
-  "_photo": "837363220995499"
+  "_photo": "837363220995499",
+  "wall": "#3c4658",
+  "wall:kind": "wall"
  },
  "638633614": {
   "building:levels": "3",
@@ -21306,5 +21308,15 @@
    -1375.7,
    756.7
   ]
+ },
+ "638633531": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c8c4b8",
+  "facade:trim": "#8a5040",
+  "shop:front": "none",
+  "wall": "#b8b4a8",
+  "wall:kind": "wall",
+  "_photo": "1359927534468309"
  }
 }
