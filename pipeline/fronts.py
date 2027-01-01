@@ -98,7 +98,9 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
     spec = shopfront.survey().get(str(number)); drawn = shopfront.faces(spec, d, L, n) if spec else {}
     if spec: top = base + spec.get("top", top - base); t = {k: v for k, v in t.items() if k not in ("sign", "awning")}; shop = spec.get("rest", "none"); kind = kind if top - base > 12 else "blank"; toward = toward | np.isin(np.arange(len(L)), list(drawn))
     for i, w in drawn.items():
-        shopfront.build(B, {**w, "h": min(w["h"], top - base)}, A[i], C[i], n[i][[0, 2]], base, hide, number + i); one = np.arange(len(L)) == i
+        one = np.arange(len(L)) == i
+        try: shopfront.build(B, {**w, "h": min(w["h"], top - base)}, A[i], C[i], n[i][[0, 2]], base, hide, number + i)
+        except AssertionError as e: print(f"missing front of {number}, left plain: {str(e)[:150]}"); side(one, cell("plain", body), base, base + w["h"], UP)
         if w.get("part"): continue
         wall(B, ("slab", pre, 0, hide), A[one], C[one], base, base + w["h"], 0, 1, 1, 0, n[one])
         if top - base > w["h"] + .5: side(one, cell(t["facade"], body, trim), base + w["h"], top, UP, HOLES.get(t["facade"]))

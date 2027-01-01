@@ -66,14 +66,14 @@ def sheets(): return {f"surveyed_f{n}": s for n, s in enumerate(_sheets)}
 
 
 def expand(items, L, H):
-    """Items with real corners; rows of windows become single windows."""
-    out = []
+    """Items with real corners; rows of windows become single windows. A wall that came out a little smaller than it was surveyed gets everything a little narrower or lower."""
+    out = []; fit = [min(1, size / max([size, *(v for e in items for v in e["at"][o::2] if v is not None)])) for o, size in enumerate((L, H))]; assert min(fit) > .85, f"made for a wall of {L / fit[0]:.1f} x {H / fit[1]:.1f} m, but it is {L:.1f} x {H:.1f} m"
     for e in items:
         a = list(e["at"]); full = (0, 0, L, H)
-        for i, v in enumerate(a): a[i] = full[i] if v is None else v + (L if i % 2 == 0 else H) if v < 0 else v
+        for i, v in enumerate(a): a[i] = full[i] if v is None else v * fit[i % 2] + (full[i % 2 + 2] if v < 0 else 0)
         assert -.01 <= a[0] < a[2] <= L + .01 and -.01 <= a[1] < a[3] <= H + .01, f"{e} does not fit a wall of {L:.1f} x {H:.1f} m: {a}"
         if e["k"] == "windows":  # n across, m up, each w x h
-            n, m = e["n"]; w, h = e["size"]; sx, sy = (a[2] - a[0]) / n, (a[3] - a[1]) / m; assert w <= sx and h <= sy, e
+            n, m = e["n"]; w, h = e["size"][0] * fit[0], e["size"][1] * fit[1]; sx, sy = (a[2] - a[0]) / n, (a[3] - a[1]) / m; assert w <= sx and h <= sy, e
             for j in range(m):
                 for i in range(n): x, y = a[0] + (i + .5) * sx - w / 2, a[1] + (j + .5) * sy - h / 2; out.append({**e, "k": "glass", "at": [x, y, x + w, y + h], "out": e.get("out", -.16), "seed": j * n + i})
         else: out.append({**e, "at": a})
@@ -201,10 +201,14 @@ def kept(*job):
     code = CODE + str((PX, FONTS, INSIDE)) + "".join(map(inspect.getsource, (picture, paint, inside, interior, expand, lettering, put, logo))); f = KEPT / (hashlib.sha256((code + json.dumps(job, sort_keys=True)).encode()).hexdigest()[:32] + ".pkl")
     if f.exists(): os.utime(f); png, *rest = pickle.loads(f.read_bytes()); return Image.open(io.BytesIO(png)), *rest
     img, *rest = picture(*job); b = io.BytesIO(); img.save(b, "png", compress_level=1); KEPT.mkdir(parents=True, exist_ok=True); part = f.with_suffix(f".{os.getpid()}"); part.write_bytes(pickle.dumps((b.getvalue(), *rest))); part.replace(f)
-    try:
-        for old in sorted(KEPT.glob("*.pkl"), key=lambda f: -f.stat().st_mtime)[4000:]: old.unlink(missing_ok=True)
-    except FileNotFoundError: pass  # another process is tidying up at the same moment
     return img, *rest
+
+
+def tidy(most=15000):
+    """Forget the wall pictures not used for longest. Once per build: looking through all of them for every new wall took minutes."""
+    try:
+        for old in sorted(KEPT.glob("*.pkl"), key=lambda f: -f.stat().st_mtime)[most:]: old.unlink(missing_ok=True)
+    except FileNotFoundError: pass  # another process is tidying up at the same moment
 
 
 def shrunk(img, w, h):
