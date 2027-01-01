@@ -88,6 +88,7 @@ function Engine.new(M, models, count, seed)
     local c = cells[floor(x / CELL) * 100000 + floor(z / CELL)]; if not c then return end
     local k = math.random(#c / 2) * 2 - 1; local l, p = c[k], c[k + 1]; x, _, z = point(l, p)
     if not anywhere then local seen = in_sight(x, z, 250); if seen then return end end
+    if M.stop[l] > 0 and L[l] - p < 35 then return end  -- it would meet a red light at full speed
     if me and (x - me.x) ^ 2 + (z - me.z) ^ 2 < 40 ^ 2 then return end
     local r, kind = math.random() * total, #models; for n, m in ipairs(models) do r = r - m.share; if r <= 0 then kind = n; break end end
     local m = models[kind]; if p < m.length + 1 then return end
