@@ -12,7 +12,7 @@ description: Use when changing the project's own traffic in the São José dos C
 | `pipeline/streets.py` | writes lanes, joins, lights and the places where lanes cross, merge or part |
 | `traffic/engine.lua` | decides how every vehicle drives; knows nothing of the game |
 | `traffic/mode.lua` | shows the vehicles in the game: models, lights, sound, collisions |
-| `pipeline/cars.py`, `pipeline/buses.py` | the vehicles; `cars.py` also writes `traffic/vehicles.lua` with their sizes |
+| `pipeline/cars.py`, `pipeline/car_models.py`, `pipeline/buses.py` | the vehicles: builder, one entry per car, buses; `cars.py` also writes `traffic/vehicles.lua` with their sizes |
 | `pipeline/share.py` | puts the mode together and refuses any file of the São Paulo release |
 
 ## Steps
@@ -31,7 +31,7 @@ Look for the cause in the map first: two lanes that touch at a join, or a missin
 
 ## Add a vehicle
 
-Add a shape to `KINDS` in `pipeline/cars.py`: generic, no maker's badge or recognisable design. Run `cars.py`, look at it with Blender, then run the traffic tests, because lengths change how junctions fill up.
+Add a car to `KINDS` in `pipeline/car_models.py`, one that street photos show in the city, with its published measurements. The shape may be recognisable; no badges, logos or model lettering. Run `cars.py`, look at it with Blender, then run the traffic tests, because lengths change how junctions fill up.
 
 ## Collisions
 

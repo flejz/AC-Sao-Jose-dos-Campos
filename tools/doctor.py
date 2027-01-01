@@ -21,7 +21,7 @@ NEED = [  # what, is it there, how to get it
     ("objects seen in street photos", (WORK / "data/detail_centro.json").exists(), f"{py} pipeline/fetch_detail.py {D} centro TOKEN_FILE   (free token: mapillary.com/dashboard/developers; keep it out of the repository)"),
     ("tree models", any((WORK / "trees").glob("*.zip")), f"{py} pipeline/trees.py forge {WORK.as_posix()} \"{blender}\""),
     ("bus models", (WORK / "buses/show/sjc_azul.kn5").exists(), f"{py} pipeline/buses.py {WORK.as_posix()}/buses"),
-    ("car models", (WORK / "cars/hatch_white.kn5").exists(), f"{py} -X utf8 pipeline/cars.py {WORK.as_posix()}/cars"),
+    ("car models", (WORK / "cars/gol_white.kn5").exists(), f"{py} -X utf8 pipeline/cars.py {WORK.as_posix()}/cars"),
     ("Assetto Corsa", (GAME / "acs.exe").exists(), "set SJC_GAME to its folder"),
     ("Custom Shaders Patch", (GAME / "dwrite.dll").exists(), "install it with Content Manager"),
 ]
