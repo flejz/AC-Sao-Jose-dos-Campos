@@ -70,7 +70,10 @@ if __name__ == "__main__":
             if not c: print("no photo near", p); continue
             c.sort(key=lambda i: math.hypot(i["x"] - x, i["z"] - z) - 15 * (i["captured_at"] > 1.6e12) - 20 * (i.get("quality_score") or 0)); views.append(view(c[0])); print(views[-1])
         book.write_text("[\n " + ",\n ".join(json.dumps(v) for v in views) + "\n]\n")
-    if do in ("pick", "get"): print(len(list(ThreadPoolExecutor(4).map(fetch, [v["photo"] for v in views]))), "photos ready")
+    if do == "of":  # views from where the given photos were taken, for render.sh
+        def found(n): x, z = map(float, network.project(*api(n, fields="geometry")["geometry"]["coordinates"])); return next((view(i) for i in near(x, z, 60) if i["id"] == n), None)
+        views = [v for v in ThreadPoolExecutor(4).map(found, rest[1:]) if v]; Path(rest[0]).write_text(json.dumps(views)); print(len(views), "of", len(rest) - 1, "photos can be used:", *[v["photo"] for v in views])
+    if do in ("pick", "get", "of"): print(len(list(ThreadPoolExecutor(4).map(fetch, [v["photo"] for v in views]))), "photos ready")
     if do == "around":
         x, z = map(float, rest[0].split(",")); c = sorted(near(x, z, float(rest[1]) if len(rest) > 1 else 35), key=lambda i: -i["captured_at"]); pick = []
         for i in c:  # different places or directions only

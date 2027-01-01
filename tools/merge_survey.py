@@ -2,6 +2,7 @@
 import collections, json, os, re, sys
 from pathlib import Path
 
+import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline")); import detail, landmarks
 book = Path(__file__).resolve().parent.parent / "survey" / sys.argv[1] / "buildings.json"; S = json.loads(book.read_text(encoding="utf8")); new, bad, had = 0, [], 0; KEYS = {"building:levels", "facade", "building:colour", "facade:trim", "sign", "sign:back", "sign:colour", "shop:front", "awning", "_photo", "_note"}
 for g in sys.argv[2:]:
@@ -13,4 +14,8 @@ for g in sys.argv[2:]:
         else: S[i] = t; new += 1
 traced = {str(i): p.mean(0) for i, _, _, p in detail.traced(os.environ.get("SJC_WORK", "D:/ac-sjc") + "/data")}
 for i in S.keys() & traced: S[i]["_at"] = [round(float(c), 1) for c in traced[i]]  # its number can change with a later download, its place does not
+place = {**{str(i): p.mean(0) for i, k, _, p in detail.load(os.environ.get("SJC_WORK", "D:/ac-sjc") + "/data", sys.argv[1])["osm"] if k == "way"}, **traced}; fronts = book.with_name("fronts.json"); F = json.loads(fronts.read_text(encoding="utf8")) if fronts.exists() else {}; bare = lambda s: re.sub(r"\W", "", s).lower(); seen = collections.defaultdict(list)
+for i, words in [*((i, {t["sign"]}) for i, t in S.items() if t.get("sign") and i not in F), *((i, {k["t"] for w in f["walls"] for k in w["items"] + w.get("standing", []) if k.get("t")}) for i, f in F.items())]: [seen[bare(s)].append(i) for s in words if i in place]
+for i, t in S.items():  # the same name on two houses side by side is nearly always one shop given to the wrong neighbour as well
+    if t.get("sign") and i not in F and i in place: [print(f"LOOK AGAIN: {t['sign']} is on {i} and on {k}, {np.hypot(*(place[i] - place[k])):.0f} m away") for k in sorted(set(seen[bare(t["sign"])])) if k != i and np.hypot(*(place[i] - place[k])) < 60]
 book.write_text(json.dumps(S, ensure_ascii=False, indent=1), encoding="utf8", newline="\n"); print(f"{new} added, {had} already there or modelled, {len(bad)} refused", *bad[:6], sep="\n  "); print(len(S), "surveyed in all; façades", dict(collections.Counter(t.get("facade") for t in S.values())))
