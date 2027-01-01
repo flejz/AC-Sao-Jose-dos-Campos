@@ -11,4 +11,4 @@ description: Use when modelling a well-known or unusually shaped building of the
 4. Work from big to small: outline and height, roof, colour, the recognisable feature, then windows and pilasters.
 5. Add a view of it with `tools/photos.py pick`, build with `bash tools/build.sh centro models`, and compare. The outline must match the photo before details are added.
 
-If no free photo shows it, say so in the function's description, as `pavilhao` does. Credit Commons authors in `README.md`.
+If no free photo shows it, say so in the function's description, as `pavilhao` does. Credit Commons authors in `README.md` (Portuguese, the main one) and `README.en.md`; keep the two in step.
