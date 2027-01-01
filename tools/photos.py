@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "pipeline")); import network
 BACK = Transformer.from_crs(network._TM.target_crs, "EPSG:4326", always_xy=True)
 # "geometry" is the camera's own GPS: 2-3 m from the street here, while Mapillary's computed positions are up to 10 m off
 FIELDS = "id,captured_at,geometry,computed_compass_angle,camera_parameters,camera_type,width,height,creator,quality_score,sequence"
+SHIFT = float(os.environ.get("SHIFT", 0))  # metres ahead in the direction of travel, for a street where the numbers are still off
 LAG = {"yaf1": 3.7}  # seconds by which the GPS of a camera runs behind its pictures, measured on shop fronts whose place is known
 
 
@@ -50,6 +51,9 @@ def near(x, z, r):
         lag = LAG.get((L[0].get("creator") or {}).get("username"), 0) * 1000; L.sort(key=lambda i: i["captured_at"]); t = np.array([i["captured_at"] for i in L], float); P = np.array([[i["x"], i["z"]] for i in L])
         for i, now in zip(L, t):
             j = min(np.searchsorted(t, now + lag), len(t) - 1); gap = np.interp(now + lag, t, np.arange(len(t))); i["x"], i["z"] = (float(np.interp(gap, np.arange(len(t)), P[:, k])) for k in (0, 1)); i["sure"] = bool(t[j] - now < 3 * lag + 1)
+        if SHIFT and len(L) > 1:
+            v = np.gradient(np.array([[i["x"], i["z"]] for i in L]), axis=0); v /= np.maximum(np.hypot(*v.T), .3)[:, None]  # a standing car goes nowhere
+            for i, d in zip(L, v): i["x"] += float(d[0]) * SHIFT; i["z"] += float(d[1]) * SHIFT
     return [i for i in out if i["sure"] and math.hypot(i["x"] - x0, i["z"] - z0) < r0 * 1.42]
 
 
