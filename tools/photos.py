@@ -5,7 +5,7 @@ Usage: tools/photos.py pick AREA X,Z[;X,Z...]     nearest good forward-facing ph
        tools/photos.py around AREA X,Z [RADIUS]   contact sheet of everything photographed near a point, to survey a building or a street
 Photos are CC BY-SA 4.0 from Mapillary: facts are read from them, they are never put in the map. The token is read from a file and only sent to Mapillary.
 """
-import io, json, math, os, sys, urllib.parse, urllib.request
+import hashlib, io, json, math, os, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -34,7 +34,9 @@ def near(x, z, r):
     """Photos around a point, at their GPS position moved on by the lag of the camera."""
     x0, z0, r0 = x, z, r; r = r + 45
     (w, s), (e, n) = BACK.transform(x - r, -(z + r)), BACK.transform(x + r, -(z - r)); out = []
-    for i in api("images", bbox=f"{w},{s},{e},{n}", fields=FIELDS, limit=2000)["data"]:
+    box = f"{w:.6f},{s:.6f},{e:.6f},{n:.6f}"; f = WORK / "photos/near" / (hashlib.sha256((box + FIELDS).encode()).hexdigest()[:24] + ".json")  # asked once: delete the folder to see new photos
+    if not f.exists(): f.parent.mkdir(parents=True, exist_ok=True); part = f.with_suffix(f".{os.getpid()}"); part.write_text(json.dumps(api("images", bbox=box, fields=FIELDS, limit=2000)["data"])); part.replace(f)
+    for i in json.loads(f.read_text()):
         if "computed_compass_angle" not in i or i.get("camera_type") not in ("perspective", "fisheye", "brown"): continue
         a, b = network.project(*i["geometry"]["coordinates"]); i["x"], i["z"] = float(a), float(b); out.append(i)
     runs = {}

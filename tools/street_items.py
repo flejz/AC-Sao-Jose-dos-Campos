@@ -1,4 +1,5 @@
 """Short words to write fronts.json by hand: every function returns one item, a = [left, bottom, right, top] in metres (see pipeline/shopfront.py).
+SP is an open shop: glazed="#rrggbb" (or True) puts glass with frames of that colour in front; inside="shelves", "cars", "food", "office" or "clothes" says what stands behind it, else the words on the sign decide, and shelves when they say nothing.
 
     from street_items import *
     F = {"655422063": front("PHOTO", 9, wall(260, 8.9, "#e2571e", P([0, 4, None, 5], "#23306e", .3), T([.5, 4.2, 5, 4.8], "LOJAS CEM"), SH([.4, 0, 6, 3])))}
@@ -12,7 +13,7 @@ def P(a,c,out=None,**o): return _("panel",a,c=c,**({} if out is None else {"out"
 def T(a,t,ink="#ffffff",font="bold",**o): return _("text",a,t=t,ink=ink,font=font,**o)
 def L(a,name,**o): return _("logo",a,name=name,**o)
 def SH(a,c="#a8aaac",out=-.18,**o): return _("shutter",a,c=c,out=out,**o)
-def SP(a,glazed=None,out=-.9,**o): return _("shop",a,out=out,**({"glazed":glazed} if glazed else {}),**o)
+def SP(a,glazed=None,out=-.9,**o): return _("shop",a,out=out,**({"glazed":"#3a3e42" if glazed is True else glazed} if glazed else {}),**o)
 def G(a,panes=(2,1),frame="#d8d8d4",out=-.14,**o): return _("glass",a,panes=list(panes),frame=frame,out=out,**o)
 def W(a,n,size,frame="#d8d8d4",panes=(2,1),**o): return _("windows",a,n=list(n),size=list(size),frame=frame,panes=list(panes),**o)
 def C(a,c="#55585c",out=1.3,**o): return _("canopy",a,c=c,out=out,**o)

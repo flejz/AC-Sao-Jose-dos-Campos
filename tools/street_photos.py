@@ -49,6 +49,7 @@ for i in I:
     i['s']=s; i['fw']=None if abs(t@h)<.8 else bool(t@h>0); good.append(i)
 def project(i,P):
     a=math.radians(i['computed_compass_angle']); up=TILT.get((i.get('creator') or {}).get('username'),0); f=np.array([math.sin(a),up,-math.cos(a)]); f/=np.linalg.norm(f); s=np.cross(f,[0,1.,0]); s/=np.linalg.norm(s); u=np.cross(s,f); v=P-np.array([i['p'][0],i['y'],i['p'][1]]); z=v@f; x,y=v@s/np.maximum(z,.1),-(v@u)/np.maximum(z,.1); F,k1,k2=(list(i.get('camera_parameters') or [])+[.8,0,0])[:3]; r2=np.minimum(x*x+y*y,2.2); g=F*(1+k1*r2+k2*r2*r2); return np.c_[x*g+.5,y*g*i['width']/i['height']+.5],z
+DRAFTS.mkdir(exist_ok=True); pickle.dump(([(*r,float(Gd(*((r[5]+r[6])/2)[:,None])[0])) for r in rows],good,np.array(line.coords),area),open(DRAFTS/f'walk_{tag}_{part}.pkl','wb'))  # for street_walls.py
 pick=[]
 for fw in (True,False,None):
     for s in np.arange(0,line.length,step):

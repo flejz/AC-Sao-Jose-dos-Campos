@@ -96,7 +96,7 @@ def put(img, t, box, pad=.06, stretch=False):
 
 INSIDE = dict(  # what stands behind the glass, by words on the signs of that shop
     shelves=r"livraria|\bsebo\b|papelaria|farma|drog|tecido|armarinho|ferrag|presentes|utilidades|perfum|óptica|[oó]tica|joias|jóias|bijut|eletr[oôó]|m[oó]veis p|m[oó]veis store|celular|brinquedo",
-    cars=r"estacion|parking|\bpark\b|lava r|pneus|motos",
+    cars=r"estacion|parking|\bpark\b|lava r|pneus|motos|motors|ve[ií]culos|troca de [oó]leo",
     food=r"lanch|past[eé]l|restaurante|\bcaf[eé]|mcdonald|subway|salgad|padaria|doce|chocol|sorvet|a[cç]a[ií]|\bbar\b|adega|pizza|burg|espet|cachorro|culin[aá]ria|parmegiana|cacau|sabor|delícia|petiscaria",
     office=r"banco|bradesco|santander|ita[uú]|caixa|cr[eé]dit|cred|odonto|dent|sorri|cl[ií]nic|advoc|cart[oó]rio|registro|im[oó]veis|imobili|consult|laborat|exame|curso|microcamp|hotel|igreja|assembleia|crefisa|losango|\bbmg\b|mapfre|sa[uú]de|santa casa|despachante|tattoo|cabelei|barbearia|inss|sebrae|sabesp|prefeitura|resolve",
     clothes=r"moda|jeans|confec|lingerie|roupa|boutique|cal[cç]ad|sapat|trajes|noivas|surf|fashion|\bkids\b|beb[eê]|riachuelo|pernambucanas|elegância|malh|morena flor|tennis|modas|outlet s|teddy")
@@ -294,7 +294,7 @@ def faces(spec, d, L, n):
     for w in spec["walls"]:
         a = np.radians(w["to"]); look = n[:, 0] * np.sin(a) - n[:, 2] * np.cos(a); fit = np.where(look > np.cos(np.radians(40)), 1 / (.1 + abs(L - w["len"])) if "len" in w else L, 0)
         for i in out: fit[i] = 0
-        i = int(np.argmax(fit)); assert fit[i] > 0, f"no wall looks to {w['to']}"; out[i] = w
+        i = int(np.argmax(fit)); assert fit[i] > 0, f"no free wall looks to {w['to']}; the building has " + ", ".join(f"{np.degrees(np.arctan2(a[0], -a[2])) % 360:.0f} ({b:.1f} m)" for a, b in zip(n, L) if b > 1); out[i] = w
     return out
 
 
