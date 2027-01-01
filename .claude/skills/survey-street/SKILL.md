@@ -31,15 +31,15 @@ A corner nobody can make out: `python -X utf8 tools/walk.py NAME X,Z 40` shows i
 Main streets need more than colours and a sign. Draw those walls one by one, a whole street at a time (format: top of `pipeline/shopfront.py`; hundreds of examples in `survey/centro/fronts.json`):
 
 1. `python -X utf8 tools/street_names.py centro PLACES.geojsonseq` lists the streets that still have stores without a front, and saves names of places nearby.
-2. `python -X utf8 tools/street_photos.py centro "STREET" TAG > strip.txt` lists every wall in order and draws building numbers on photos taken along the street. No photos along it: leave the simple look.
+2. `python -X utf8 tools/street_photos.py centro "STREET" TAG > strip.txt` lists every wall in order and draws building numbers on photos taken along the street. No photos along it: leave the simple look. A street in several pieces shows them all in its first line; name the piece as the last argument (0 is the longest).
 3. Match shops to buildings first. The numbers on a photo can be 9 m off, so count shops between two corners and use house numbers. A sign on the wrong building is the worst mistake.
-4. Write the fronts with `tools/street_items.py` (example at its top). A storey is about 3 m, a door 2.1 m. Left is left as seen from the street. Draw side walls of corner buildings when a photo shows them, else add `"rest": "shutter"`.
+4. Write the fronts with `tools/street_items.py` (example at its top). A storey is about 3 m, a door 2.1 m. Left is left as seen from the street. Seen from the other side of the street, left and right along it are reversed. Draw a tower to its full height, or also give it facts in `buildings.json` for the storeys above. Draw side walls of corner buildings when a photo shows them, else add `"rest": "shutter"`.
 5. `python -X utf8 tools/street_draw.py draw centro TAG` shows every wall flat and reports items that do not fit. Compare with the photos, correct, repeat.
 6. `python -X utf8 tools/street_draw.py merge centro TAG`, then `bash tools/build.sh centro models`, then `tools/look.sh` with places from `street_draw.py spots`.
 
 Rules: never make up a shop name; a sign nobody can read shows its colours and plain bars. Photos are only read, their pixels never go into the map. Logos are a public-domain file in `assets/logos` (add its source to `SOURCES.md`) or a drawing in `pipeline/logos.py`. For one building, `tools/front.py` is quicker.
 
-Long streets are good work for a helper agent: one street each, writing drafts only.
+Long streets are good work for a helper agent: one street each, writing drafts only: `D:/ac-sjc/drafts/fronts_TAG.json` (walls) and `facts_TAG.json` (simple facts, tested with `tools/merge_survey.py centro check FILE`). When the order of the buildings is unclear, draw a plan of the block with building numbers and distances along the street beside the straightened walls of `tools/facades.py centro ids ...`; that settles most doubts.
 
 A building with a tower, dome, unusual outline or that everybody knows is a landmark: use the `add-landmark` skill.
 

@@ -1,6 +1,6 @@
 """Walk down a street: prints every wall on both sides in order, and draws the building numbers on photos taken along it.
 
-Usage: python -X utf8 tools/street_photos.py AREA "STREET" TAG [METRES BETWEEN PHOTOS]   writes WORK/photos/strip_TAG_N.jpg
+Usage: python -X utf8 tools/street_photos.py AREA "STREET" TAG [METRES BETWEEN PHOTOS] [PIECE]   writes WORK/photos/strip_TAG_N.jpg
 
 The numbers can be up to 9 m off along the street: count the shops and use house numbers. If WORK/drafts/names.json exists (see street_names.py), names of places nearby are listed too.
 """
@@ -13,12 +13,12 @@ from scipy.spatial import cKDTree
 ROOT = Path(__file__).resolve().parent.parent; WORK = Path(os.environ.get("SJC_WORK", "D:/ac-sjc")); DRAFTS = WORK / "drafts"  # one JSON file of fronts per street
 sys.path[:0]=[str(ROOT/'pipeline'),str(ROOT/'tools')]
 import photos,detail,surface; from photos import TILT,fetch,near
-area,name,tag=sys.argv[1:4]; step=float(sys.argv[4]) if len(sys.argv)>4 else 12
+area,name,tag=sys.argv[1:4]; step=float(sys.argv[4]) if len(sys.argv)>4 else 12; part=int(sys.argv[5]) if len(sys.argv)>5 else 0
 net=pickle.load(open(WORK/'build'/area/'heights.pkl','rb')); surface.settle(net); Gd=surface.Ground(net); D=detail.load(str(WORK/'data'),area)['osm']+detail.traced(WORK/'data')
 facts=json.load(open(ROOT/'survey'/area/'buildings.json',encoding='utf8')); done=json.load(open(ROOT/'survey'/area/'fronts.json',encoding='utf8'))
 names=DRAFTS/'names.json'; near_=json.loads(names.read_text(encoding='utf8')) if names.exists() else {}
 C=np.vstack([c['xz'] for c in net['chains']]); T=np.vstack([np.gradient(c['xz'],axis=0) for c in net['chains']]); T/=np.maximum(np.hypot(*T.T),1e-9)[:,None]; street=cKDTree(C)
-line=shapely.line_merge(shapely.union_all([shapely.LineString(p) for i,k,t,p in D if k=='way' and t.get('highway') and t.get('name')==name])); parts=sorted(shapely.get_parts(line),key=lambda l:-l.length); line=parts[0]; print(name,[round(l.length) for l in parts])
+line=shapely.line_merge(shapely.union_all([shapely.LineString(p) for i,k,t,p in D if k=='way' and t.get('highway') and t.get('name')==name])); parts=sorted(shapely.get_parts(line),key=lambda l:-l.length); line=parts[part]; print(name,'pieces, longest first:',[round(l.length) for l in parts],f'; this is number {part}, run again with the next number for the others')
 if line.coords[0][0]>line.coords[-1][0]: line=line.reverse()
 B={i:detail.polygon(p) for i,k,t,p in D if 'building' in t and k=='way' and len(p)>3}; ids=list(B); tree=shapely.STRtree([B[i] for i in ids]); rows=[]
 for n in tree.query(line.buffer(22)):
