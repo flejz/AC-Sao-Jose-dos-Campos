@@ -1,5 +1,6 @@
 #!/bin/bash
 # tools/look.sh AREA OUT.jpg "X,Z,HEADING[,TILT]" ... : draw the map from any street position at eye height, with Blender
+# CPU=1 leaves the graphics card alone (slower), FAR=150 draws only what is that near (less memory), TREES= leaves the trees out.
 AREA=$1; . "$(dirname "$0")/env.sh"; O=$2; shift 2
 mapfile -t C < <("$PY" - "$OUT/heights.pkl" "$PIPE" "$@" <<'P' | tr -d '\r'
 import math, pickle, sys

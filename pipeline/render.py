@@ -50,7 +50,7 @@ for f in Path(src).glob("*.kn5"):
         mats.append(b)
     for n in m["root"]["children"]:
         if n["type"] != 2 or not n["renderable"]: continue
-        d = [math.hypot(n["sphere"][0] - v[0], n["sphere"][2] - v[2]) for v in views]; seen = {i for i, r in enumerate(d) if r >= n["lod_in"] and (not n["lod_out"] or r <= n["lod_out"]) and r <= 900 + n["sphere"][3]}  # like the game, by the distance to the middle of the piece
+        d = [math.hypot(n["sphere"][0] - v[0], n["sphere"][2] - v[2]) for v in views]; seen = {i for i, r in enumerate(d) if r >= n["lod_in"] and (not n["lod_out"] or r <= n["lod_out"]) and r <= float(os.environ.get("FAR", 900)) + n["sphere"][3]}  # like the game, by the distance to the middle of the piece
         if not seen: continue
         v = np.frombuffer(n["vertices"], "<f4").reshape(-1, 11); t = np.frombuffer(n["indices"], "<u2").reshape(-1, 3).astype(int)
         me = bpy.data.meshes.new(n["name"]); me.from_pydata(np.c_[v[:, 0], -v[:, 2], v[:, 1]].tolist(), [], t.tolist())
@@ -80,6 +80,7 @@ sun = bpy.data.objects.new("s", bpy.data.lights.new("s", "SUN")); sun.data.energ
 cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); cam.data.lens = 24; cam.data.clip_end = 6000; bpy.context.collection.objects.link(cam); s.camera = cam
 s.render.resolution_x, s.render.resolution_y = map(int, os.environ.get("SIZE", "1100x620").split("x")); s.view_settings.view_transform = "Standard"
 s.render.engine = next(e.identifier for e in s.render.bl_rna.properties["engine"].enum_items if "EEVEE" in e.identifier)
+if os.environ.get("CPU"): s.render.engine = "CYCLES"; s.cycles.device = "CPU"; s.cycles.samples = 24; s.cycles.use_denoising = True; s.render.threads_mode = "FIXED"; s.render.threads = 8  # leaves the graphics card alone
 for i, (x, y, z, dx, dz, *pitch) in enumerate(views):
     for o, seen in shown: o.hide_render = i not in seen
     if len(pitch) > 1: cam.data.sensor_fit = "VERTICAL"; cam.data.angle_y = math.radians(pitch[1])
