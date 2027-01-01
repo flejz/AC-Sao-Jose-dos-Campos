@@ -1,7 +1,8 @@
-"""Two aids for drawing the shops of a street, after street_photos.py has walked it.
+"""Three aids for drawing the shops of a street, after street_photos.py has walked it.
 
 python -X utf8 tools/street_walls.py plan TAG PIECE                     the street from above with every building number, name and the metres along it: WORK/drafts/plan_TAG_PIECE_N.jpg
 python -X utf8 tools/street_walls.py walls TAG PIECE OUT ID[:TO[:PHOTO[:SHIFT]]] ...    walls seen straight on, with a metre scale: WORK/drafts/OUT_TAG_N.jpg
+python -X utf8 tools/street_walls.py sheet TAG PIECE [ID,ID...]          two photos of every building not surveyed yet, the wall framed up to 6 m: WORK/drafts/sh_TAG_PIECE_N.jpg
 
 ID is the building, TO the way the wall faces (without it, the widest wall), PHOTO one photo instead of the best two, SHIFT metres to move the picture along the wall when the photo sits wrong.
 """
@@ -90,4 +91,30 @@ def walls(out,*spec):
     put()
 
 
-{'plan':plan,'walls':walls}[do](*rest)
+def sheet(ids=''):
+    """Residential streets: two photos of every building without facts or a front, in order along the street."""
+    import glob; from concurrent.futures import ThreadPoolExecutor
+    only=ids.split(',') if ids else None; done=set().union(*(json.load(open(f,encoding='utf8')) for f in [*(ROOT/'survey').glob('*/fronts.json'),*(ROOT/'survey').glob('*/buildings.json'),*glob.glob(str(DRAFTS/'fronts_*.json')),*glob.glob(str(DRAFTS/'facts_*.json'))])); best={}; W,H=500,340
+    for r in rows:
+        b=str(r[2])
+        if b in only if only else b not in done:
+            if b not in best or r[3]>best[b][3]: best[b]=r
+    def ok(r,i):
+        A,E,y0=r[5:8]; q,z=project(i,np.array([[*(A*(1-k)+E*k),0] for k in (0,.25,.5,.75,1)])[:,[0,2,1]]+[0,y0+3,0]); return z.min()>1 and ((q[:,0]>-.05)&(q[:,0]<1.05)).sum()>=3
+    T=[(b,r,[i for i in cams(r[5],r[6],r[7],9,0) if ok(r,i)][:2]) for b,r in best.items()]; list(ThreadPoolExecutor(4).map(lambda i:fetch(i['id']),list({i['id']:i for t in T for i in t[2]}.values())))
+    print(len(T),'buildings; no photo:',[t[0] for t in T if not t[2]]); T=[t for t in T if t[2]]
+    for s in range(0,len(T),10):
+        S=Image.new('RGB',(4*W,5*H)); g=ImageDraw.Draw(S)
+        for n,(b,r,cs) in enumerate(T[s:s+10]):
+            for k,i in enumerate(cs):
+                A,E,y0=r[5:8]; m=Image.open(fetch(i['id'])).convert('RGB'); m.thumbnail((2400,2400)); w,h=m.size
+                q,z=project(i,np.array([[A[0],y0,A[1]],[E[0],y0,E[1]],[E[0],y0+6,E[1]],[A[0],y0+6,A[1]]])); q=q*(w,h)
+                if (z<.5).any(): continue
+                d=ImageDraw.Draw(m); d.polygon([tuple(v) for v in q],outline='yellow',width=3)
+                x0,x1=np.clip([q[:,0].min(),q[:,0].max()],0,w); y0_,y1=np.clip([q[:,1].min(),q[:,1].max()],0,h); cx,cy=(x0+x1)/2,(y0_+y1)/2; cw=max((x1-x0)*1.9,(y1-y0_)*1.75*W/(H-16),420); cw=min(cw,w); ch=cw*(H-16)/W
+                a=min(max(cx-cw/2,0),w-cw); c=min(max(cy-ch*.64,0),max(h-ch,0)); m=m.crop((int(a),int(c),int(a+cw),int(c+ch))).resize((W-4,H-16),Image.LANCZOS); v=np.asarray(m.crop((60,120,440,300))).mean(); m=m.point([min(255,int(255*(u/255)**(.55 if v<60 else .72))) for u in range(256)]*3) if v<90 else m
+                x=(n%2*2+k)*W; y=n//2*H; S.paste(m,(x,y+15)); g.text((x+2,y-1),f"{b if k==0 else ''} {r[0]}{r[1]:.0f} {r[3]:.0f}m {i['id']} {time.strftime('%y-%m',time.gmtime(i['captured_at']/1000))}",fill='yellow',font=F)
+        p=DRAFTS/f'sh_{tag}_{part}_{s//10}.jpg'; S.crop((0,0,2000,H*((len(T[s:s+10])+1)//2))).save(p,quality=86); print(p)
+
+
+{'plan':plan,'walls':walls,'sheet':sheet}[do](*rest)
