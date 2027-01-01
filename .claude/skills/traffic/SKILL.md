@@ -22,8 +22,8 @@ description: Use when changing the project's own traffic in the São José dos C
 3. Read the result and compare it with the numbers from before the change:
    - `jumps` must be 0, and nobody may drive into the parked player.
    - `pairs touched`: a few, for a second at most each. The places are printed.
-   - `longest wait`: about one round of the lights (90 s) or less.
-   - `removed as stuck`: 0 or close to it. More means a junction locks up.
+   - `removed as stuck`: 0 to 4 in five minutes. More means a junction locks up. `longest wait` cannot show it: whoever stands for 60 s out of sight is taken away.
+   - One run is luck. Try other starting numbers before believing an improvement.
 4. `bash tools/traffic.sh centro install` once the area itself has been built and installed. The player starts it.
 
 Look for the cause in the map first: two lanes that touch at a join, or a missing light, look like bad driving. Lamps and drivers share one clock, the track condition `SJC_CLOCK`.

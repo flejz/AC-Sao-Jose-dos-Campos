@@ -12,21 +12,30 @@ local function clock() local v = round:get(); return v >= 0 and v * Engine.PERIO
 local root = ac.findNodes('dynamicRoot:yes'):createNode('sjc_traffic', false)
 local spare, shown = {}, {}  -- loaded models nobody uses now, by file; the model of each vehicle
 local RIGHT = vec3(1, 0, 0)
+local LAMPS = {brake = {car = 'brake_?', bus = 'freio', light = rgb(3, .3, .2)}, tail = {car = 'tail_?', bus = 'lanterna', light = rgb(1, .1, .07)}, lamp = {car = 'lamp_?', bus = 'farol', light = rgb(3, 3, 2.7)},
+  left = {car = 'turn_left_?', bus = 'seta_e', light = rgb(2, 1, .15)}, right = {car = 'turn_right_?', bus = 'seta_d', light = rgb(2, 1, .15)}}
 local function load(kind, file)
-  local node = root:createNode('vehicle', false); local d = {node = node, file = file, bus = models[kind].bus, level = {}, wheels = {}, spin = 0}
+  local node = root:createNode('vehicle', false); local d = {node = node, file = file, bus = models[kind].bus, level = {}, wheels = {}, spin = 0, was = {}}
   if d.bus then
     for n, tail in ipairs({'', '_b', '_c'}) do d.level[n] = node:createNode('level', false); d.level[n]:loadKN5(__dirname .. '/cars/' .. file .. tail .. '.kn5') end
   else node:loadKN5(__dirname .. '/cars/' .. file .. '.kn5') end
   for n, w in ipairs({'LF', 'RF', 'LR', 'RR'}) do d.wheels[n] = node:findNodes('WHEEL_' .. w) end
-  if not d.bus then d.brake, d.tail, d.lamp, d.left, d.right = node:findMeshes('brake_?'), node:findMeshes('tail_?'), node:findMeshes('lamp_?'), node:findMeshes('turn_left_?'), node:findMeshes('turn_right_?') end
+  for name, l in pairs(LAMPS) do  -- a lamp is a lit patch over the painted one: shown when it is on
+    d[name] = node:findMeshes(d.bus and l.bus or l.car); if d.bus then d[name]:ensureUniqueMaterials():setMaterialProperty('ksEmissive', l.light) end; d[name]:setVisible(false)
+  end
   return d
 end
+local function switch(d, name, on) on = on and true or false; if d.was[name] ~= on then d.was[name] = on; d[name]:setVisible(on) end end
 local function take(i)
-  local kind = E.model[i]; local files = models[kind].files; local file = files[math.random(#files)]; local s = spare[file]
-  local d = s and table.remove(s) or load(kind, file); d.born, d.was = E.born[i], {}; d.node:setVisible(true); shown[i] = d; return d
+  local kind = E.model[i]; local files = models[kind].files; local file = files[math.random(#files)]
+  for _, f in ipairs(files) do if spare[f] and #spare[f] > 0 and not (spare[file] and #spare[file] > 0) then file = f end end  -- rather another colour than loading a model on the way
+  local s = spare[file]
+  local d = s and table.remove(s) or load(kind, file); d.born = E.born[i]; for name in pairs(LAMPS) do switch(d, name, false) end; d.node:setVisible(true); shown[i] = d; return d
 end
 local function give_back(i) local d = shown[i]; d.node:setVisible(false); local s = spare[d.file]; if not s then s = {}; spare[d.file] = s end; s[#s + 1] = d; shown[i] = nil end
-local function switch(d, name, on) if d[name] and d.was[name] ~= on then d.was[name] = on; d[name]:setVisible(on) end end
+
+-- one of every model now, so that none has to be read from disk while driving
+for kind, m in ipairs(models) do for _, f in ipairs(m.files) do local d = load(kind, f); d.node:setVisible(false); spare[f] = {d} end end
 
 -- ---------- collisions ----------
 -- A few solid boxes follow the nearest vehicles. They stand still for the physics until something touches them; from then on the box moves the vehicle.
@@ -96,10 +105,11 @@ function script.update(dt)
       local far = math.sqrt((x - c.x) ^ 2 + (z - c.z) ^ 2); local to_me = math.sqrt((x - me.position.x) ^ 2 + (z - me.position.z) ^ 2)
       if to_me < 35 then near[i] = to_me end; if far < 80 then close[#close + 1] = {i = i, d = far} end
       if d.bus then local n = far < 35 and 1 or far < 110 and 2 or 3; if d.n ~= n then d.n = n; for k = 1, 3 do d.level[k]:setVisible(k == n) end end end
-      if far < 90 then
+      local turn = far < 110 and E.turning(i) or 0
+      if far < (d.bus and 110 or 35) then
         d.spin = (d.spin + E.v[i] * dt / models[E.model[i]].wheel) % (2 * math.pi); for k = 1, 4 do d.wheels[k]:setRotation(RIGHT, d.spin) end
-        local turn = E.turning(i); switch(d, 'brake', E.a[i] < -.6 or E.v[i] < .2); switch(d, 'left', blink and (turn == 1 or E.wreck[i] == true)); switch(d, 'right', blink and (turn == -1 or E.wreck[i] == true))
       end
+      switch(d, 'brake', far < 110 and (E.a[i] < -.6 or E.v[i] < .2)); switch(d, 'left', far < 110 and blink and (turn == 1 or E.wreck[i])); switch(d, 'right', far < 110 and blink and (turn == -1 or E.wreck[i]))
       switch(d, 'tail', night); switch(d, 'lamp', night)
       if E.wreck[i] and far > 60 and not E.in_sight(x, z, 250) then E.remove(i) end
     end
