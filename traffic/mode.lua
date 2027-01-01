@@ -1,7 +1,7 @@
 -- The game side of our traffic: draws the vehicles of engine.lua, with lights, wheels and sound, and tells the engine where the player is.
 -- It never moves or steers the player's car.
 local Engine, models = require('engine'), require('vehicles')
-local settings = ac.INIConfig.scriptSettings():mapSection('SETTINGS', {VEHICLES = 140, COLLISIONS = false, SOUND = true})
+local settings = ac.INIConfig.scriptSettings():mapSection('SETTINGS', {VEHICLES = 140, COLLISIONS = true, SOUND = true})
 local E = Engine.new(Engine.read(io.load(__dirname .. '/streets.txt')), models, settings.VEHICLES + 20, os.time())
 local sim, me = ac.getSim(), ac.getCar(0)
 -- The lamps of the track publish the time of their 90 s round as a condition from 0 to 1, so that drivers and lamps agree.
@@ -38,25 +38,33 @@ local function give_back(i) local d = shown[i]; d.node:setVisible(false); local 
 for kind, m in ipairs(models) do for _, f in ipairs(m.files) do local d = load(kind, f); d.node:setVisible(false); spare[f] = {d} end end
 
 -- ---------- collisions ----------
+local player = {}
 -- A few solid boxes follow the nearest vehicles. They stand still for the physics until something touches them; from then on the box moves the vehicle.
 local bodies = {}
-if settings.COLLISIONS then for n = 1, 10 do bodies[n] = {} end end
+if settings.COLLISIONS then for n = 1, 16 do bodies[n] = {} end end
 local function release(b) if b.body then b.body:setInWorld(false):dispose() end; b.body, b.i, b.hit = nil, nil, nil end
 local function finite(v) return v == v and math.abs(v) < 1e6 end
 local pos, look, up = vec3(), vec3(), vec3(0, 1, 0)
-local function collisions(near)
-  local has = {}
+local last = vec3(1e9, 0, 0)
+-- near: {i, d = metres to the middle of the player's car}, nearest first
+local function collisions(near, dt)
+  local p, v = me.position, me.velocity; local moved = math.sqrt((p.x - last.x) ^ 2 + (p.z - last.z) ^ 2); last:set(p.x, p.y, p.z)
+  if moved > 1 + 2 * dt * math.sqrt(v.x * v.x + v.z * v.z) then for _, b in ipairs(bodies) do release(b) end; return end  -- put somewhere else, perhaps into another vehicle
+  local rank, has = {}, {}; for n, c in ipairs(near) do rank[c.i] = n end
   for _, b in ipairs(bodies) do if b.i then
-    local gone = not E.active[b.i] or E.born[b.i] ~= b.born
-    if gone or not b.hit and not near[b.i] then release(b) else has[b.i] = true end
+    if not E.active[b.i] or E.born[b.i] ~= b.born or not b.hit and not rank[b.i] then release(b) else has[b.i] = true end
   end end
-  for _, b in ipairs(bodies) do if not b.i then for i, d in pairs(near) do
-    if not has[i] and d > 7 then  -- never appear right beside the player
-      local m = models[E.model[i]]; local tall = m.bus and 3.2 or m.length > 6 and 3 or 1.45; local middle = m.nose + m.axles / 2 - m.length / 2
-      b.i, b.born = i, E.born[i]; has[i] = true
-      b.body = physics.RigidBody({physics.Collider.Box(vec3(m.width, tall - .3, m.length), vec3(0, tall / 2 + .15, middle))}, m.bus and 11000 or m.length > 6 and 5500 or 1150, vec3(0, tall * .4, middle), true, false); b.fresh = true; break
+  for n, c in ipairs(near) do local i = c.i; local m = models[E.model[i]]
+    if n > #bodies then break end
+    if not has[i] and not E.wreck[i] and c.d > (m.length + player.length) / 2 + 2 then  -- never appear where the player's car is, however long the vehicle
+      local free; for _, b in ipairs(bodies) do if not b.i then free = b; break elseif not b.hit and (not free or rank[b.i] > rank[free.i]) then free = b end end
+      if not free or free.i and rank[free.i] < n then break end
+      if free.i then has[free.i] = nil; release(free) end
+      local low, tall = m.length > 6 and .3 or .16, m.height or m.bus and 3.2 or m.length > 6 and 3 or 1.45; local middle = m.nose + m.axles / 2 - m.length / 2
+      free.i, free.born, free.fresh = i, E.born[i], true; has[i] = true
+      free.body = physics.RigidBody({physics.Collider.Box(vec3(m.width, tall - low, m.length), vec3(0, (tall + low) / 2, middle))}, m.bus and 11000 or m.length > 6 and 5500 or 1150, vec3(0, tall * .4, middle), true, false)
     end
-  end end end
+  end
   for _, b in ipairs(bodies) do if b.i then
     if not b.hit and not b.fresh and not b.body:isSemiDynamic() then b.hit = true; E.stop_for_good(b.i) end
     if not b.hit then
@@ -64,7 +72,6 @@ local function collisions(near)
       if finite(x) and finite(y) and finite(z) then b.body:setTransformation(mat4x4.look(pos:set(x, y, z), look:set(dx, dy, dz), up), not b.fresh); if b.fresh then b.body:setInWorld(true); b.body:setSemiDynamic(true, true); b.fresh = nil end end
     end
   end end
-  return has
 end
 local function body_of(i) for _, b in ipairs(bodies) do if b.i == i and b.hit then return b.body end end end
 
@@ -88,14 +95,13 @@ end
 
 -- ---------- every frame ----------
 local started = false
-local player = {}
 function script.update(dt)
   if sim.isPaused or sim.isReplayActive then return end
   local c, l = sim.cameraPosition, sim.cameraLook; E.camera(c.x, c.z, l.x, l.z)
   player.x, player.z, player.dx, player.dz, player.vx, player.vz, player.length, player.width = me.position.x, me.position.z, me.look.x, me.look.z, me.velocity.x, me.velocity.z, math.max(me.aabbSize.z, 3.5), math.max(me.aabbSize.x, 1.6)
   E.player(player)
   if not started then started = true; E.fill(settings.VEHICLES, true) else E.fill(settings.VEHICLES) end
-  local now = clock(); dt = math.min(dt, .1); if dt > .05 then E.step(dt / 2, now); dt = dt / 2 end; E.step(dt, now)
+  local now, frame = clock(), dt; dt = math.min(dt, .1); if dt > .05 then E.step(dt / 2, now); dt = dt / 2 end; E.step(dt, now)
   local night, blink, near, close = sim.timeHours < 6 or sim.timeHours >= 18, sim.gameTime % .8 < .4, {}, {}
   for i = 1, E.count do
     local d = shown[i]; if d and (not E.active[i] or d.born ~= E.born[i]) then give_back(i); d = nil end
@@ -103,7 +109,7 @@ function script.update(dt)
       d = d or take(i); local x, y, z, dx, dy, dz = E.pose(i); local solid = E.wreck[i] and body_of(i)
       if solid then d.node:setTransformationFrom(solid) else d.node:setPosition(pos:set(x, y, z)):setOrientation(look:set(dx, dy, dz), up) end
       local far = math.sqrt((x - c.x) ^ 2 + (z - c.z) ^ 2); local to_me = math.sqrt((x - me.position.x) ^ 2 + (z - me.position.z) ^ 2)
-      if to_me < 35 then near[i] = to_me end; if far < 80 then close[#close + 1] = {i = i, d = far} end
+      if to_me < 45 then near[#near + 1] = {i = i, d = to_me} end; if far < 80 then close[#close + 1] = {i = i, d = far} end
       if d.bus then local n = far < 35 and 1 or far < 110 and 2 or 3; if d.n ~= n then d.n = n; for k = 1, 3 do d.level[k]:setVisible(k == n) end end end
       local turn = far < 110 and E.turning(i) or 0
       if far < (d.bus and 110 or 35) then
@@ -114,7 +120,8 @@ function script.update(dt)
       if E.wreck[i] and far > 60 and not E.in_sight(x, z, 250) then E.remove(i) end
     end
   end
-  if #bodies > 0 then collisions(near) end
-  table.sort(close, function(a, b) return a.d < b.d end); sounds(close)
+  local function nearest(a, b) return a.d < b.d end
+  if #bodies > 0 then table.sort(near, nearest); collisions(near, frame) end
+  table.sort(close, nearest); sounds(close)
 end
 ac.onRelease(function() for _, b in ipairs(bodies) do release(b) end; for _, v in ipairs(voices) do v.car:dispose(); v.bus:dispose() end; root:dispose() end)
