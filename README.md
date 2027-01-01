@@ -7,7 +7,7 @@ antes de o resto da cidade receber o mesmo cuidado. O projeto está em andamento
 
 São três versões:
 
-- **Centro** (`centro`): as ruas em volta da Praça Afonso Pena em todos os detalhes, com 882 prédios desenhados a partir de fotos das ruas.
+- **Centro** (`centro`): as ruas em volta da Praça Afonso Pena em todos os detalhes e os bairros vizinhos: São Dimas, Vila Adyana, Jardim Esplanada, Vila Ema, e as avenidas São João, José Longo, Adhemar de Barros, Nove de Julho, Anchieta e Barão do Rio Branco. São 229 km de vias e cerca de 1.700 prédios desenhados a partir de fotos das ruas.
 - **Estrada Velha** (`slice`): a estação de trem, a Av. Sebastião Gualberto, a Av. Juscelino Kubitschek passando pelo Morro do Regaço
   e pelo Hospital Municipal, e a volta até a Dutra, com as ruas ao redor.
 - **Cidade inteira** (`routes`): todas as ruas do centro, as principais vias da Zona Sul, a Dutra de ponta a ponta na cidade, a Tamoios, a Carvalho Pinto, as duas pontas da Estrada Velha e a Jorge Zarur
@@ -58,11 +58,12 @@ trânsito, `routes.py` prova que as rotas principais se conectam, `render.py` ge
 O centro é modelado com muito mais detalhe que o resto, como uma pista própria e menor (`centro`):
 
 - A largura das ruas é medida entre os prédios dos dois lados, onde o mapa permite.
-- Cerca de 700 prédios têm andares, cores e letreiros lidos em fotos das ruas, a maioria de 2021 em diante. Alguns letreiros podem ter sido lidos errado ou ser da loja ao lado. Prédios que não aparecem em nenhuma foto imitam o visual de um vizinho e ficam sem letreiro.
-- 882 prédios das ruas de comércio são desenhados parede por parede a partir de fotos, a maioria de 2021, com letreiros, marquises, portas de aço e janelas (`survey/centro/fronts.json`). Lojas que mudaram desde então aparecem como eram. Letreiros ilegíveis viram barras lisas em vez de um nome inventado. O que fica atrás do vidro é deduzido do letreiro: um balcão na lanchonete, roupas na loja de roupas. A origem dos logotipos está em `assets/logos/SOURCES.md`.
+- Cerca de 1.400 prédios têm andares, cores e letreiros lidos em fotos das ruas, a maioria de 2021 em diante. Alguns letreiros podem ter sido lidos errado ou ser da loja ao lado. Prédios que não aparecem em nenhuma foto imitam o visual de um vizinho e ficam sem letreiro.
+- Cerca de 1.700 prédios das ruas de comércio são desenhados parede por parede a partir de fotos, a maioria de 2021, com letreiros, marquises, portas de aço e janelas (`survey/centro/fronts.json`). Lojas que mudaram desde então aparecem como eram. Letreiros ilegíveis viram barras lisas em vez de um nome inventado. O que fica atrás do vidro é deduzido do letreiro: um balcão na lanchonete, roupas na loja de roupas. A origem dos logotipos está em `assets/logos/SOURCES.md`.
 - Algumas ruas não têm fotos que sirvam, então suas lojas não foram desenhadas: parte do calçadão da Rua Sete de Setembro, a Rua Francisco Rafael, a Rua Castro Alves e algumas outras.
 - Faixas de pedestres e semáforos ficam onde estão mapeados. Os postes ficam onde as fotos mostram ou, onde não há informação, a distâncias regulares.
-- Cerca de vinte marcos da cidade são modelados um a um.
+- Cerca de quarenta marcos da cidade são modelados um a um, entre eles o Bar do Coronel, o Cemitério Padre Rodolfo Komórek, o Parque Santos Dumont, o Parque Vicentina Aranha e a Catedral de São Dimas. Os postos de gasolina têm as cores da sua bandeira.
+- Os bairros fora do centro antigo são mais novos: foram conferidos em imagens renderizadas, mas ainda não no jogo. As ruas residenciais desses bairros só foram levantadas em parte.
 
 No resto da cidade:
 
