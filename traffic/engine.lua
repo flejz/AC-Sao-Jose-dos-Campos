@@ -63,6 +63,13 @@ function Engine.new(M, models, count, seed)
     return (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, dx / d, dy / d, dz / d
   end
 
+  -- how far the front wheels are turned: angle from where the vehicle points to where its lane goes at the front axle, left positive
+  function E.steer(i)
+    local _, _, _, dx, _, dz = E.pose(i); local x1, _, z1 = along(i, nose[i] - .5); local x0, _, z0 = along(i, nose[i] + .5); local tx, tz = x1 - x0, z1 - z0
+    if tx * tx + tz * tz < .01 then return 0 end
+    return max(-.6, min(.6, math.atan2(tx * dz - tz * dx, tx * dx + tz * dz)))
+  end
+
   local function choose(l)
     local r, a, b = math.random(), M.next_first[l], M.next_first[l + 1] - 1
     for k = a, b do r = r - M.next_share[k]; if r <= 0 then return M.next_lane[k] end end

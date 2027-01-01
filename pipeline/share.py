@@ -13,8 +13,8 @@ def main(build, cars, buses, other=None):
     track, _, name, _ = VARIANTS[build.name]; here = Path(__file__).parent.parent / "traffic"; out = build / "own/extension/lua/new-modes" / f"{track}_traffic"
     shutil.rmtree(build / "own", ignore_errors=True); (out / "cars").mkdir(parents=True); (out / "sounds").mkdir()
     for f in ("engine.lua", "vehicles.lua", "mode.lua", "settings.ini"): shutil.copy(here / f, out)
-    for f in re.findall(r"'(\w+)'", "".join(re.findall(r"files = \{([^}]*)\}", (here / "vehicles.lua").read_text(encoding="utf8")))):
-        for p in (cars / f"{f}.kn5",) if (cars / f"{f}.kn5").exists() else [buses / f"{f}{t}.kn5" for t in ("", "_b", "_c")]: shutil.copy(p, out / "cars")
+    for f in re.findall(r"'(\w+)'", "".join(re.findall(r"(?:files|wheels) = \{([^}]*)\}", (here / "vehicles.lua").read_text(encoding="utf8")))):
+        for p in [q for q in (cars / f"{f}.kn5", *(buses / f"{f}{t}.kn5" for t in ("", "_b", "_c"))) if q.exists()]: shutil.copy(p, out / "cars")
     shutil.copy(build / "streets.txt", out)
     (out / "manifest.ini").write_text(f"[ABOUT]\nNAME = {name}: city traffic\nAUTHOR = AC-Sao-Jose-dos-Campos contributors\nVERSION = 0.1\nDESCRIPTION = Everyday traffic on the streets of São José dos Campos.\n\n[RULES]\nBASE_MODE=PRACTICE\nPENALTIES=0\nALLOWED_TRACKS={track}\nALLOW_PHYSICS_ALTERATIONS=1\n\n[TWEAKS]\nHIDE_PITCREW=1\n", encoding="utf8")
     return out

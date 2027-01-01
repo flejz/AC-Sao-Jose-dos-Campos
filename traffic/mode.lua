@@ -11,15 +11,17 @@ local function clock() local v = round:get(); return v >= 0 and v * Engine.PERIO
 -- ---------- models ----------
 local root = ac.findNodes('dynamicRoot:yes'):createNode('sjc_traffic', false)
 local spare, shown = {}, {}  -- loaded models nobody uses now, by file; the model of each vehicle
-local RIGHT = vec3(1, 0, 0)
+local ROLL = 90  -- metres up to which wheels roll and steer; their models end at 60
 local LAMPS = {brake = {car = 'brake_?', bus = 'freio', light = rgb(3, .3, .2)}, tail = {car = 'tail_?', bus = 'lanterna', light = rgb(1, .1, .07)}, lamp = {car = 'lamp_?', bus = 'farol', light = rgb(3, 3, 2.7)},
   left = {car = 'turn_left_?', bus = 'seta_e', light = rgb(2, 1, .15)}, right = {car = 'turn_right_?', bus = 'seta_d', light = rgb(2, 1, .15)}}
 local function load(kind, file)
-  local node = root:createNode('vehicle', false); local d = {node = node, file = file, bus = models[kind].bus, level = {}, wheels = {}, spin = 0, was = {}}
+  local node = root:createNode('vehicle', false); local d = {node = node, file = file, bus = models[kind].bus, level = {}, wheels = {}, spin = 0, steer = 0, was = {}}
   if d.bus then
     for n, tail in ipairs({'', '_b', '_c'}) do d.level[n] = node:createNode('level', false); d.level[n]:loadKN5(__dirname .. '/cars/' .. file .. tail .. '.kn5') end
   else node:loadKN5(__dirname .. '/cars/' .. file .. '.kn5') end
-  for n, w in ipairs({'LF', 'RF', 'LR', 'RR'}) do d.wheels[n] = node:findNodes('WHEEL_' .. w) end
+  -- Each wheel hangs on a node made here, as turning a node inside a loaded model showed nothing in the game. Left front, right front, left rear, right rear.
+  for n = 1, 4 do local m, rear = models[kind], n > 2; local w = node:createNode('wheel', false); w:loadKN5(__dirname .. '/cars/' .. m.wheels[rear and 2 or 1] .. '.kn5')
+    w:setPosition(vec3((n % 2 == 1 and 1 or -1) * (rear and m.track_rear or m.track), m.wheel, (rear and -.5 or .5) * m.axles)); d.wheels[n] = w end
   for name, l in pairs(LAMPS) do  -- a lamp is a lit patch over the painted one: shown when it is on
     d[name] = node:findMeshes(d.bus and l.bus or l.car); if d.bus then d[name]:ensureUniqueMaterials():setMaterialProperty('ksEmissive', l.light) end; d[name]:setVisible(false)
   end
@@ -93,6 +95,12 @@ local function sounds(close)
   end
 end
 
+-- ---------- wheels ----------
+-- spin: how far it has rolled forwards; steer: turned to the left; g: 1 on the left side, -1 on the right, where the same model is turned round. x to the left, y up, z ahead.
+local function roll(w, spin, steer, g)
+  local s, c, a, b = math.sin(steer), math.cos(steer), math.sin(spin), math.cos(spin); w:setOrientation(look:set(g * s * b, -g * a, g * c * b), pos:set(s * a, b, c * a))
+end
+
 -- ---------- every frame ----------
 local started = false
 function script.update(dt)
@@ -112,8 +120,10 @@ function script.update(dt)
       if to_me < 45 then near[#near + 1] = {i = i, d = to_me} end; if far < 80 then close[#close + 1] = {i = i, d = far} end
       if d.bus then local n = far < 35 and 1 or far < 110 and 2 or 3; if d.n ~= n then d.n = n; for k = 1, 3 do d.level[k]:setVisible(k == n) end end end
       local turn = far < 110 and E.turning(i) or 0
-      if far < (d.bus and 110 or 35) then
-        d.spin = (d.spin + E.v[i] * dt / models[E.model[i]].wheel) % (2 * math.pi); for k = 1, 4 do d.wheels[k]:setRotation(RIGHT, d.spin) end
+      if d.roll ~= (far < ROLL) then d.roll = far < ROLL; for k = 1, 4 do d.wheels[k]:setVisible(d.roll) end end
+      if d.roll then
+        d.spin = (d.spin + E.v[i] * frame / models[E.model[i]].wheel) % (2 * math.pi); if not E.wreck[i] then d.steer = d.steer + (E.steer(i) - d.steer) * math.min(1, 8 * frame) end
+        for k = 1, 4 do roll(d.wheels[k], d.spin, k < 3 and d.steer or 0, k % 2 == 1 and 1 or -1) end
       end
       switch(d, 'brake', far < 110 and (E.a[i] < -.6 or E.v[i] < .2)); switch(d, 'left', far < 110 and blink and (turn == 1 or E.wreck[i])); switch(d, 'right', far < 110 and blink and (turn == -1 or E.wreck[i]))
       switch(d, 'tail', night); switch(d, 'lamp', night)

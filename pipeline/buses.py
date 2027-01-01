@@ -319,13 +319,18 @@ def group(name, kids, at=(0, 0, 0)): return {"type": 1, "name": name, "active": 
 
 
 def make(kind, out):
-    img, gloss = sheet(KINDS[kind]["paint"](np.random.default_rng(1)), KINDS[kind]["sign"]); Image.fromarray(np.clip(img, 0, 255).astype("u1")).save(out / f"{kind}.png"); flat = dds(np.full((8, 8, 3), (128, 128, 255.0))); white = dds(np.full((8, 8, 3), 255.0))
+    """Three files of a bus, by distance, and the wheels."""
+    img, gloss = sheet(KINDS[kind]["paint"](np.random.default_rng(1)), KINDS[kind]["sign"]); Image.fromarray(np.clip(img, 0, 255).astype("u1")).save(out / f"{kind}.png"); flat = dds(np.full((8, 8, 3), (128, 128, 255.0))); white = dds(np.full((8, 8, 3), 255.0)); spin = {"LF": [], "LR": []}
     for lod, end in enumerate(("", "_b", "_c")):
         cut = (1, 2, 4)[lod]; r = lambda a: np.asarray(Image.fromarray(np.clip(a, 0, 255).astype("u1")).resize((SHEET // cut, SHEET // cut), Image.BOX), float); g = np.asarray(Image.fromarray(np.clip(gloss, 0, 255).astype("u1")).resize((SHEET // cut // 2,) * 2, Image.BOX), float)
         T = [(1, "bus_d.dds", dds(r(img))), (1, "bus_m.dds", dds(np.dstack([g * .8, np.minimum(g * 1.05, 255), g * .85]))), (1, "bus_n.dds", flat), (1, "bus_w.dds", white)]; m, wheels = build(kind, lod); parts = [node(k, k, v) for k, v in m.parts.items()]
-        rims = [group(f"WHEEL_{k}", [node(f"roda_{k}", "roda", w.parts[f"roda_{k}"])], at) for k, (at, w) in wheels.items()] if lod < 2 else []; one = [node("rodas", "roda", [(P + at, N, UV) for at, w in wheels.values() for t in w.parts.values() for P, N, UV in t])]
-        f = {"version": 5, "extra": None, "textures": T, "materials": list(MATS.values()), "root": group(kind, [group("corpo", parts + (one if lod == 2 else [])), *rims])}; (out / f"{kind}{end}.kn5").write_bytes(kn5.dumps(f)); print(f"{kind}{end}: {sum(len(n['indices']) // 6 for n in parts + one)} triangles, {(out / f'{kind}{end}.kn5').stat().st_size / 1e6:.1f} MB")
+        one = [node("rodas", "roda", [(P + at, N, UV) for at, w in wheels.values() for t in w.parts.values() for P, N, UV in t])]
+        f = {"version": 5, "extra": None, "textures": T, "materials": list(MATS.values()), "root": group(kind, [group("corpo", parts + [n | {"lod_in": 60.0 if lod == 1 else 0.0} for n in one if lod])])}; (out / f"{kind}{end}.kn5").write_bytes(kn5.dumps(f)); print(f"{kind}{end}: {sum(len(n['indices']) // 6 for n in parts + one)} triangles, {(out / f'{kind}{end}.kn5').stat().st_size / 1e6:.1f} MB")
+        if lod < 2: [spin[k].append(wheels[k][1].parts[f"roda_{k}"]) for k in spin]
         if lod == 0: (out / "show").mkdir(exist_ok=True); (out / "show" / f"{kind}.kn5").write_bytes(kn5.dumps(f | {"root": group(kind, parts + one)}))
+    import cars  # every bus has the same wheels: models of their own near by, as the script rolls and steers them
+    x, y = PLACE["wheel"]
+    for k, name in (("LF", "bus_wheel"), ("LR", "bus_wheel_rear")): cars.roller(out / f"{name}.kn5", spin[k], lambda uv: (uv * SHEET - (x, y)) / 1000, img[y:y + 1000, x:x + 1000], gloss[y:y + 1000, x:x + 1000])
 
 
 def stand(show, data, out):

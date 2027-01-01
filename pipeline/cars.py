@@ -15,13 +15,16 @@ import numpy as np
 import shapely
 from scipy.interpolate import PchipInterpolator
 
+from PIL import Image
+
 import buses, kn5
 from skin import dds
 
 SIZE = (2048, 1024)
 SWATCH = {k: (i, c, g) for i, (k, c, g) in enumerate((("black", (9, 9, 10), 20), ("dark", (34, 35, 37), 70), ("grey", (120, 123, 126), 120), ("white", (246, 246, 242), 200), ("red", (200, 16, 18), 200), ("amber", (242, 140, 20), 200), ("body", None, 205), ("box", (222, 223, 222), 90), ("mirror", (70, 78, 86), 255), ("signal", (170, 24, 22), 120), ("chrome", (196, 200, 203), 240)))}
 SHINE = {"lamp": 3.0, "tail": 1.0, "brake": 3.0, "turn_left": 2.0, "turn_right": 2.0}
-LEVELS = ((0, 35), (35, 110), (110, 0))  # metres, as mode.lua switches lamps and wheels
+LEVELS = ((0, 35), (35, 110), (110, 0))  # metres, as mode.lua switches lamps
+ROLL = 60  # metres up to which the wheels are models of their own, so that they can roll and steer; farther away they are part of the body
 
 
 def curve(points):
@@ -374,8 +377,16 @@ def node(name, mat, tris):
     n = buses.node(name, mat, tris); i = np.frombuffer(n["indices"], "<u2").reshape(-1, 3); return n | {"indices": i[(i[:, 0] != i[:, 1]) & (i[:, 1] != i[:, 2]) & (i[:, 2] != i[:, 0])].tobytes()}
 
 
+def roller(path, levels, spot, rgb, gloss):
+    """A left wheel round its own middle, outside towards +x, as a file of its own; the script turns it round for the right side."""
+    f = lambda a: np.asarray(Image.fromarray(np.clip(a, 0, 255).astype("u1")).resize((256, 256), Image.LANCZOS), float); g = f(gloss); flat, one = dds(np.full((8, 8, 3), (128, 128, 255.0))), dds(np.full((8, 8, 3), 255.0)); name = path.stem; mats = buses.MATS
+    m = buses.material("paint", "ksPerPixelMultiMap"); m["samples"] = [(a, b, f"{name}_{c[4:]}") for a, b, c in m["samples"]]; buses.MATS = {"paint": m}
+    kids = [node(f"wheel_{n}", "paint", [(P, N, spot(UV)) for P, N, UV in t]) | {"lod_in": a, "lod_out": b} for n, (t, a, b) in enumerate(zip(levels, (0.0, 35.0), (35.0, float(ROLL))))]; buses.MATS = mats
+    path.write_bytes(kn5.dumps({"version": 5, "extra": None, "textures": [(1, f"{name}_{n}.dds", t) for n, t in (("d", dds(f(rgb))), ("m", dds(np.dstack([g * .8, g, g * .7]))), ("n", flat), ("w", one))], "materials": [m], "root": buses.group(name, kids)}))
+
+
 def make(kind, out):
-    """All files of one vehicle: three levels in one file, shared by its colours."""
+    """All files of one vehicle: three levels in one file, shared by its colours, and its wheel."""
     import car_models
     o = car_models.KINDS[kind]; k = Shape(o); p = Sheet(k); o["look"](p); p.finish(); flat, one = dds(np.full((8, 8, 3), (128, 128, 255.0))), dds(np.full((8, 8, 3), 255.0))
     mats = [buses.material("paint", "ksPerPixelMultiMap"), buses.material("plain", "ksPerPixel", ksSpecular=.06)] + [buses.material(n, "ksPerPixel", ksEmissive=v) for n, v in SHINE.items()]; buses.MATS = {m["name"]: m for m in mats}; near, spin = [], []
@@ -385,10 +396,13 @@ def make(kind, out):
         elif "box" in o: box(d, k, p, fine)
         for n, f in (("bumpers", bumpers), ("wings", wings)):
             if n in o: f(d, k, p, fine)
-        if fine: d["paint"] += d.pop("plain", []) + [(P + c, N, UV) for _, c, w in rims for P, N, UV in w["paint"]]  # from here on all in one piece: every piece costs time
+        still = [(P + c, N, UV) for _, c, w in rims for P, N, UV in w["paint"]]
+        if fine: d["paint"] += d.pop("plain", []) + (still if fine == 2 else [])  # from here on all in one piece: every piece costs time
         near += [node(f"{n}_{fine}", n, v) | far | {"flags": (int(n == "paint" and fine < 2), 1, 0)} for n, v in d.items()]
-        if not fine: spin = [(n, c, node(f"{n}_0", "paint", w["paint"]) | far) for n, c, w in rims]
-    root = [buses.group("body", near)] + [buses.group(n, [m], c) for n, c, m in spin]; (out / "show").mkdir(exist_ok=True); g = p.gloss[::2, ::2]
+        if fine == 1: near.append(node("rims_1", "paint", still) | {"lod_in": float(ROLL), "lod_out": far["lod_out"]})
+        if fine < 2: spin.append(rims[0][2]["paint"])
+    x, y, w, h = p.at["wheel"]; roller(out / f"{kind}_wheel.kn5", spin, lambda uv: (uv * SIZE - (x, y)) / (w, h), p.rgb[y:y + h, x:x + w], p.gloss[y:y + h, x:x + w])
+    root = [buses.group("body", near)]; (out / "show").mkdir(exist_ok=True); g = p.gloss[::2, ::2]
     for colour in o["colours"]:
         img, _ = p.colours(car_models.COLOURS[colour]); T = [(1, f"{kind}_{colour}_{n}.dds", t) for n, t in (("d", dds(img)), ("m", dds(np.dstack([g * .8, g, g * .7]))), ("n", flat), ("w", one))]; M = [m | {"samples": [(a, b, f"{kind}_{colour}_{c[4:]}") for a, b, c in m["samples"]]} for m in mats]
         f = {"version": 5, "extra": None, "textures": T, "materials": M, "root": buses.group(kind, root)}; (out / f"{kind}_{colour}.kn5").write_bytes(kn5.dumps(f))
@@ -415,11 +429,11 @@ def count(f): return [sum(len(n["indices"]) // 6 for n, _, _ in meshes(f["root"]
 def table(path):
     """Sizes for the driving, from the same numbers as the models."""
     import car_models
-    row = lambda k, files, **v: f"  {{id = '{k}', files = {{{', '.join(repr(f) for f in files)}}}, " + ", ".join(f"{a} = {b:g}" for a, b in v.items()) + "},"
-    rows = [row(k, [f"{k}_{c}" for c in o["colours"]], length=o["length"], width=o["width"], height=o["height"], axles=o["axles"], nose=o["nose"], wheel=round(o["wheel"], 3), share=o["share"], pull=o.get("pull", 1.6), pace=o.get("pace", 1)) for k, o in car_models.KINDS.items()]
+    row = lambda k, files, wheels, **v: f"  {{id = '{k}', files = {{{', '.join(repr(f) for f in files)}}}, wheels = {{{wheels[0]!r}, {wheels[1]!r}}}, " + ", ".join(f"{a} = {b:g}" for a, b in v.items()) + "},"
+    rows = [row(k, [f"{k}_{c}" for c in o["colours"]], (f"{k}_wheel",) * 2, track=round(Shape(o).W * o.get("track", .985) - .02, 3), track_rear=round(Shape(o).W * o.get("track", .985) - .02, 3), length=o["length"], width=o["width"], height=o["height"], axles=o["axles"], nose=o["nose"], wheel=round(o["wheel"], 3), share=o["share"], pull=o.get("pull", 1.6), pace=o.get("pace", 1)) for k, o in car_models.KINDS.items()]
     tall = lambda k: round(max(float(v[:, 1].max()) for v in (P + at for m in buses.build(k, 0)[:1] for t in m.parts.values() for P, _, _ in t for at in [0])), 2)
-    rows += [row(k, [k], length=buses.F + buses.B, width=2 * buses.W, height=tall(k), axles=2 * buses.AXLE, nose=buses.F - buses.AXLE, wheel=buses.TYRE, share=s, pull=1.0, pace=.85, bus=1) for k, s in (("sjc_azul", 1.6), ("sjc_laranja", 1.6), ("sjc_verde", 1.6), ("sjc_eletrico", .6))]
-    Path(path).write_text("-- Written by pipeline/cars.py, metres. nose: front bumper to front axle. share: how many of them. pull: how hard they accelerate, m/s². pace: how fast they like to go compared with the road.\nreturn {\n" + "\n".join(rows) + "\n}\n", encoding="utf8", newline="\n")
+    rows += [row(k, [k], ("bus_wheel", "bus_wheel_rear"), track=1.08, track_rear=.94, length=buses.F + buses.B, width=2 * buses.W, height=tall(k), axles=2 * buses.AXLE, nose=buses.F - buses.AXLE, wheel=buses.TYRE, share=s, pull=1.0, pace=.85, bus=1) for k, s in (("sjc_azul", 1.6), ("sjc_laranja", 1.6), ("sjc_verde", 1.6), ("sjc_eletrico", .6))]
+    Path(path).write_text("-- Written by pipeline/cars.py, metres. nose: front bumper to front axle. wheels: files of the front and rear wheel. track: middle line to the outside of the front wheel. share: how many of them. pull: how hard they accelerate, m/s². pace: how fast they like to go compared with the road.\nreturn {\n" + "\n".join(rows) + "\n}\n", encoding="utf8", newline="\n")
 
 
 def check(out, path):
@@ -430,17 +444,17 @@ def check(out, path):
         if "files" not in line or "bus = 1" in line: continue
         m = {a: float(b) for a, b in re.findall(r"(\w+) = ([\d.]+)", line)}
         for name in re.findall(r"'(\w+)'", line.split("files")[1].split("}")[0]):
-            f = kn5.loads((out / f"{name}.kn5").read_bytes()); M = list(meshes(f["root"])); say = lambda what: bad.append(f"{name}: {what}"); tri = count(f)
+            f = kn5.loads((out / f"{name}.kn5").read_bytes()); M = list(meshes(f["root"])); wheel = list(meshes(kn5.loads((out / re.search(r"wheels = .'(\w+)'", line)[1]).with_suffix(".kn5").read_bytes())["root"])); say = lambda what: bad.append(f"{name}: {what}"); tri = count(f)
             if not all(np.isfinite(v).all() and np.isfinite(at).all() for _, v, at in M): say("numbers that are not finite")
-            if any(inside_out(n, v) for n, v, _ in M): say("triangles inside out")
+            if any(inside_out(n, v) for n, v, _ in M + wheel): say("triangles inside out")
             if tri[0] > 6200 or tri[1] > 2400 or tri[2] > 800: say(f"{tri} triangles")
             for a, _ in LEVELS:
-                V = np.vstack([v[:, :3] + at for n, v, at in M if n["lod_in"] == a]); low = V[V[:, 1] < .45 * m["height"]]  # the width is without mirrors, as it is published
+                V = np.vstack([v[:, :3] + at for n, v, at in M if (35 if n["name"] == "rims_1" else n["lod_in"]) == a] + ([v[:, :3] * [g, 1, 1] + [g * m["track"], m["wheel"], z * m["axles"] / 2] for n, v, _ in wheel for g in (1, -1) for z in (1, -1)] if a == 0 else [])); low = V[V[:, 1] < .45 * m["height"]]  # the width is without mirrors, as it is published
                 got = {"length": np.ptp(V[:, 2]), "width": np.ptp((low if m["length"] < 6 else V[V[:, 2] < -.5])[:, 0]), "height": V[:, 1].max(), "nose": V[:, 2].max() - m["axles"] / 2}
                 for g, v in got.items():
                     if abs(v - m[g]) > .03: say(f"{g} {v:.3f} m in level {a}, {m[g]:g} in the table")
                 if abs(V[:, 1].min()) > .01: say(f"does not stand on the ground: {V[:, 1].min():.3f}")
-            names = {n["name"][:-2] for n, _, _ in M if n["lod_in"] < 110}; nodes = {c["name"] for c in f["root"]["children"]}; lost = {*SHINE} - names | {f"WHEEL_{w}" for w in ("LF", "RF", "LR", "RR")} - nodes
+            names = {n["name"][:-2] for n, _, _ in M if n["lod_in"] < 110}; lost = {*SHINE} - names
             if lost: say(f"missing {sorted(lost)}")
     print("\n".join(bad) or "all cars match the table"); return not bad
 

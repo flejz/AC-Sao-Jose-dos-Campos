@@ -23,7 +23,8 @@ car = {position = vec3(PX, 50, PZ), look = vec3(0, 0, 1), velocity = vec3(), aab
 made, touched, lamps = 0, {}, {}
 ac = {INIConfig = {scriptSettings = function() return {mapSection = function(_, _, d) d.COLLISIONS = true; return d end} end}, getSim = function() return sim end, getCar = function() return car end,
   TrackCondition = function() return {get = function() return sim.gameTime % 90 / 90 end} end, AudioEvent = {fromFile = function(p) local f = assert(io.open(p.filename, 'rb')); f:close(); return object() end}, onRelease = function(f) release_all = f end}
-local function node() local n = object(); rawset(n, 'on', true); rawset(n, 'createNode', function() return node() end); rawset(n, 'loadKN5', function(_, f) local h = assert(io.open(f, 'rb'), f); h:close(); made = made + 1; return n end)
+wheels = {}
+local function node(name, of) local n = object(); rawset(n, 'on', true); rawset(n, 'of', of); rawset(n, 'createNode', function(_, k) local w = node(k, n); if k == 'wheel' then wheels[#wheels + 1] = w; w.n = (#wheels - 1) % 4 + 1 end; return w end); rawset(n, 'setOrientation', function(_, l, u) n.look, n.up = {l.x, l.y, l.z}, {u.x, u.y, u.z}; return n end); rawset(n, 'loadKN5', function(_, f) local h = assert(io.open(f, 'rb'), f); h:close(); if not f:find('_wheel') then made = made + 1 end; return n end)
   rawset(n, 'findNodes', function() return object() end); rawset(n, 'setPosition', function(_, p) n.at = {p.x, p.z}; calls.setPosition = (calls.setPosition or 0) + 1; return n end); rawset(n, 'setVisible', function(_, on) n.on = on; return n end)
   rawset(n, 'findMeshes', function(_, name) local m = object({on = true, name = name, of = n}); rawset(m, 'setVisible', function(_, on) assert(type(on) == 'boolean'); m.on = on; return m end); lamps[#lamps + 1] = m; return m end); return n end
 -- lamps lit on vehicles that are too far to have them switched, and lamps lit at all
@@ -39,8 +40,25 @@ script = {}
 """
 lua = lj.LuaRuntime(encoding=None); lua.execute(f"PX, PZ = -1230, -1995; __dirname = '{mode.as_posix()}'; package.path = __dirname .. '/?.lua'".encode()); lua.execute(STAND_IN.encode()); lua.execute(code.encode())
 lua.execute(b"for k = 1, 3600 do sim.gameTime = sim.gameTime + 1 / 60; car.position:set(PX + k * .01, 50, PZ); script.update(1 / 60); if k == 1 then ready = made end; if k % 60 == 0 then local far, all = lit(); assert(far == 0, far .. ' lamps stuck on'); most = math.max(most or 0, all) end end")
-g = lua.globals(); print(f"mode runs: {len(names)} game functions all known, {g.made} models loaded, {len(g.touched)} vehicles hit, {g.calls[b'setPosition']} placements, up to {g.most} lamps lit, {g.made - g.ready} models loaded while driving")
-assert g.most > 20 and g.made - g.ready < 60; len(g.touched) and g.made > 20
+g = lua.globals(); made = g.made
+# Wheels roll and steer: seen from the car, the axle of a rear wheel stays straight across, a front one turns to the side the car turns to, and the top of a rolling wheel moves forwards.
+lua.execute(b"""
+local rolled, turned, wrong = 0, 0, 0; local was, head = {}, {}
+for k = 1, 2400 do sim.gameTime = sim.gameTime + 1 / 60; script.update(1 / 60)
+  if k % 120 == 0 then local all = {}; for _, w in ipairs(wheels) do if w.n == 1 and w.of.on and w.of.at then all[#all + 1] = w.of.at end end; local p = all[math.random(#all)]; sim.cameraPosition = vec3(p[1], 50, p[2]) end  -- look at another vehicle every two seconds
+  for _, w in ipairs(wheels) do if w.on and w.of.on and w.look then local l, u, g = w.look, w.up, w.n % 2 == 1 and 1 or -1; local ax, ay, az = g * (u[2] * l[3] - u[3] * l[2]), g * (u[3] * l[1] - u[1] * l[3]), g * (u[1] * l[2] - u[2] * l[1])
+    assert(math.abs(ax * ax + ay * ay + az * az - 1) < 1e-6 and math.abs(ay) < 1e-6 and ax > .8, 'a wheel lies askew'); assert(w.n < 3 or az == 0 or math.abs(az) < 1e-9, 'a rear wheel steers')
+    local fwd = {-az, 0, ax}; local a = math.atan2(u[1] * fwd[1] + u[3] * fwd[3], u[2]); local h = math.atan2(w.of.look[1], w.of.look[3]); local o = was[w]
+    if o and o.k == k - 1 then local da, dh = (a - o.a + math.pi) % (2 * math.pi) - math.pi, (h - o.h + math.pi) % (2 * math.pi) - math.pi
+      if math.abs(dh) < .05 then if da > 1e-4 then rolled = rolled + 1 elseif da < -1e-4 then wrong = wrong + 1 end
+        if w.n < 3 and math.abs(dh) > .004 and da > .01 then local s = -az * dh; turned = turned + (s > 0 and 1 or 0); head[1] = (head[1] or 0) + 1 end end end
+    was[w] = {k = k, a = a, h = h}
+  end end
+end
+wheel_rolled, wheel_wrong, wheel_turned, wheel_bends = rolled, wrong, turned, head[1] or 0; sim.cameraPosition = vec3(PX, 50, PZ)""")
+print(f"wheels: {g.wheel_rolled} frames rolling forwards, {g.wheel_wrong} backwards; front wheels point into the bend in {g.wheel_turned} of {g.wheel_bends}"); assert g.wheel_rolled > 5000 and g.wheel_wrong < g.wheel_rolled / 1000 and g.wheel_turned > .9 * g.wheel_bends > 50
+print(f"mode runs: {len(names)} game functions all known, {made} models loaded, {len(g.touched)} vehicles hit, {g.calls[b'setPosition']} placements, up to {g.most} lamps lit, {made - g.ready} models loaded while driving")
+assert g.most > 20 and made - g.ready < 60
 
 # The player is dropped into moving traffic 60 times: every solid body must be gone in that very frame, and none may come back where the car stands. "touched" is over by now.
 lua.execute(b"""
