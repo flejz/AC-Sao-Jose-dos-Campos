@@ -21,7 +21,7 @@ Windows, Python 3.11, [Blender](https://www.blender.org) 5.3, Git Bash, and abou
 2. Run `python tools/doctor.py`. It lists what is missing and the command that gets each thing. Repeat until every line says `ok`.
 3. Build: `bash tools/build.sh centro`. Install: `bash tools/game.sh centro install`.
 
-Our own traffic: `bash tools/traffic.sh centro build`, then `bash tools/traffic.sh centro install`. It appears in the game as a separate mode.
+Our own traffic: `bash tools/traffic.sh centro build`, then `bash tools/traffic.sh centro install`. It is the only traffic of the centre; `bash tools/game.sh centro install` installs the track and the traffic together.
 
 These steps were run from a fresh clone into an empty folder on 1 January 2027 and all passed, in about half an hour. That was on the computer the map is made on, with Blender, Sculta and the game already installed; a second computer has not been tried yet. If a step fails, please open an issue with the output.
 

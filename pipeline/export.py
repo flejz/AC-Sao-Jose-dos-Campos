@@ -15,7 +15,7 @@ WORK = Path("D:/ac-sjc") if "SJC_WORK" not in os.environ else Path(os.environ["S
 # build folder name: track folder, mode folder, track name, mode name
 VARIANTS = {"slice": ("sjc_estrada_velha", "sjc_transito_livre", "São José dos Campos: Estrada Velha", "São José dos Campos: trânsito livre"),
             "routes": ("sjc_rodovias", "sjc_rodovias_livre", "São José dos Campos: rodovias e Estrada Velha", "São José dos Campos: rodovias com trânsito"),
-            "centro": ("sjc_centro", "sjc_centro_livre", "São José dos Campos: Centro", "São José dos Campos: Centro com trânsito")}
+            "centro": ("sjc_centro", None, "São José dos Campos: Centro", None)}  # None: runs on our own traffic, see tools/traffic.sh
 
 SURFACES = [("ROAD", .98, 1, "", 0, 0, 0), ("CALCADA", .92, 1, "", 0, 0, 0), ("GUIA", .92, 1, "kerb.wav", 1.3, .4, .6), ("GRASS", .62, 0, "grass.wav", 0, .2, .5)]
 
@@ -172,6 +172,6 @@ if __name__ == "__main__":
     build, sp, dist = map(Path, sys.argv[1:4])
     TRACK, MODE, NAME, MODE_NAME = VARIANTS[build.name]
     L = track(build, dist)
-    n = mode(build, sp, dist, L) if (sp / "extension/lua/new-modes/sp_transito_livre").exists() else 0
+    n = mode(build, sp, dist, L) if MODE and (sp / "extension/lua/new-modes/sp_transito_livre").exists() else 0
     size = sum(f.stat().st_size for f in dist.rglob("*") if f.is_file())
-    print(f"{dist}: {size / 1e6:.0f} MB, {n} starting points")
+    print(f"{dist}: {size / 1e6:.0f} MB" + (f", {n} starting points in the traffic mode" if n else ""))

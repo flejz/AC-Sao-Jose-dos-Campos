@@ -40,7 +40,7 @@ In the order they run:
 3. `heights.py` gives every road a smooth height, with clearance where roads cross.
 4. `lanes.py` writes the lanes, junctions and signals the traffic follows.
 5. `mesh.py` builds the ground, bridges, markings, buildings, trees and lamps (`surface.py` and `textures.py` support it). `skin.py` gives them photo surfaces, and can re-skin finished models in a minute.
-6. `export.py` assembles the track, and patches a local copy of the traffic mode to run on it.
+6. `export.py` assembles the track, and, for the older test tracks, patches a local copy of their traffic mode.
 
 `solids.py` turns [Sculta](https://github.com/wrong-nebula/sculta) scripts into parts for landmarks (the `sculta` program must be on the PATH). `detail.py`, `fronts.py` and `survey.py` add what is known street by street in the areas modelled in full detail, now the city centre.
 
@@ -76,10 +76,9 @@ For the rest of the city:
 
 ## Traffic
 
-There are two traffic modes:
+The centre runs on our own traffic (`traffic/`): cars, pickups, vans, trucks and the city's buses follow the lanes, keep their distance, give way and stop at the same lights you see. It was written from scratch. It passes its tests outside the game, but nobody has driven with it in the game yet.
 
-- **Our own** (`traffic/`): cars, pickups, vans, trucks and the city's buses follow the lanes, keep their distance, give way and stop at the same lights you see. It was written from scratch. It passes its tests outside the game, but nobody has driven with it in the game yet.
-- **The one from [AC-Sao-Paulo](https://github.com/lleonardos/AC-Sao-Paulo)** by Lorenzo Leonardos, adapted to this map and used so far. Its files are not in this repository, because the release carries no licence for them.
+The older test tracks (Estrada Velha and the highways) still use the traffic mode of [AC-Sao-Paulo](https://github.com/lleonardos/AC-Sao-Paulo) by Lorenzo Leonardos, adapted to them. Its files are not in this repository, because the release carries no licence for them.
 
 ## Data
 
