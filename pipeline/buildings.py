@@ -127,7 +127,7 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
     parked = shapely.STRtree(lots)
     stats, feet, info, B = Counter(), [], [], Batch(m)
     for number, t, q in sorted(els, key=lambda e: tuple(np.floor(e[2].mean(0) / 1000))):  # neighbours share a texture sheet
-        fronts_._block[0] = tuple(np.floor(q.mean(0) / 1000))
+        fronts_._block[0] = tuple(np.floor(q.mean(0) / 1000)); fronts_.shopfront._block[0] = tuple(np.floor(q.mean(0) / 500))
         if t.get("tower:type") == "monument":  # legs of the Arco, see arch()
             continue
         P = trimmed(number, t, q, road, stats)
@@ -186,7 +186,7 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
 
 def ring_wall(B, A, C, n, L, y, h, far):
     """Parapet, seen from both sides."""
-    for s in (1, -1): wall(B, ("slab", "VIS", 1, far if s > 0 else 250), *((A, C) if s > 0 else (C, A)), y, y + h, 0, L / 4, .2, 0, n * s)
+    for s in (1, -1): wall(B, ("slab", "VIS", 1, min(far, 700)), *((A, C) if s > 0 else (C, A)), y, y + h, 0, L / 4, .2, 0, n * s)
 
 
 def from_box(B, mid, d, a, b, y0, y1, far, key="slab", pre="VIS"):

@@ -26,7 +26,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PX, SHEET, GAP = 96, 4096, 8  # pixels a metre, size of a sheet, empty pixels kept around each picture
 FONTS = {"bold": "arialbd", "black": "ariblk", "plain": "arial", "italic": "arialbi", "slab": "georgiab", "serif": "timesbd", "script": "segoescb", "round": "trebucbd", "heavy": "impact", "wide": "verdanab", "slant": "seguibli", "narrow": "framd"}
 KEPT = Path(os.environ.get("SJC_WORK", "D:/ac-sjc")) / "build/kept/fronts"; CODE = "".join((Path(__file__).parent / f"{n}.py").read_text(encoding="utf8") for n in ("facades", "logos"))
-_sheets, _shelves, _used = [], [], []  # pictures so far; rows as [sheet, x, y, height]; height in use on every sheet
+_sheets, _shelves, _used = [], [], []  # pictures so far; rows as [sheet, x, y, height]; [height in use, part of town] of every sheet
+_block = [None]  # part of town being built, as large as one piece of the model: a sheet used in one piece only is drawn in one go
 
 
 def rgb(c): return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
@@ -50,13 +51,12 @@ def place(img):
     """Put a picture on a sheet; returns the sheet number and its corner. The fourth channel marks glass, which reflects."""
     if img.mode == "RGB": img = img.convert("RGBA"); img.putalpha(0)
     w, h = img.width + 2 * GAP, img.height + 2 * GAP; assert w <= SHEET and h <= SHEET, f"wall picture of {img.size} is too large"
-    new = len(_sheets) - 6  # only the last few sheets are filled up, so that a sheet stays with one part of town
-    fits = [s for s in _shelves if s[0] >= new and s[1] + w <= SHEET and h <= s[3] <= h * 1.35]
+    fits = [s for s in _shelves if _used[s[0]][1] == _block[0] and s[1] + w <= SHEET and h <= s[3] <= h * 1.35]
     if fits: s = min(fits, key=lambda s: s[3])
     else:
-        n = next((n for n in range(max(new, 0), len(_sheets)) if _used[n] + h <= SHEET), None)
-        if n is None: n = len(_sheets); _sheets.append(Image.new("RGBA", (SHEET, SHEET), (150, 150, 148, 0))); _used.append(0)
-        s = [n, 0, _used[n], h]; _used[n] += h; _shelves.append(s)
+        n = next((n for n, (used, block) in enumerate(_used) if block == _block[0] and used + h <= SHEET), None)
+        if n is None: n = len(_sheets); _sheets.append(Image.new("RGBA", (SHEET, SHEET), (150, 150, 148, 0))); _used.append([0, _block[0]])
+        s = [n, 0, _used[n][0], h]; _used[n][0] += h; _shelves.append(s)
     n, x, y, _ = s; s[1] += w; a = np.pad(np.asarray(img), ((GAP, GAP), (GAP, GAP), (0, 0)), "edge"); _sheets[n].paste(Image.fromarray(a), (x, y))
     return n, x + GAP, y + GAP
 
@@ -218,11 +218,11 @@ def build(B, spec, A, C, n, base, hide, seed=0):
     """Add one wall that runs from A to C, A being on the right for someone in front of it. n: (x, z) pointing to the street."""
     if spec.get("part"): a, b = spec["part"]; u = (A - C) / np.hypot(*(A - C)); A, C = C + u * b + n * .04, C + u * a + n * .04
     L = float(np.hypot(*(C - A))); H = spec["h"]; img, X, Y, D, items = kept(spec, round(L, 3), H, seed); fine = .5 if H > 14 or not any(k["k"] in ("text", "logo", "shop") for k in items) else 1; fit = min(fine, (SHEET - 2 * GAP) / img.width); img = img if fit == 1 else shrunk(img, max(2, int(img.width * fit)), max(2, int(img.height * fine)))  # towers, houses and side walls have little to read: half the pixels; a wall over 42 m gets fewer along it
-    number, px, py = place(img); key = (f"surveyed_f{number}", "VIS", 1, hide); near = (*key[:3], 250); along = (A - C) / L
+    number, px, py = place(img); key = (f"surveyed_f{number}", "VIS", 1, hide); along = (A - C) / L
     P = lambda x, y, o: np.stack([C[0] + along[0] * x + n[0] * o, base + y, C[1] + along[1] * x + n[1] * o], -1).reshape(-1, 3); uv = lambda x, y: np.stack([(px + np.clip(x * PX * fit, .5, img.width - .5)) / SHEET, (py + np.clip((H - y) * PX * fine, .5, img.height - .5)) / SHEET], -1).reshape(-1, 2)
     face = lambda v: np.array([[v[0], v[1], v[2]]], float); a1 = lambda *v: tuple(np.array([float(k)]) for k in v)
 
-    def quad(c, t, nn, key=key): B.add(key, *(P(*a1(*k)) for k in c), [uv(*a1(*k)) for k in t], face(nn))
+    def quad(c, t, nn): B.add(key, *(P(*a1(*k)) for k in c), [uv(*a1(*k)) for k in t], face(nn))
 
     pixels = np.asarray(img.convert("RGB")).astype(int)
 
@@ -243,12 +243,12 @@ def build(B, spec, A, C, n, base, hide, seed=0):
         for i in range(D.shape[1] + 1):
             a, b = E[j + 1, i], E[j + 1, i + 1]
             if a == b: continue
-            x = X[i]; s = 1 if a > b else -1; u = np.clip(x - s * e, 0, L); quad([(x, Y[j], min(a, b)), (x, Y[j], max(a, b)), (x, Y[j + 1], max(a, b)), (x, Y[j + 1], min(a, b))], [typical(np.full(40, u), np.linspace(Y[j], Y[j + 1], 40))] * 4 if abs(a - b) > DEEP else [(u, Y[j]), (u, Y[j]), (u, Y[j + 1]), (u, Y[j + 1])], (along[0] * s, 0, along[1] * s), key if abs(a - b) > .3 else near)
+            x = X[i]; s = 1 if a > b else -1; u = np.clip(x - s * e, 0, L); quad([(x, Y[j], min(a, b)), (x, Y[j], max(a, b)), (x, Y[j + 1], max(a, b)), (x, Y[j + 1], min(a, b))], [typical(np.full(40, u), np.linspace(Y[j], Y[j + 1], 40))] * 4 if abs(a - b) > DEEP else [(u, Y[j]), (u, Y[j]), (u, Y[j + 1]), (u, Y[j + 1])], (along[0] * s, 0, along[1] * s))
     for i in range(D.shape[1]):
         for j in range(D.shape[0] + 1):
             a, b = E[j, i + 1], E[j + 1, i + 1]
             if a == b or j == 0 and b < 0: continue
-            y = Y[j]; s = 1 if a > b else -1; v = np.clip(y - s * e, 0, H); quad([(X[i], y, min(a, b)), (X[i + 1], y, min(a, b)), (X[i + 1], y, max(a, b)), (X[i], y, max(a, b))], [typical(np.linspace(X[i], X[i + 1], 40), np.full(40, v))] * 4 if abs(a - b) > DEEP else [(X[i], v), (X[i + 1], v), (X[i + 1], v), (X[i], v)], (0, s, 0), key if abs(a - b) > .3 else near)
+            y = Y[j]; s = 1 if a > b else -1; v = np.clip(y - s * e, 0, H); quad([(X[i], y, min(a, b)), (X[i + 1], y, min(a, b)), (X[i + 1], y, max(a, b)), (X[i], y, max(a, b))], [typical(np.linspace(X[i], X[i + 1], 40), np.full(40, v))] * 4 if abs(a - b) > DEEP else [(X[i], v), (X[i + 1], v), (X[i + 1], v), (X[i], v)], (0, s, 0))
     for k in items:
         if k["k"] == "awning":  # cloth from the wall down to a front edge
             x0, y0, x1, y1 = k["at"]; o = k.get("out", 1.3); lip = y0 + .24 * (y1 - y0); up = np.array([n[0] * .5, .86, n[1] * .5])

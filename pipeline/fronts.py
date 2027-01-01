@@ -75,7 +75,7 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
 
     def recess(a, b, lo, hi, u0, u1, v0, v1, nn, name, hole, hide):
         """The same wall with its windows set back 18 cm: a frame of wall, the four sides of the opening, and the glass."""
-        l, g, t_, m_ = hole; bays = np.maximum(1, np.round((u1 - u0) * 8)).astype(int); i = np.repeat(np.arange(len(a)), bays); j = np.concatenate([np.arange(q) for q in bays]); K = bays[i]; s, f, q, o = a[i], (b - a)[i], nn[i], nn[i][:, [0, 2]] * -.18; us, ue = u0, u1[i]; key = (name, "VIS", 1, 250)
+        l, g, t_, m_ = hole; bays = np.maximum(1, np.round((u1 - u0) * 8)).astype(int); i = np.repeat(np.arange(len(a)), bays); j = np.concatenate([np.arange(q) for q in bays]); K = bays[i]; s, f, q, o = a[i], (b - a)[i], nn[i], nn[i][:, [0, 2]] * -.18; us, ue = u0, u1[i]; key = (name, "VIS", 1, hide)
         P = lambda x, back=False: s + f * ((j + x / 256) / K)[:, None] + (o if back else 0); U = lambda x: us + (ue - us) * (j + x / 256) / K; Y = lambda z: hi - (hi - lo) * z / 256; V = lambda z: v1 + (v0 - v1) * z / 256; uv = lambda x, z: np.c_[U(x), np.full(len(i), V(z))]
         def quad(x0, z0, x1, z1, back=False): B.add(key, at(P(x0, back), Y(z1)), at(P(x1, back), Y(z1)), at(P(x1, back), Y(z0)), at(P(x0, back), Y(z0)), [uv(x0, z1), uv(x1, z1), uv(x1, z0), uv(x0, z0)], q)
         quad(0, 0, 256, t_); quad(0, m_, 256, 256); quad(0, t_, l, m_); quad(g, t_, 256, m_); quad(l, t_, g, m_, True); along_ = np.c_[f[:, 0], np.zeros(len(f)), f[:, 1]]; along_ /= np.linalg.norm(along_, axis=1)[:, None]; e = 2
@@ -90,7 +90,6 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
         name = f"surveyed_{k // (2 * rows)}"; k %= 2 * rows; u0 = k % 2 / 2; e = inset / 2048; v0, v1 = (k // 2 + 1) / rows - inset / (rows * 256), k // 2 / rows + inset / (rows * 256); i = np.flatnonzero(which); c = np.maximum(1, np.round(L[i] / WIDE)).astype(int); r = np.repeat(i, c); j = np.concatenate([np.arange(q) for q in c]); q = np.repeat(c, c); a, b = A[r] + D[r] * (j / q)[:, None], A[r] + D[r] * ((j + 1) / q)[:, None]; part = np.minimum(1, L[r] / q / WIDE) if L.max() < WIDE else np.ones(len(r)); part = np.clip(np.maximum(np.round(L[r] / q / 3), 1) / 4, .25, 1)
         for f in range(max(1, int(round((hi - lo) / per)))): 
             s = (hi - lo) / max(1, int(round((hi - lo) / per))); wall(B, (name, pre, 0 if hole else 1, hide), a, b, lo + f * s, lo + (f + 1) * s, u0 + e, u0 + part / 2 - e, v0, v1, n[r])
-            if hole: wall(B, (name, "VIS", 1, (200, hide)), a, b, lo + f * s, lo + (f + 1) * s, u0 + e, u0 + part / 2 - e, v0, v1, n[r])  # flat from far away
             if hole: recess(a, b, lo + f * s, lo + (f + 1) * s, u0, u0 + part / 2, v0, v1, n[r], name, hole, hide)
 
     spec = shopfront.survey().get(str(number)); drawn = shopfront.faces(spec, d, L, n) if spec else {}
