@@ -3,7 +3,7 @@
 Photos are CC0 scans from ambientCG, fetched on first use and kept outside the repository.
 Usage: python pipeline/skin.py PHOTO_DIR MODELS_DIR OUT_DIR       (re-skins finished models in seconds; mesh.py does the same while building)
 """
-import hashlib, inspect, io, os, pickle, struct, sys, urllib.request, zipfile
+import hashlib, inspect, io, os, pickle, struct, sys, time, urllib.request, zipfile
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -126,7 +126,9 @@ def facades(jobs):
         with ProcessPoolExecutor(min(int(os.environ.get("SJC_JOBS", 3)), len(todo))) as pool:  # each takes about 1.5 GB for the largest sheets
             for k, made in zip(todo, pool.map(facade, *zip(*(jobs[k] for k in todo)))): part = where[k].with_suffix(f".{os.getpid()}"); part.write_bytes(pickle.dumps(made)); part.replace(where[k])
     for f in where.values(): os.utime(f)
-    for f in sorted(KEPT.glob("*.pkl"), key=lambda f: -f.stat().st_mtime)[max(60, 2 * len(jobs)):]: f.unlink(missing_ok=True)
+    old = sorted(((f.stat().st_mtime, f) for f in KEPT.glob("*.pkl")), reverse=True)[max(60, 2 * len(jobs)):]
+    for t, f in old:
+        if t < time.time() - 3 * 3600: f.unlink(missing_ok=True)  # another build may be about to read the newer ones
     print(f"facade pictures: {len(todo)} made, {len(jobs) - len(todo)} kept"); return {k: pickle.loads(f.read_bytes()) for k, f in where.items()}
 
 
