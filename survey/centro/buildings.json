@@ -814,15 +814,16 @@
   "_photo": "1578786112490144"
  },
  "652048754": {
-  "building:levels": "3",
-  "facade": "windows",
-  "building:colour": "#dcb458",
-  "facade:trim": "#f0e4c0",
-  "sign": "PAPELARIA LUMIVALE",
-  "sign:back": "#f0f0ea",
-  "sign:colour": "#1c2c5c",
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#c0242c",
+  "facade:trim": "#8c1a20",
+  "sign": "ESTACIONAMENTO",
+  "sign:back": "#c0242c",
+  "sign:colour": "#f4f0ea",
   "shop:front": "shutter",
-  "_photo": "273820044899404"
+  "_photo": "273820044899404",
+  "_note": "parking entrance next to Lumivale"
  },
  "658935587": {
   "building:levels": "3",
@@ -1400,15 +1401,12 @@
  },
  "675245893": {
   "building:levels": "2",
-  "facade": "panel",
-  "building:colour": "#e8bc20",
-  "facade:trim": "#8a1c30",
-  "sign": "OUROVAL",
-  "sign:back": "#e8bc20",
-  "sign:colour": "#161616",
+  "facade": "windows",
+  "building:colour": "#7cbca4",
+  "facade:trim": "#dce8e0",
   "shop:front": "shutter",
-  "awning": "#a8545c",
-  "_photo": "703398224017528"
+  "_photo": "703398224017528",
+  "_note": "mint green corner house next to Ouroval"
  },
  "686364738": {
   "building:levels": "2",
@@ -6029,13 +6027,12 @@
  },
  "2443689464": {
   "building:levels": "2",
-  "facade": "panel",
-  "building:colour": "#a0503c",
+  "facade": "windows",
+  "building:colour": "#5c5a62",
+  "facade:trim": "#3c5c8c",
   "shop:front": "none",
-  "sign": "ASSOCIAÇÃO DOS APOSENTADOS E PENSIONISTAS",
-  "sign:back": "#8a4434",
-  "sign:colour": "#f0ece4",
-  "_photo": "684221696038702",
+  "_photo": "953835432162492",
+  "_note": "dark house with blue tiles; the association is the next building, 923587037",
   "_at": [
    -1519.6,
    -2338.2
@@ -6871,15 +6868,12 @@
   ]
  },
  "1445385388": {
-  "building:levels": "2",
-  "facade": "windows",
-  "building:colour": "#b07c70",
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d2d2ca",
   "shop:front": "none",
-  "facade:trim": "#dcc8b0",
-  "sign": "IGREJA DO EVANGELHO QUADRANGULAR",
-  "sign:back": "#b07c70",
-  "sign:colour": "#283048",
-  "_photo": "1648825732119461",
+  "_photo": "433771811767595",
+  "_note": "rough white wall with barbed wire; the church that was noted here before is 665221468",
   "_at": [
    -591.2,
    -1739.8

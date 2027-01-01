@@ -7,6 +7,7 @@ len    length of the wall in metres, only needed when a longer wall looks the sa
 part   [from, to] metres from the left, for a long wall of which only this piece is seen; its items may only stand out
 h      metres of the wall that are drawn here; anything above keeps the plain façade of the building
 items  painted in this order, each {"k": kind, "at": [left, bottom, right, top]} in metres, seen from the street. Negative numbers count from the right or top edge, null is that edge itself
+standing (beside items)  letters on a frame over the roof, see build()
 out    how far an item stands out of the wall in metres, negative when it is set back
 
 Every wall is one picture. The same picture is cut along the edges of the items and moved in and out, so depth costs few triangles and no extra material.
@@ -261,6 +262,26 @@ def build(B, spec, A, C, n, base, hide, seed=0):
             B.add(key2, *c, [q(f[0], 0), q(f[1], 0), q(f[2], 1), q(f[3], 1)], face((along[0] * s, 0, along[1] * s)))
         for c, nn in (([(x - .09, y0, o1), (x + .09, y0, o1), (x + .09, y1, o1), (x - .09, y1, o1)], (n[0], 0, n[1])), ([(x - .09, y0, o0), (x + .09, y0, o0), (x + .09, y0, o1), (x - .09, y0, o1)], (0, -1, 0)), ([(x - .09, y1, o0), (x + .09, y1, o0), (x + .09, y1, o1), (x - .09, y1, o1)], (0, 1, 0))): B.add(key2, *(P(*a1(*v)) for v in c), [q(.01, .5)] * 4, face(nn))
 
+    for k in spec.get("standing", []):  # letters on a frame over the roof: {"t", "x": [left, right], "y": [bottom, top], "ink", "font"}; y counts from the ground
+        (x0, x1), (y0, y1) = k["x"], k["y"]; foot = min(H, y0); m, qx, qy = place(Image.new("RGB", (8, 8), rgb(k.get("ink", "#223a5c")))); key2 = (f"surveyed_f{m}", "VIS", 1, hide); spot = [np.array([[(qx + 4) / SHEET, (qy + 4) / SHEET]])] * 4
+        flat = letters(k["t"], k.get("font", "bold"), x0, x1, y0, y1); bar = lambda u0, v0, u1, v1: [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+        flat += [bar(x0, y0 + f * (y1 - y0) - .03, x1, y0 + f * (y1 - y0) + .03) for f in (.1, .9)] + [bar(x - .04, foot, x + .04, y1) for x in np.linspace(x0, x1, max(2, round((x1 - x0) / 2.6)))]
+        for c in flat:
+            for s in (1, -1): B.add(key2, *(P(*a1(x, y, -.25 + .03 * s)) for x, y in c[::s]), spot, face((n[0] * s, 0, n[1] * s)))
+
+
+@lru_cache(None)
+def letters(text, font, x0, x1, y0, y1):
+    """A text as flat pieces with four corners, counter-clockwise, stretched to fill the box."""
+    import shapely
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.textpath import TextPath
+    rings = [shapely.Polygon(r).buffer(0) for r in TextPath((0, 0), text, size=100, prop=FontProperties(fname=f"C:/Windows/Fonts/{FONTS[font]}.ttf")).to_polygons() if len(r) > 3]; shape = shapely.Polygon()
+    for r in rings: shape = shape.symmetric_difference(r)  # the hole of an O is a ring inside a ring
+    a, b, c, d = shape.bounds; shape = shape.simplify(.8); out = []
+    for q in shapely.constrained_delaunay_triangles(shape).geoms:
+        q = shapely.get_coordinates(shapely.geometry.polygon.orient(q).exterior)[:3]; q = (q - (a, b)) / (c - a, d - b) * (x1 - x0, y1 - y0) + (x0, y0); out.append([*map(tuple, q), tuple(q[2])])
+    return out
 
 def faces(spec, d, L, n):
     """Which wall each part of the survey is about: {index of the wall: part}."""
