@@ -56,13 +56,23 @@ def place(img):
     if fits: s = min(fits, key=lambda s: s[3])
     else:
         n = next((n for n, (used, block) in enumerate(_used) if block == _block[0] and used + h <= SHEET), None)
-        if n is None: n = len(_sheets); _sheets.append(Image.new("RGBA", (SHEET, SHEET), (150, 150, 148, 0))); _used.append([0, _block[0]])
+        if n is None: n = len(_sheets); _sheets.append(Image.new("RGBA", (SHEET, 512), (150, 150, 148, 0))); _used.append([0, _block[0]])
         s = [n, 0, _used[n][0], h]; _used[n][0] += h; _shelves.append(s)
+        if _used[n][0] > _sheets[n].height: old = _sheets[n]; _sheets[n] = Image.new("RGBA", (SHEET, tall(n)), (150, 150, 148, 0)); _sheets[n].paste(old, (0, 0))
     n, x, y, _ = s; s[1] += w; a = np.pad(np.asarray(img), ((GAP, GAP), (GAP, GAP), (0, 0)), "edge"); _sheets[n].paste(Image.fromarray(a), (x, y))
     return n, x + GAP, y + GAP
 
 
+def tall(n): return max(512, 2 ** int(np.ceil(np.log2(_used[n][0]))))  # a sheet is only as tall as its pictures need: memory here and on the graphics card
+
+
 def sheets(): return {f"surveyed_f{n}": s for n, s in enumerate(_sheets)}
+
+
+def settle(parts):
+    """Walls are laid out as if every sheet were square; stretch their places to the real height, once all sheets are full."""
+    for key, v in parts.items():
+        if key[0].startswith("surveyed_f"): k = np.array([1, SHEET / _sheets[int(key[0][10:])].height]); parts[key] = [(a, n, uv * k, t) for a, n, uv, t in v]
 
 
 def expand(items, L, H):
@@ -220,6 +230,12 @@ def shrunk(img, w, h):
 DEEP = .5  # m; steps deeper than this get one colour on their sides
 
 
+def blade(k):
+    """Picture of a sign that sticks out over the footway."""
+    w, h = k["out"][1] - k["out"][0], k["y"][1] - k["y"][0]; t = Image.new("RGB", (max(2, round(w * PX * 2)), max(2, round(h * PX * 2))), (240, 240, 238)); [paint(t, i, (int(i["at"][0] * PX * 2), t.height - int(i["at"][3] * PX * 2), int(i["at"][2] * PX * 2), t.height - int(i["at"][1] * PX * 2)), None) for i in expand(k["items"], w, h)]
+    return t.resize((t.width // 2, t.height // 2), Image.LANCZOS)
+
+
 def build(B, spec, A, C, n, base, hide, seed=0):
     """Add one wall that runs from A to C, A being on the right for someone in front of it. n: (x, z) pointing to the street."""
     if spec.get("part"): a, b = spec["part"]; u = (A - C) / np.hypot(*(A - C)); A, C = C + u * b + n * .04, C + u * a + n * .04
@@ -260,8 +276,7 @@ def build(B, spec, A, C, n, base, hide, seed=0):
             x0, y0, x1, y1 = k["at"]; o = k.get("out", 1.3); lip = y0 + .24 * (y1 - y0); up = np.array([n[0] * .5, .86, n[1] * .5])
             for s in (1, -1): quad([(x0, lip, o), (x1, lip, o), (x1, y1, .03), (x0, y1, .03)], [(x0, lip), (x1, lip), (x1, y1), (x0, y1)], up * s); quad([(x0, y0, o), (x1, y0, o), (x1, lip, o), (x0, lip, o)], [(x0, y0), (x1, y0), (x1, lip), (x0, lip)], (n[0] * s, 0, n[1] * s))
     for k in spec.get("blades", []):  # signs that stick out over the footway, read from both sides: {"x", "y": [bottom, top], "out": [from, to], and one item that fills it}
-        x, (y0, y1), (o0, o1) = k["x"], k["y"], k["out"]; w, h = o1 - o0, y1 - y0; t = Image.new("RGB", (max(2, round(w * PX * 2)), max(2, round(h * PX * 2))), (240, 240, 238)); [paint(t, i, (int(i["at"][0] * PX * 2), t.height - int(i["at"][3] * PX * 2), int(i["at"][2] * PX * 2), t.height - int(i["at"][1] * PX * 2)), None) for i in expand(k["items"], w, h)]
-        t = t.resize((t.width // 2, t.height // 2), Image.LANCZOS); m, qx, qy = place(t); key2 = (f"surveyed_f{m}", "VIS", 1, hide); q = lambda u, v: np.array([[(qx + .5 + u * (t.width - 1)) / SHEET, (qy + .5 + (1 - v) * (t.height - 1)) / SHEET]])
+        x, (y0, y1), (o0, o1) = k["x"], k["y"], k["out"]; t = blade(k); m, qx, qy = place(t); key2 = (f"surveyed_f{m}", "VIS", 1, hide); q = lambda u, v: np.array([[(qx + .5 + u * (t.width - 1)) / SHEET, (qy + .5 + (1 - v) * (t.height - 1)) / SHEET]])
         for s in (1, -1):  # the letters run away from the wall on one side and towards it on the other
             z = x + s * .09; c = [P(*a1(z, y, o)) for y, o in ((y0, o0), (y0, o1), (y1, o1), (y1, o0))]; f = [1, 0, 0, 1] if s > 0 else [0, 1, 1, 0]
             B.add(key2, *c, [q(f[0], 0), q(f[1], 0), q(f[2], 1), q(f[3], 1)], face((along[0] * s, 0, along[1] * s)))
