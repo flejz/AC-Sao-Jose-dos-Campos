@@ -69,9 +69,12 @@ def sheet(number):
 
 def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tools, number=0):
     """Build one surveyed building. toward: walls that face a street. Returns (height, sign or None)."""
-    wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H = tools; lv = max(1, int(float(t.get("building:levels", 2)))); body, trim = rgb(t.get("building:colour"), (206, 202, 192)), rgb(t.get("facade:trim"), (226, 226, 222)); kind = t["facade"]; shop = t.get("shop:front", "shutter"); rows = ROWS
+    wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H, tiled = tools; lv = max(1, int(float(t.get("building:levels", 2)))); body, trim = rgb(t.get("building:colour"), (206, 202, 192)), rgb(t.get("facade:trim"), (226, 226, 222)); kind = t["facade"]; shop = t.get("shop:front", "shutter"); rows = ROWS
     d, D = d, d * L[:, None]  # unit direction, and the whole wall
     top = base + (LOW + (lv - 1) * UP if lv > 1 else LOW + 1.0)
+    home = lv < 3 and shop == "none" and kind in ("windows", "blank") and not t.get("sign") and str(number) not in shopfront.survey() and (kind == "windows" or rng.random() < .6)  # some bare walls are garden walls
+    if home: k = cell("plain", body); home = tiled(B, P, base + LOW + (lv - 1) * UP, rng, far, (f"surveyed_{k // (2 * rows)}", np.array([[k % 2 / 2 + .2, (k % (2 * rows) // 2 + .5) / rows]])))
+    if home: top = base + LOW + (lv - 1) * UP
 
     def recess(a, b, lo, hi, u0, u1, v0, v1, nn, name, hole, hide):
         """The same wall with its windows set back 18 cm: a frame of wall, the four sides of the opening, and the glass."""
@@ -106,7 +109,7 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
     if open_.any():
         w = np.flatnonzero(open_); k = np.maximum(1, np.round(L[w] / 6)).astype(int); i = np.repeat(w, k); j = np.concatenate([np.arange(v) for v in k]); K = np.repeat(k, k); c = {"glass": 27, "shutter": 24, "open": 28}[shop] + rng.integers(0, 2, len(i)); u, v = c % SHOPS[0] / SHOPS[0], c // SHOPS[0] / SHOPS[1]; e = 1.5 / 4096;
         wall(B, ("shops", pre, 1, hide), A[i] + D[i] * (j / K)[:, None], A[i] + D[i] * ((j + 1) / K)[:, None], base, base + LOW, u + 1 / SHOPS[0] - e, u + e, v + 1 / SHOPS[1] - e, v + .28 / SHOPS[1], n[i])
-    side(toward & ~open_, plain if shop != "none" else cell(kind, body, trim), base, base + LOW, LOW); side(toward, cell(kind, body, trim), base + LOW, top, UP, HOLES.get(kind))
+    side(toward & ~open_, plain if shop != "none" else cell(kind, body, trim), base, base + LOW, LOW); side(toward, cell(kind if lv > 1 or kind == "panel" else "plain", body, trim), base + LOW, top, UP, HOLES.get(kind) if lv > 1 else None)  # the metre above a single storey is too low for windows
     sign = None
     for i in np.flatnonzero(toward & (L > 2.5)):
         out = n[i][[0, 2]]; mid = (A[i] + C[i]) / 2
@@ -117,8 +120,8 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
             B.add((name, "VIS", 1, 300), f(p + out * 1.5, y - .75), f(q + out * 1.5, y - .75), f(q, y), f(p, y), uv, nn); B.add((name, "VIS", 1, 300), f(q + out * 1.5, y - .78), f(p + out * 1.5, y - .78), f(p, y - .03), f(q, y - .03), uv, -nn)
             B.add((name, "VIS", 1, 300), f(p + out * 1.5, y - 1.0), f(q + out * 1.5, y - 1.0), f(q + out * 1.5, y - .75), f(p + out * 1.5, y - .75), uv, np.array([[out[0], 0, out[1]]]))
         if t.get("sign") and (sign is None or L[i] > sign[1]): sign = (i, L[i])
-    if not spec: ring_wall(B, A, C, n, L, top, .7, far)  # a drawn wall includes its parapet
-    r = shapely.get_coordinates(P.exterior)[:-1]; cap(m, ("slab", "VIS", 1, far), r, top + .02)
+    if not spec and not home: side(np.ones(len(L), bool), plain, top, top + .7, .7); wall(B, ("slab", "VIS", 1, min(far, 700)), C - n[:, [0, 2]] * .15, A - n[:, [0, 2]] * .15, top, top + .7, 0, L / 4, .2, 0, -n)  # parapet in the colour of the wall; a drawn wall includes its own
+    if not home: cap(m, ("slab", "VIS", 1, far), shapely.get_coordinates(P.exterior)[:-1], top + .02)
     if sign:
         i, w = sign; out = n[i][[0, 2]]; w = min(w * .86, 11.0); sign = (t["sign"], rgb(t.get("sign:back"), (60, 60, 64)), rgb(t.get("sign:colour"), (255, 255, 255)), (A[i] + C[i]) / 2, -d[i], out, base + LOW + .12, w, None)
     return top - base, sign

@@ -82,8 +82,8 @@ def cap(m, key, ring, y, scale=4.0):
     m.add(key, at(ring, y), np.tile([0, 1.0, 0], (len(ring), 1)), ring / scale, tri)
 
 
-def tiled_roof(B, P, y, rng, far):
-    """Hip or gable roof with eaves over a house that is close to a rectangle. Returns False when the plan does not suit one."""
+def tiled_roof(B, P, y, rng, far, gable=None):
+    """Hip or gable roof with eaves over a house that is close to a rectangle. gable: texture and the spot on it for the triangles under a gable roof. Returns False when the plan does not suit one."""
     R = P.minimum_rotated_rectangle
     if R.geom_type != "Polygon" or P.area / max(R.area, 1) < .7:
         return False
@@ -102,7 +102,8 @@ def tiled_roof(B, P, y, rng, far):
             B.add(key, at(p(a * sg, -b), y - .12), at(p(a * sg, b), y - .12), at(q, top), at(q, top), [o(-b, s), o(b, s), o(0, 0), o(0, 0)], n)
         else:
             q = p((a - e) * sg, 0); n = np.array([[d[0] * sg, 0, d[1] * sg]]); w = lambda u, v: np.array([[u / WALL_U + .3, (WALL_ROWS - 12 + .9 - v) / WALL_ROWS]])
-            B.add(("walls", "VIS", 1, far), at(p((a - e) * sg, -b + e), y - .02), at(p((a - e) * sg, b - e), y - .02), at(q, top - .1), at(q, top - .1), [w(0, 0), w(0, 0), w(0, 0), w(0, 0)], n)
+            name, spot = gable or ("walls", w(0, 0)); i, j, h = p((a - e) * sg, -b + e), p((a - e) * sg, b - e), y + e / b * rise - .03  # the roof already stands this high where it passes over the wall
+            B.add((name, "VIS", 1, far), at(i, y - .02), at(j, y - .02), at(j, h), at(i, h), [spot] * 4, n); B.add((name, "VIS", 1, far), at(i, h), at(j, h), at(q, top - .03), at(q, top - .03), [spot] * 4, n)
         soffit = np.array([[0, -1.0, 0]]); B.add(("slab", "VIS", 1, 150), at(p(-a, b * sg), y - .13), at(p(a, b * sg), y - .13), at(p(a, (b - e) * sg), y - .13), at(p(-a, (b - e) * sg), y - .13), [o(0, 0), o(1, 0), o(1, 1), o(0, 1)], soffit)
     return True
 
@@ -146,7 +147,7 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
             d2 = np.hypot(*(LOOKS[0] - c).T); lv = max(1, int(round((h - .7) / 3))); alike = np.flatnonzero((np.abs(LOOKS[2] - lv) <= max(1, lv * .35)) & (d2 < 500)); alike = alike[np.argsort(d2[alike])][:14]
             if len(alike): u = LOOKS[1][alike[int(rng.integers(len(alike)))]]; shops = busy.query(ring)[0].min() < 12 and not kind in ("house", "apartments", "residential"); t = {**t, **{k_: v for k_, v in u.items() if k_ in ("facade", "building:colour", "facade:trim", "shop:front")}, "building:levels": str(lv)}; t["building:colour"] = fronts_.quiet(t.get("building:colour", "#cecac0")); t["shop:front"] = t.get("shop:front", "shutter") if shops else "none"
         if t.get("facade") or str(number) in fronts_.shopfront.survey():
-            t = {"facade": "blank", **t}; toward = (reach.query((A + C) / 2 + n[:, [0, 2]] * 6)[0] < 10) & (L > 1.5); tall, sign = fronts_.front(B, m, t, P, A, C, d / L[:, None], L, n, base, y0, toward, rng, far, pre, hide, (wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H), number); info[-1][2] = tall; info[-1][4] = True
+            t = {"facade": "blank", **t}; toward = (reach.query((A + C) / 2 + n[:, [0, 2]] * 6)[0] < 10) & (L > 1.5); tall, sign = fronts_.front(B, m, t, P, A, C, d / L[:, None], L, n, base, y0, toward, rng, far, pre, hide, (wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H, tiled_roof), number); info[-1][2] = tall; info[-1][4] = True
             if sign: SURVEYED_SIGNS.append(sign)
             continue
         homes = kind in ("house", "detached", "residential", "apartments", "terrace", "semidetached_house")
