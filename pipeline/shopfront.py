@@ -13,6 +13,7 @@ out    how far an item stands out of the wall in metres, negative when it is set
 Every wall is one picture. The same picture is cut along the edges of the items and moved in and out, so depth costs few triangles and no extra material.
 """
 import hashlib, inspect, io, json, os, pickle, re
+from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
@@ -207,16 +208,33 @@ def picture(spec, L, H, seed=0):
     img = Image.fromarray(np.clip(a_ * np.asarray(Image.fromarray(dark.astype("f4")).resize((dark.shape[1] * q, dark.shape[0] * q), Image.BILINEAR))[:T, :W, None], 0, 255).astype("u1")); img.putalpha(mask); return img, X, Y, D, items
 
 
+_jobs = []  # walls of this build
+
+
 def kept(*job):
     """picture(), kept on disk under a hash of the wall and of the code that draws it: a build only draws the walls that changed."""
     code = CODE + str((PX, FONTS, INSIDE)) + "".join(map(inspect.getsource, (picture, paint, inside, interior, expand, lettering, put, logo))); f = KEPT / (hashlib.sha256((code + json.dumps(job, sort_keys=True)).encode()).hexdigest()[:32] + ".pkl")
+    _jobs.append(job)
     if f.exists(): os.utime(f); png, *rest = pickle.loads(f.read_bytes()); return Image.open(io.BytesIO(png)), *rest
     img, *rest = picture(*job); b = io.BytesIO(); img.save(b, "png", compress_level=1); KEPT.mkdir(parents=True, exist_ok=True); part = f.with_suffix(f".{os.getpid()}"); part.write_bytes(pickle.dumps((b.getvalue(), *rest))); part.replace(f)
     return img, *rest
 
 
+def warm(workers=4):
+    """Draw the walls of the last whole build side by side before they are needed: after a change to the painter all of them are new, and one by one they take a quarter of an hour."""
+    f = KEPT / "walls.json"; J = json.loads(f.read_text(encoding="utf8")) if f.exists() else []
+    if J:
+        with ProcessPoolExecutor(workers) as x: list(x.map(_draw, J, chunksize=8))
+
+
+def _draw(job):
+    try: kept(*job)
+    except Exception: pass  # the build itself reports walls that do not fit
+
+
 def tidy(most=15000):
     """Forget the wall pictures not used for longest. Once per build: looking through all of them for every new wall took minutes."""
+    if len(_jobs) > 500: (KEPT / "walls.json").write_text(json.dumps(_jobs), encoding="utf8")  # a whole build, not a test of a few blocks
     try:
         for old in sorted(KEPT.glob("*.pkl"), key=lambda f: -f.stat().st_mtime)[most:]: old.unlink(missing_ok=True)
     except FileNotFoundError: pass  # another process is tidying up at the same moment

@@ -590,6 +590,7 @@ if __name__ == "__main__":
         city, items = models["city"], models["furniture"]
         own = {**landmarks.WHAT, **landmarks.stations.find((detail.load(str(data), net["region"]) or {"osm": []})["osm"])[0]}  # drawn by landmarks.build
         houses = buildings.real(houses, road, {e[0] for e in detail.traced(data)}, {**survey.facts("buildings"), **fronts.shopfront.survey()})
+        if len(sys.argv) < 5: fronts.shopfront.warm()
         feet, info = buildings.buildings(houses, G, road, main_pts, avenue, data, dsm, own, lots, city)
         sheets, drawn = landmarks.build(info, G, main_pts, buildings.Batch(city), city, str(data), net["region"], road, box_)
         arch(net, G, city)
