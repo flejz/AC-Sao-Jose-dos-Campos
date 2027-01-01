@@ -1,0 +1,51 @@
+"""Drive our traffic outside the game and look for trouble: vehicles inside each other, run red lights, jumps, endless waits.
+
+Usage: python tools/drive_test.py D:/ac-sjc/build/centro [X,Z] [SECONDS] [VEHICLES]
+"""
+import sys, time
+from pathlib import Path
+
+import numpy as np
+from lupa import luajit21 as lj
+
+SHAPE = b"""function(text, x, z, target, here)
+  package.path = here .. '/?.lua;' .. package.path
+  local Engine, models = require('engine'), require('vehicles'); local E = Engine.new(Engine.read(text), models, target + 40, 7)
+  E.camera(x, z, 0, 1); E.fill(target, true); local T = {Engine = Engine, E = E, models = models}; local t = 0
+  function T.run(seconds, dt) local c = os.clock(); for _ = 1, math.floor(seconds / dt + .5) do t = t + dt; E.step(dt, t); E.fill(target) end; return os.clock() - c end
+  function T.state() local out = {}; for i = 1, E.count do if E.active[i] then local a, b, c, d, e, f = E.pose(i); local m = models[E.model[i]]
+    out[#out + 1] = string.format('%d %d %.3f %.3f %.3f %.4f %.4f %.3f %.2f %.2f %.2f %d %.1f', i, E.born[i], a, b, c, d, f, E.v[i], m.length, m.width, m.nose + m.axles / 2, E.lane[i], E.still[i]) end end; return table.concat(out, '\\n') end
+  return T
+end"""
+
+
+def boxes(R):
+    """Corners of every vehicle, a little smaller than it is: touching paint is not a crash."""
+    d = R[:, 5:7] / np.hypot(*R[:, 5:7].T)[:, None]; r = np.c_[-d[:, 1], d[:, 0]]; c = R[:, [2, 4]] + d * (R[:, 10] - R[:, 8] / 2)[:, None]; a, b = d * (R[:, 8] / 2 - .1)[:, None], r * (R[:, 9] / 2 - .1)[:, None]
+    return c, np.stack([c + a + b, c + a - b, c - a - b, c - a + b], 1), d, r
+
+
+def overlaps(R):
+    c, K, d, r = boxes(R); i, j = np.triu_indices(len(R), 1); near = (np.hypot(*(c[i] - c[j]).T) < 13) & (np.abs(R[i, 3] - R[j, 3]) < 2.5); i, j = i[near], j[near]; hit = np.ones(len(i), bool)
+    for axis in (d[i], r[i], d[j], r[j]):
+        p, q = (K[i] * axis[:, None]).sum(2), (K[j] * axis[:, None]).sum(2); hit &= (p.max(1) > q.min(1)) & (q.max(1) > p.min(1))
+    return [(int(a), int(b)) for a, b in zip(i[hit], j[hit])]
+
+
+def drive(build, x, z, seconds=180, target=160):
+    here = Path(__file__).parent.parent / "traffic"; lua = lj.LuaRuntime(encoding=None); T = lua.eval(SHAPE)((Path(build) / "streets.txt").read_bytes(), x, z, target, here.as_posix().encode())
+    dt, busy, hits, jumps, V, last, waits, where = 1 / 30, 0, {}, 0, [], {}, 0, []
+    for n in range(int(seconds * 5)):
+        busy += T.run(.2, dt); R = np.array([line.split() for line in T.state().decode().split("\n")], float); assert np.isfinite(R).all()
+        for a, b in overlaps(R):
+            key = (R[a, 0], R[a, 1], R[b, 0], R[b, 1]); hits[key] = hits.get(key, 0) + .2
+            if hits[key] == .2: where.append((R[a, 2], R[a, 4], int(R[a, 11]), int(R[b, 11])))
+        now = {(r[0], r[1]): r for r in R}; jumps += sum(np.hypot(r[2] - last[k][2], r[4] - last[k][4]) > max(r[7], last[k][7]) * .2 + .5 for k, r in now.items() if k in last); last = now; V.append(R[:, 7].mean()); waits = max(waits, R[:, 12].max())
+    E = T.E; ms = busy / (seconds / dt) * 1000
+    print(f"({x:.0f}, {z:.0f}) {seconds:.0f} s: {len(R)} vehicles, mean {np.mean(V) * 3.6:.0f} km/h, {len(hits)} pairs touched for {sum(hits.values()):.0f} s, {E.ran_red} red lights run, {jumps} jumps, longest wait {waits:.0f} s, {E.removed_stuck} removed as stuck, {ms:.2f} ms a step", flush=True)
+    for w in where[:8]: print("   touched at (%.0f, %.0f), lanes %d and %d" % w)
+    return hits
+
+
+if __name__ == "__main__":
+    spot = tuple(map(float, sys.argv[2].split(","))) if len(sys.argv) > 2 else (-1215, -1743); drive(sys.argv[1], *spot, *(float(v) if k == 0 else int(v) for k, v in enumerate(sys.argv[3:5])))
