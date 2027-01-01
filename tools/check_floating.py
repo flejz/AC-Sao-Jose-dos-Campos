@@ -32,7 +32,7 @@ A, B, C = T[j, 0], T[j, 1], T[j, 2]; e, f, r = (B - A)[:, [0, 2]], (C - A)[:, [0
 np.fmin.at(ground, i, A[:, 1] + u * (B - A)[:, 1] + v * (C - A)[:, 1])
 T, up = triangles(*(b / "models").glob("city*.kn5")); T = T[up]; lo, hi = T[:, :, [0, 2]].min(1), T[:, :, [0, 2]].max(1); far = np.argmax(np.stack([np.hypot(*(T[:, a] - T[:, (a + 1) % 3])[:, [0, 2]].T) for a in range(3)]), 0); n = np.arange(len(T))
 S = shapely.linestrings(np.stack([T[n, far][:, [0, 2]], T[n, (far + 1) % 3][:, [0, 2]]], 1)); s, i = tree.query(S, "dwithin", .35); foot = np.full(len(P), np.inf); np.minimum.at(foot, i, T[s, :, 1].min(1))
-ok = np.isfinite(ground) & np.isfinite(foot); gap = np.where(ok, foot - ground, -9); HEAD = 2.2; walls = shapely.STRtree(shapely.points(T[:, :, [0, 2]].mean(1)))
+ok = np.isfinite(ground) & np.isfinite(foot); gap = np.where(ok, foot - ground, -9); HEAD = 2.0; walls = shapely.STRtree(shapely.points(T[:, :, [0, 2]].mean(1)))
 for k in np.unique(who[gap > HEAD]):  # does anything of it stand on the ground?
     mine = who == k; low = T[walls.query(shape[k], "intersects"), :, 1]; g = ground[mine & ok]
     if len(low) and low.min() < g.max() + .05: gap[mine & (gap > HEAD)] = -9
