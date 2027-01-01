@@ -11,6 +11,24 @@ There are three builds:
 - **Whole city** (`routes`): every street of the centre, the main roads of Zona Sul, the Dutra across the city, Tamoios, Carvalho Pinto, both ends of Estrada Velha, and Jorge Zarur
   to Urbanova, with the streets beside them. It includes the first area.
 
+## Pictures
+
+Taken in the game, with Custom Shaders Patch and Pure.
+
+| ![Mário Covas building, on the corner of Rua Rubião Júnior](docs/pictures/mario_covas.jpg) | ![Municipal market](docs/pictures/mercado.jpg) |
+|---|---|
+| Mário Covas building, on the corner of Rua Rubião Júnior | Municipal market |
+| ![Igreja Matriz](docs/pictures/matriz.jpg) | ![Igreja São Benedito](docs/pictures/sao_benedito.jpg) |
+| Igreja Matriz | Igreja São Benedito |
+| ![The old library, Rua Quinze de Novembro](docs/pictures/biblioteca.jpg) | ![Unidade de Especialidades de Saúde](docs/pictures/ues.jpg) |
+| The old library, Rua Quinze de Novembro | Unidade de Especialidades de Saúde |
+| ![Central bus terminal, with one of the city's buses](docs/pictures/terminal.jpg) | ![Presbyterian church](docs/pictures/presbiteriana.jpg) |
+| Central bus terminal, with one of the city's buses | Presbyterian church |
+| ![The mural tower, past Shopping Centro](docs/pictures/mural.jpg) | ![Hotel Dan Inn](docs/pictures/hotel_dan_inn.jpg) |
+| The mural tower, past Shopping Centro | Hotel Dan Inn |
+| ![Shops on Rua Quinze de Novembro](docs/pictures/quinze.jpg) | ![Rua Quinze de Novembro, the other side](docs/pictures/quinze_sorria.jpg) |
+| Shops on Rua Quinze de Novembro | Rua Quinze de Novembro, the other side |
+
 ## How it is built
 
 Scripts in `pipeline/` turn open map data into Assetto Corsa track files. Downloads and build output live outside the repository.
