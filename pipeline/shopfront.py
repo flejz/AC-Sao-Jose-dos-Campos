@@ -71,6 +71,7 @@ def expand(items, L, H):
     for e in items:
         a = list(e["at"]); full = (0, 0, L, H)
         for i, v in enumerate(a): a[i] = full[i] if v is None else v * fit[i % 2] + (full[i % 2 + 2] if v < 0 else 0)
+        assert e["at"][2] != 0 and e["at"][3] != 0, f"{e}: an edge that runs to the end of the wall is None, not 0"
         assert -.01 <= a[0] < a[2] <= L + .01 and -.01 <= a[1] < a[3] <= H + .01, f"{e} does not fit a wall of {L:.1f} x {H:.1f} m: {a}"
         if e["k"] == "windows":  # n across, m up, each w x h
             n, m = e["n"]; w, h = e["size"][0] * fit[0], e["size"][1] * fit[1]; sx, sy = (a[2] - a[0]) / n, (a[3] - a[1]) / m; assert w <= sx and h <= sy, e

@@ -14,7 +14,7 @@ What costs time, in order of weight:
 
 ## Measure
 
-`python tools/weight.py D:/ac-sjc/build/centro X,Z`, before and after, from the same two places: `-1230,-2010` and `-1130,-1350`. Frame rate itself can only be measured in the game: see `photograph-in-game`.
+`python tools/weight.py D:/ac-sjc/build/centro -1230,-2010 -1130,-1350 -836,-1900 -1943,484`, before and after: one run weighs all the places. Frame rate itself can only be measured in the game: see `photograph-in-game`.
 
 ## What worked
 

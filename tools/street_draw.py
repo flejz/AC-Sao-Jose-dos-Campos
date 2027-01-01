@@ -36,11 +36,14 @@ def draw(area,n,*only):
         try: f=shopfront.faces(b,d,L,nn)
         except AssertionError as e: print(k,e); continue
         J+=[(k,w,float(L[i])) for i,w in f.items()]
+        for i in set(range(len(L)))-set(f):  # nothing else would tell that a wall people see was forgotten
+            m=(r[:-1][np.hypot(*(r[1:]-r[:-1]).T)>.05][i]+d[i]/2); far=m+nn[i,[0,2]]*9
+            if L[i]>5 and road.intersects(shapely.LineString([m+nn[i,[0,2]]*.3,far])): print(k,f'has no picture for its wall of {L[i]:.1f} m to {math.degrees(math.atan2(nn[i,0],-nn[i,2]))%360:.0f}, which faces a street')
     with ProcessPoolExecutor(3) as x: O=list(x.map(job,J))
     [print(k,L,o) for k,o,L in O if isinstance(o,str)]; O=[o for o in O if not isinstance(o[1],str)]
     X=Y=row=0; sh=Image.new('RGB',(2000,1500),(90,120,160)); no=0
     def out():
-        p=DRAFTS/f'flat_{n}_{no}.jpg'; sh.save(p,quality=88); print(p)
+        p=DRAFTS/f"flat_{n}{'_some' if only else ''}_{no}.jpg"; sh.save(p,quality=88); print(p)
     for k,i,L in O:
         z=34/96; i=i.resize((max(1,int(i.width*z)),max(1,int(i.height*z))),Image.LANCZOS)
         if X+i.width>1995: X=0; Y+=row+22; row=0

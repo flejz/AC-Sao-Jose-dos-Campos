@@ -47,7 +47,7 @@ def near(x, z, r):
 
 
 # upward slope of the camera, judged from the horizon in the photos; the tilt Mapillary computes jumps between 2 and 30 degrees for one and the same car camera
-TILT = {"yaf1": .36}
+TILT = {"yaf1": .36, "and_eng": .165}
 
 
 def view(i):
