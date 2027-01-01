@@ -9884,5 +9884,41 @@
   "shop:front": "none",
   "_photo": "287107936896679",
   "_note": "cream-white tower with rows of balconies, brick gate house, dark fence and hedge"
+ },
+ "642606732": {
+  "building:levels": "16",
+  "facade": "bands",
+  "building:colour": "#ddd3ba",
+  "facade:trim": "#b8442f",
+  "shop:front": "none",
+  "_photo": "166860825682974",
+  "_note": "cream tower with a broad red frame round the balconies, maroon gate no. 2655 on the street"
+ },
+ "657405415": {
+  "building:levels": "16",
+  "facade": "windows",
+  "building:colour": "#d9d2b4",
+  "facade:trim": "#5f8a6a",
+  "shop:front": "none",
+  "_photo": "166860825682974",
+  "_note": "cream tower with green balconies, high plain cream wall on the street"
+ },
+ "415505876": {
+  "building:levels": "27",
+  "facade": "windows",
+  "building:colour": "#dcc5a4",
+  "facade:trim": "#b98a62",
+  "shop:front": "none",
+  "_photo": "987015495245065",
+  "_note": "cream tower with brown patches"
+ },
+ "660460077": {
+  "building:levels": "16",
+  "facade": "windows",
+  "building:colour": "#dcd8c8",
+  "facade:trim": "#c9ab92",
+  "shop:front": "none",
+  "_photo": "1405654893836478",
+  "_note": "cream tower, pinkish-beige stripe and balconies; stands behind a white retaining wall"
  }
 }
