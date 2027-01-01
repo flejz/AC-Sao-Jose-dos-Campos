@@ -190,7 +190,7 @@ def footprints(data, net, main_pts):
     """Mapped buildings, and the satellite-traced ones that can be seen from a road, as (id, tags, corners)."""
     streets, reach = cKDTree(np.vstack([c["xz"][::3] for c in net["chains"]])), cKDTree(main_pts)
     out = []
-    for f, far in (("osm_buildings.json", 420), ("more_buildings.json", 200)):
+    for f, far in (("osm_buildings.json", 420), ("osm_rings.json", 420), ("more_buildings.json", 200)):
         els = [e for e in json.loads((data / f).read_text(encoding="utf8"))["elements"] if len(e.get("geometry") or ()) > 3]
         x, z = network.project([q["lon"] for e in els for q in e["geometry"]], [q["lat"] for e in els for q in e["geometry"]])
         at = np.r_[0, np.cumsum([len(e["geometry"]) for e in els])]; q = np.c_[x, z]

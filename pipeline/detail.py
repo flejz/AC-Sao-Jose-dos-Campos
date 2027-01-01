@@ -24,14 +24,17 @@ def load(data, area):
     for e in d["osm"]:
         g = [q for q in (e.get("geometry") or ([e] if "lat" in e else [])) if q]
         if g: out["osm"].append((e["id"], e["type"], e.get("tags", {}), np.c_[network.project([q["lon"] for q in g], [q["lat"] for q in g])]))
+    s, w, n, e = network.REGIONS[area]  # buildings of several outlines come without corners in the answer above
+    out["osm"] += [(i, k, t, p) for (i, k, t, p), g in traced(data, "osm_rings.json", True) if w < g[0]["lon"] < e and s < g[0]["lat"] < n]
     for kind, lon, lat, _ in d["seen"]: out["seen"][kind].append((lon, lat))
     out["seen"] = {k: np.c_[network.project(*np.array(v).T)] for k, v in out["seen"].items()}
     return out
 
 
-def traced(data):
+def traced(data, name="more_buildings.json", raw=False):
     """Buildings traced from satellite images where OpenStreetMap has none, in the form of load()["osm"]. The survey tools need both; the build gets them from mesh.footprints."""
-    return [(e["id"], "way", e["tags"], np.c_[network.project([q["lon"] for q in e["geometry"]], [q["lat"] for q in e["geometry"]])]) for e in json.loads((Path(data) / "more_buildings.json").read_text(encoding="utf8"))["elements"]]
+    E = json.loads((Path(data) / name).read_text(encoding="utf8"))["elements"]; out = [(e["id"], "way", e["tags"], np.c_[network.project([q["lon"] for q in e["geometry"]], [q["lat"] for q in e["geometry"]])]) for e in E]
+    return list(zip(out, (e["geometry"] for e in E))) if raw else out
 
 
 def polygon(p):

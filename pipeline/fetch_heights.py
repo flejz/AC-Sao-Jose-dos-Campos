@@ -41,7 +41,7 @@ def tiles():
 def main(data):
     os.environ.update(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MULTIPLEX="YES", GDAL_NUM_THREADS="4")
     rings = []
-    for f in ("osm_buildings.json", "more_buildings.json"):
+    for f in ("osm_buildings.json", "osm_rings.json", "more_buildings.json"):
         rings += [(e["id"], [(q["lon"], q["lat"]) for q in e["geometry"]]) for e in json.loads((data / f).read_text(encoding="utf8"))["elements"] if len(e.get("geometry") or ()) > 3]
     ids = [i for i, _ in rings]; at = np.cumsum([0] + [len(r) for _, r in rings]); P = np.array([q for _, r in rings for q in r])
     out = {}
