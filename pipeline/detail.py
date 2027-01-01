@@ -13,7 +13,7 @@ import network
 
 FOOTWAY = 2.3   # metres of footway left on each side when a street's width is worked out from the walls beside it
 PARKING = 2.2   # metres of a row of parked cars
-PLAZA, BIKE, GREEN, LOT, WALK = 8, 9, 2, 5, 1  # kinds of ground, see mesh.ground_mesh
+PLAZA, BIKE, GREEN, LOT, WALK, WATER, POOL = 8, 9, 2, 5, 1, 6, 10  # kinds of ground, see mesh.ground_mesh
 
 
 @lru_cache(None)
@@ -127,13 +127,14 @@ def areas(data, area):
         h = t.get("highway")
         if closed(p) and (t.get("landuse") in ("village_green", "grass", "meadow", "recreation_ground", "flowerbed") or t.get("leisure") in ("garden", "park") or t.get("natural") in ("wood", "scrub", "grassland", "heath")): out["green"].append((GREEN, polygon(p)))
         if t.get("leisure") == "park" and t.get("name") == "Praça Afonso Pena" and closed(p): P = polygon(p); out["plaza"].append((PLAZA, P.difference(P.buffer(-5.5))))  # stone paving around the garden
+        if closed(p) and (t.get("natural") == "water" or t.get("leisure") == "swimming_pool"): out["water"].append((WATER if "natural" in t else POOL, polygon(p)))
         if h == "pedestrian" or t.get("place") == "square": out["plaza"].append((WALK, polygon(p) if closed(p) else LineString(p).buffer(5.2, cap_style="flat")))  # plain paving; the striped stone is only seen around Praça Afonso Pena
         elif h == "service": out["lot"].append((LOT, LineString(p).buffer(1.6 if t.get("service") == "driveway" else 2.4, cap_style="flat")))
         elif h == "cycleway": out["bike"].append((BIKE, LineString(p).buffer(1.35, cap_style="flat")))
         elif h in ("footway", "path", "steps") and t.get("footway") not in ("sidewalk", "crossing") and t.get("surface") not in ("sand", "dirt", "ground", "grass"): out["path"].append((WALK, polygon(p) if t.get("area") == "yes" else LineString(p).buffer(1.1, cap_style="flat")))
         elif t.get("leisure") == "playground" and closed(p): out["path"].append((7, polygon(p)))
     if B := bays(data, area): P = shapely.union_all([LineString(p).buffer(2.4, cap_style="flat") for p in B]).buffer(6).buffer(-5.5); out["lot"].append((LOT, P))  # the ground between the bays of a bus terminal is paved too
-    return [(k, q) for s in ("green", "plaza", "lot", "path", "bike") for k, P in out[s] for q in shapely.get_parts(P) if q.area > 6]
+    return [(k, q) for s in ("green", "water", "plaza", "lot", "path", "bike") for k, P in out[s] for q in shapely.get_parts(P) if q.area > 6]
 
 
 def bays(data, area):

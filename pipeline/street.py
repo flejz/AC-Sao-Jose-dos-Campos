@@ -279,8 +279,8 @@ def signs(L, net, places, road, m):
     return sheets
 
 
-def fences(road, walk, info, lots, G, m):
-    """Front walls between the footway and houses that stand back from it, one style per house, with a gate in each."""
+def fences(road, walk, info, lots, G, m, drawn=()):
+    """Front walls between the footway and houses that stand back from it, one style per house, with a gate in each; none where a mapped wall (drawn) already stands."""
     B = Batch(m); tree = shapely.STRtree([i[0] for i in info]); area = shapely.union_all([road, walk]); runs = []
     for p in shapely.get_parts(area):
         for k, ring in enumerate([p.exterior, *p.interiors]):
@@ -289,6 +289,7 @@ def fences(road, walk, info, lots, G, m):
     a, b, L = (np.concatenate([r[k] for r in runs]) for k in range(3)); d = (b - a) / L[:, None]; n = np.c_[d[:, 1], -d[:, 0]]; mid = (a + b) / 2; shapely.prepare(area)
     flip = shapely.contains_xy(area, *(mid + n * .3).T); n[flip] *= -1; mid = mid + n * .12
     ok = ~shapely.contains_xy(area, *(mid + n * .5).T); near_walk = shapely.distance(shapely.points(mid), road) > 1.2; ok &= near_walk  # not along bare roads
+    if len(drawn): ok &= shapely.distance(shapely.points(mid), shapely.union_all(list(drawn))) > 3
     ray = shapely.linestrings(np.stack([mid, mid + n * 13], 1)); i, k = tree.query(ray, predicate="intersects"); F = np.array([x[0] for x in info], object)
     dist = shapely.distance(shapely.points(mid[i]), F[k]); o = np.lexsort((dist, i)); i, k, dist = i[o], k[o], dist[o]; first = np.r_[True, i[1:] != i[:-1]] if len(i) else np.zeros(0, bool); i, k, dist = i[first], k[first], dist[first]
     high = np.array([x[2] for x in info]); shut = ~np.array([x[4] for x in info]); size = shapely.area(F); use = ok[i] & (dist > .7) & (size[k] < 6000) & shut[k]; i, k = i[use], k[use]

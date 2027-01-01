@@ -22,11 +22,11 @@ TILE = 250.0
 KERB = 0.14
 DRAW = {"1GUIA": 350, "1CALCADA": 900, "marks": 3000, "mark_signs": 700}  # metres at which a surface or material disappears when its part does not say
 FAR = 1500
-FLAT = {"asphalt", "walk", "grass", "yard", "lot", "water", "court", "plaza", "bike", "kerb", "zebra", "red"}  # lying on the ground: these throw no shadow
+FLAT = {"asphalt", "walk", "grass", "yard", "lot", "water", "court", "plaza", "bike", "pool", "kerb", "zebra", "red"}  # lying on the ground: these throw no shadow
 IDENTITY = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 # material: texture, ambient, diffuse, specular, alpha tested, drawn on top of the road
 MATERIALS = {"asphalt": ("asphalt", .32, .32, .06, 0, 0), "walk": ("walk", .3, .3, .03, 0, 0), "grass": ("grass", .3, .3, 0, 0, 0), "yard": ("yard", .3, .3, .02, 0, 0), "concrete": ("concrete", .3, .3, .04, 0, 0),
-             "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "plaza": ("walk", .3, .3, .02, 0, 0), "bike": ("red", .32, .32, .02, 0, 0), "kerb": ("concrete", .3, .3, .03, 0, 0), "zebra": ("white", .3, .28, .05, 0, 0), "ac": ("white", .3, .3, .05, 0, 0), "roadsigns": ("roadsigns", .34, .32, .1, 1, 0), "signbacks": ("metal", .3, .3, .1, 0, 0), "railing": ("railing", .3, .3, .05, 0, 0), "boards": ("boards", .34, .32, .1, 0, 0), "decals": ("decals", .3, .3, .02, 2, 1), "brickwork": ("red", .3, .3, .02, 0, 0), "steel": ("metal", .42, .42, .25, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
+             "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "pool": ("pool", .36, .34, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "plaza": ("walk", .3, .3, .02, 0, 0), "bike": ("red", .32, .32, .02, 0, 0), "kerb": ("concrete", .3, .3, .03, 0, 0), "zebra": ("white", .3, .28, .05, 0, 0), "ac": ("white", .3, .3, .05, 0, 0), "roadsigns": ("roadsigns", .34, .32, .1, 1, 0), "signbacks": ("metal", .3, .3, .1, 0, 0), "railing": ("railing", .3, .3, .05, 0, 0), "boards": ("boards", .34, .32, .1, 0, 0), "decals": ("decals", .3, .3, .02, 2, 1), "brickwork": ("red", .3, .3, .02, 0, 0), "steel": ("metal", .42, .42, .25, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
              "shed": ("shed", .32, .32, .05, 0, 0), "pole": ("pole", .3, .3, .02, 0, 0), "solid": ("white", .3, .3, 0, 0, 0), "sign_pole": ("metal", .24, .24, .1, 0, 0), "black": ("black", .3, .3, .1, 0, 0), "paint": ("paint", .32, .32, .08, 0, 0), "red": ("red", .32, .32, .03, 0, 1),
              **{k: (k, .34, .32, .06, 0, 0) for k in ("walls", "towers", "shops", "names", "green")}, "fences": ("fences", .34, .32, .02, 1, 0), "cars": ("cars", .34, .34, .25, 1, 0), "wear": ("wear", .3, .3, .02, 2, 1), "arrows": ("arrows", .34, .34, .1, 2, 1), "wires": ("wires", .3, .3, 0, 2, 0),
              **{f"sig_{c}_{p}": (f"sig_{c}", .12, .1, .1, 0, 0) for c in "ryg" for p in "ab"}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b", "palm", "ipe")}, "trees": ("tree_a", .36, .3, 0, 1, 0), "spray": ("tree_a", .36, .3, 0, 1, 0), "bloom": ("ipe", .36, .3, 0, 1, 0), "frond": ("palm", .36, .3, 0, 1, 0), "bark": ("pole", .3, .3, .02, 0, 0)}
@@ -191,13 +191,14 @@ COVER = 5.6  # a tunnel with less ground than this above its road is an open cut
 def footprints(data, net, main_pts):
     """Mapped buildings, and the satellite-traced ones that can be seen from a road, as (id, tags, corners)."""
     streets, reach = cKDTree(np.vstack([c["xz"][::3] for c in net["chains"]])), cKDTree(main_pts)
-    out = []
+    out = []; exhibits = [p[0] for _, k, t, p in (detail.load(str(data), net["region"]) or {"osm": []})["osm"] if k == "node" and t.get("historic") == "aircraft"]
     for f, far in (("osm_buildings.json", 420), ("osm_rings.json", 420), ("more_buildings.json", 200)):
         els = [e for e in json.loads((data / f).read_text(encoding="utf8"))["elements"] if len(e.get("geometry") or ()) > 3]
         x, z = network.project([q["lon"] for e in els for q in e["geometry"]], [q["lat"] for e in els for q in e["geometry"]])
         at = np.r_[0, np.cumsum([len(e["geometry"]) for e in els])]; q = np.c_[x, z]
         c = np.add.reduceat(q, at[:-1]) / np.diff(at)[:, None]
         keep = (reach.query(c)[0] < far) | (streets.query(c)[0] < 60)
+        if f[:4] == "more" and exhibits: keep &= cKDTree(exhibits).query(c)[0] > 12  # an aircraft on show was traced as a house
         out += [(els[i]["id"], els[i]["tags"], q[at[i]:at[i + 1]]) for i in np.flatnonzero(keep)]
     return out
 
@@ -225,7 +226,7 @@ def drape(mat, shape, tris, tree, V, T, n, m, up=.02):
 
 
 def ground_mesh(net, G, road, walk, turns, m, box, built, special):
-    strips = [("bike", p) for k, p in special if k == 9] + [("grass", shapely.Polygon(o["within"]).intersection(road.buffer(o["width"]))) for o in survey.things("verges")]; special = [q for q in special if q[0] != 9]
+    strips = [({9: "bike", 10: "pool"}[k], p) for k, p in special if k > 8] + [("grass", shapely.Polygon(o["within"]).intersection(road.buffer(o["width"]))) for o in survey.things("verges")]; special = [q for q in special if q[0] < 9]
     decks, tunnels = list(spans(net, False)), list(spans(net, True))
     rims = [LineString(p).buffer(h + e, cap_style="flat") for runs, e in ((decks, 1.0), (tunnels, 0.3)) for p, _, h in runs]
     slim = road.buffer(1.6).buffer(-1.6).difference(road).buffer(.3); shapely.prepare(slim); fine = ring_points(road, .7); fine = fine[shapely.contains_xy(slim, *fine.T)]  # a thin median needs points close together, or its kerb jumps across
@@ -558,16 +559,16 @@ if __name__ == "__main__":
         dsm = lambda x, z: raw[np.clip((z - box_[1]) / 15, 0, raw.shape[0] - 1).astype(int), np.clip((x - box_[0]) / 15, 0, raw.shape[1] - 1).astype(int)] - net["terrain"](x, z)
         city, items = models["city"], models["furniture"]
         feet, info = buildings.buildings(houses, G, road, main_pts, avenue, data, dsm, landmarks.WHAT, lots, city)
-        sheets = landmarks.build(info, G, main_pts, buildings.Batch(city), city, str(data), net["region"], road, box_)
+        sheets, drawn = landmarks.build(info, G, main_pts, buildings.Batch(city), city, str(data), net["region"], road, box_)
         arch(net, G, city)
-        street.fences(road, walk, info, lots, G, city)
+        street.fences(road, walk, info, lots, G, city, drawn)
         street.car_parks(lots, G, road, feet, box_, items, landmarks.Kit(None, items, G, None, {}) if net["region"] in network.DETAILED else None)
         street.road_paint(L, walk, items, net["region"] not in network.DETAILED); zebra = detail.crossings(str(data), net["region"], net); kit = landmarks.Kit(None, items, G, None, {}) if zebra else None; street.parked(L, zebra, items, kit); props.furniture(kit, str(data), net, G, road, zebra); found = roadside.build(kit, L, str(data), net, G, road, items) if kit else {}
         divider(net, G, road, items)
         lamps = street.poles(L, road, items, detail.points(str(data), net["region"], "object--support--utility-pole"))
         sheets |= found; sheets["cars"] = street.car_sheet(); sheets |= fronts.sheets() | fronts.shopfront.sheets()
         sheets |= street.signs(L, net, buildings.named_places(data, info, main_pts, box_, landmarks.WHAT), road, items)
-        fronts.shopfront._sheets.clear()  # 64 MB each: let go of every sheet as soon as it is packed
+        fronts.shopfront.tidy(); fronts.shopfront._sheets.clear()  # 64 MB each: let go of every sheet as soon as it is packed
         for k in list(sheets):
             img = sheets.pop(k); TEXTURES[f"{k}.png"] = tex.png(np.asarray(img)); MATERIALS.setdefault(k, (k, .34, .32, .06, 0, 0))
         pickle.dump({"lamps": lamps, "pits": n, "box": box_, "road": road}, open(out / "scene.pkl", "wb"))

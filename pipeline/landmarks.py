@@ -4,7 +4,7 @@ import shapely
 from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
-import detail, network, places, solids
+import aranha, detail, grounds, network, places, solids
 from scipy.spatial import Delaunay
 
 from buildings import at, cap, from_box, wall
@@ -12,7 +12,7 @@ from facades import font, png, sign_sheet, window, worn, write
 
 N, C = 8, 256  # cells per side of the painted sheet, pixels per cell
 COLOURS = dict(white=(238, 238, 234), cream=(240, 226, 190), ochre=(228, 178, 98), peach=(222, 176, 140), blue=(24, 112, 200), navy=(34, 60, 92), dark=(48, 48, 50), red=(200, 34, 40), grey=(176, 178, 180), lightblue=(176, 204, 226), slate=(70, 84, 128), yellow=(238, 204, 110),
-               orange=(226, 120, 40), green=(34, 92, 66), steel=(200, 204, 208), brick=(150, 84, 62), stone=(206, 190, 160), glass=(40, 58, 74), clay=(178, 92, 60), gold=(250, 206, 40), apricot=(218, 152, 96), paleblue=(186, 210, 232), teal=(70, 160, 158), lime=(178, 196, 66), mint=(176, 208, 156), timber=(126, 92, 54), olive=(172, 158, 92), oxblood=(104, 42, 36), ivory=(232, 226, 204), rose=(168, 134, 126), slab_dark=(92, 92, 96))
+               orange=(226, 120, 40), green=(34, 92, 66), steel=(200, 204, 208), brick=(150, 84, 62), stone=(206, 190, 160), glass=(40, 58, 74), clay=(178, 92, 60), gold=(250, 206, 40), apricot=(218, 152, 96), paleblue=(186, 210, 232), teal=(70, 160, 158), lime=(178, 196, 66), mint=(176, 208, 156), timber=(126, 92, 54), olive=(172, 158, 92), oxblood=(104, 42, 36), ivory=(232, 226, 204), rose=(168, 134, 126), slab_dark=(92, 92, 96), blue_deep=(36, 66, 138), moss=(112, 126, 108))
 CELLS = {k: i for i, k in enumerate(("tower_stripe", "tower_glass", "deck", "arch", "gate", "church", "door", "city_hall", "hotel", "bands", "mall_glass", "round", "office", "shopfront", "belfry", "ward", "mural", "facets", "coronel_sign", "coronel_wall", "coronel_door", "coronel_hatch", "coronel_canopy"))}
 ORDER = list(COLOURS)
 
@@ -110,7 +110,7 @@ class Kit:
             self.B.add(("marks", "VIS", 1, 0), at(a, lo), at(b, lo), at(b, lo + hh), at(a, lo + hh), [t(x + e, y + 1 / N - e), t(x + 1 / N - e, y + 1 / N - e), t(x + 1 / N - e, y + e), t(x + e, y + e)], n[i])
 
     def bar(self, c, d, a, b, y0, y1, colour):
-        """Box centred on c: a half long along d, b half wide."""
+        """Box centred on c: a half long along d, b half wide. At least .11 each, or ring() drops its sides."""
         c, d = np.asarray(c, float), np.asarray(d, float); r = np.array([-d[1], d[0]]); self.plain(shapely.Polygon([c - d * a - r * b, c + d * a - r * b, c + d * a + r * b, c - d * a + r * b]), y0, y1, colour)
 
     def gable(self, P, y, rise, colour, over=.5):
@@ -329,8 +329,16 @@ def hospital(k, P):
 
 
 def dimas(k, P):
-    y0, y = k.base(P); k.plain(P.buffer(-.05), y0 - .6, y + .2, "stone", False, True); k.bays(P, y, y + 10, "round", 4, 5); k.plain(P.buffer(.2), y + 10, y + 10.6, "stone", "steel"); q = P.centroid; c = np.array([q.x, q.y]); k.tube(c, 11, y + 10.6, y + 13, "steel"); k.dome(c, 11, y + 13, 3.2, "steel"); k.bar(c, (1, 0), .1, .1, y + 16, y + 20, "dark"); k.bar(c, (1, 0), .9, .1, y + 18.3, y + 18.5, "dark")
-    m, e, o, w = k.fronts(P, 4)[0]; k.sign("dimas", m + o * .35, e, o, y + 5, min(w, 5)); t = m + e * 14; k.bar(t, e, 1.6, .5, y - 1, y + 24, "steel"); k.bar(t + e * 1.2, e, .6, .8, y - 1, y + 28, "white")
+    """Catedral de São Dimas: a ring of cream lobes of unequal height under a broad steel crown, tall slit windows between them, a low glass dome with a cross, and apart from it a bell tower of two white shafts."""
+    y0, y = k.base(P); q = P.centroid; c = np.array([q.x, q.y]); k.plain(P.buffer(-.05), y0 - .6, y + 9.4, "cream"); k.plain(P.buffer(.12), y0 - .6, y + .9, "stone"); k.plain(P.buffer(.18), y + 9.4, y + 11, "steel", "steel", True)
+    A, D, L, d, n = k.ring(P)
+    for a, b, l, t, m in zip(A, D, L, d, n[:, [0, 2]]):
+        if l > 3.2: k.bar((a + b) / 2 + m * .03, t, .55, .05, y + 2.2, y + 8.2, "slate"); k.bar((a + b) / 2 + m * .1, t, .75, .12, y + 8.2, y + 8.45, "stone")
+    core = P.buffer(-7)
+    if core.geom_type == "Polygon" and not core.is_empty: k.plain(core, y + 9.4, y + 12.2, "cream", "steel")
+    k.dome(c, 6.5, y + 12.2, 3.4, "steel"); k.bar(c, (1, 0), .11, .11, y + 15.4, y + 18, "white"); k.bar(c, (1, 0), .8, .11, y + 17, y + 17.15, "white")
+    m, e, o, w = k.fronts(P, 4)[0]; k.sign("dimas", m + o * .35, e, o, y + 5, min(w, 5))
+    t = np.array([-1321.0, -186.0]); g = k.base(shapely.Point(t).buffer(2))[1]; k.tube(t, 1.5, g - .5, g + 24, "white"); k.tube(t + np.array([1.9, .9]), 1.3, g - .5, g + 20.5, "white"); k.bar(t, (1, 0), .12, .12, g + 24, g + 27.2, "dark"); k.bar(t, (1, 0), .9, .12, g + 26, g + 26.16, "dark")
 
 
 def camara(k, P):
@@ -524,7 +532,7 @@ def quiosque_fundos(k, P):
     y0, y = k.base(P); k.plain(P, y0, y + 3.9, "white", "grey", True)
 
 
-WHAT = {16012152: places.coronel, 1226916882: quiosque, 1623534405: quiosque, 2562217254: quiosque, 4191765401: quiosque_fundos, 658818434: caixa_dagua, 923857193: presbiteriana, 660796997: igreja_listrada, 658959864: ues, 754032847: terminal, 478141203: biblioteca, 217690611: igreja_crista, 265355733: sao_benedito, 217481072: mural, 238085157: mario_covas, 217478039: vale_sul, 217479895: colinas, 338552105: green_tower, 338552107: tulip, 218661752: centervale, 642606579: flor_do_ype, 255230496: matriz, 255230494: mercado, 238081362: city_hall, 217497122: hospital, 487981079: dimas, 217889410: camara, 316616326: pavilhao}
+WHAT = {16012152: places.coronel, 1226916882: quiosque, 1623534405: quiosque, 2562217254: quiosque, 4191765401: quiosque_fundos, 658818434: caixa_dagua, 923857193: presbiteriana, 660796997: igreja_listrada, 658959864: ues, 754032847: terminal, 478141203: biblioteca, 217690611: igreja_crista, 265355733: sao_benedito, 217481072: mural, 238085157: mario_covas, 217478039: vale_sul, 217479895: colinas, 338552105: green_tower, 338552107: tulip, 218661752: centervale, 642606579: flor_do_ype, 255230496: matriz, 255230494: mercado, 238081362: city_hall, 217497122: hospital, 487981079: dimas, 217889410: camara, 316616326: pavilhao, **aranha.WHAT}
 
 
 def build(info, G, main_pts, B, m, data=None, region=None, road=None, box=None):
@@ -538,8 +546,9 @@ def build(info, G, main_pts, B, m, data=None, region=None, road=None, box=None):
         P = detail.polygon(p); mid = P.centroid
         if box and not (box[0] < mid.x < box[2] and box[1] < mid.y < box[3]): continue
         places.cemetery(k, P, [q[0] for _, n, s, q in D if n == "node" and s.get("barrier") == "gate" and P.distance(shapely.Point(q[0])) < 4], [b for b, *_ in info if b.intersects(P)], road, np.random.default_rng(7))
+    k.barriers = grounds.build(k, D, road, info, box) if D else []
     B.flush(); print(f"landmarks: {', '.join(done)}; missing: {[f.__name__ for n, f in WHAT.items() if f.__name__ not in done]}")
-    return {"marks": sheet(), "mark_signs": img}
+    return {"marks": sheet(), "mark_signs": img}, k.barriers
 
 
 if __name__ == "__main__":
