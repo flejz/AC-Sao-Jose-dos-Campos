@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.spatial import cKDTree
 
-import detail, solids
+import detail, solids, survey
 
 GLASSY = 'mat("glass")'
 CAR = """
@@ -80,7 +80,10 @@ def furniture(kit, data, net, G, road, crossings):
         v = P - C[i]; v /= np.maximum(np.hypot(*v.T), 1e-6)[:, None]; e = shapely.distance(shapely.points(P), road.boundary); e = np.where(shapely.contains_xy(road, *P.T), -e, e); P = P + v * (off - e)[:, None]; P, ok = fits(road, P, v, half, deep); P, v = P[ok], v[ok]; count[name] = scatter(kit, script, P, v, G(*P.T) + .14, lod)
     at_ = lambda f: [p.mean(0) for _, k, t, p in D["osm"] if k == "node" and f(t)]
     put("bus shelters", SHELTER, at_(lambda t: t.get("highway") == "bus_stop" and t.get("operator") != "Maringá do vale" and t.get("local_ref") != "Terminal Urbano"), 1.3, 220, 14, 2.3, 1.2); put("phones", PHONE, at_(lambda t: t.get("amenity") == "telephone"), .7, 150)
-    put("newsstands", STAND, at_(lambda t: t.get("shop") in ("newsagent", "kiosk")) + [(-1202, -1712), (-1199, -1693), (-1192, -1652), (-1186, -1614)], 2.6, 250, 25, 1.9, 1.7)  # the last four: seen along Praça Afonso Pena
+    put("newsstands", STAND, at_(lambda t: t.get("shop") in ("newsagent", "kiosk")), 2.6, 250, 25, 1.9, 1.7)
+    for kind, script, old, key, size in (("kiosks", STAND, "teal", "roof", (2.6, 250, 25, 1.9, 1.7)), ("shelters", SHELTER, "green", "colour", (1.3, 220, 14, 2.3, 1.2))):
+        Q = survey.things(kind)
+        for c, body in sorted({(q[key], q.get("body", "cream")) for q in Q}): put(f"{c} {kind}" + (f", {body}" if body != "cream" else ""), script.replace('"cream"', f'"{body}"').replace(f'"{old}"', f'"{c}"'), [(q["x"], q["z"]) for q in Q if (q[key], q.get("body", "cream")) == (c, body)], *size)
     B = at_(lambda t: t.get("amenity") == "bench")
     if B: P = np.array(B); d, i = tree.query(P); v = P - C[i]; v /= np.maximum(np.hypot(*v.T), 1e-6)[:, None]; P, ok = fits(road, P, v, .85, .3); P, v = P[ok], v[ok]; count["benches"] = scatter(kit, BENCH, P, v, G(*P.T) + .14, 120)
     print("street furniture:", count)

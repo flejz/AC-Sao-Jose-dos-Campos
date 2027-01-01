@@ -26,7 +26,7 @@ FLAT = {"asphalt", "walk", "grass", "yard", "lot", "water", "court", "plaza", "b
 IDENTITY = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 # material: texture, ambient, diffuse, specular, alpha tested, drawn on top of the road
 MATERIALS = {"asphalt": ("asphalt", .32, .32, .06, 0, 0), "walk": ("walk", .3, .3, .03, 0, 0), "grass": ("grass", .3, .3, 0, 0, 0), "yard": ("yard", .3, .3, .02, 0, 0), "concrete": ("concrete", .3, .3, .04, 0, 0),
-             "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "plaza": ("walk", .3, .3, .02, 0, 0), "bike": ("red", .32, .32, .02, 0, 0), "kerb": ("concrete", .3, .3, .03, 0, 0), "zebra": ("white", .3, .28, .05, 0, 0), "ac": ("white", .3, .3, .05, 0, 0), "roadsigns": ("roadsigns", .34, .32, .1, 1, 0), "signbacks": ("metal", .3, .3, .1, 0, 0), "decals": ("decals", .3, .3, .02, 2, 1), "brickwork": ("red", .3, .3, .02, 0, 0), "steel": ("metal", .42, .42, .25, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
+             "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "plaza": ("walk", .3, .3, .02, 0, 0), "bike": ("red", .32, .32, .02, 0, 0), "kerb": ("concrete", .3, .3, .03, 0, 0), "zebra": ("white", .3, .28, .05, 0, 0), "ac": ("white", .3, .3, .05, 0, 0), "roadsigns": ("roadsigns", .34, .32, .1, 1, 0), "signbacks": ("metal", .3, .3, .1, 0, 0), "railing": ("railing", .3, .3, .05, 0, 0), "boards": ("boards", .34, .32, .1, 0, 0), "decals": ("decals", .3, .3, .02, 2, 1), "brickwork": ("red", .3, .3, .02, 0, 0), "steel": ("metal", .42, .42, .25, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
              "shed": ("shed", .32, .32, .05, 0, 0), "pole": ("pole", .3, .3, .02, 0, 0), "sign_pole": ("metal", .24, .24, .1, 0, 0), "black": ("black", .3, .3, .1, 0, 0), "paint": ("paint", .32, .32, .08, 0, 0), "red": ("red", .32, .32, .03, 0, 1),
              **{k: (k, .34, .32, .06, 0, 0) for k in ("walls", "towers", "shops", "names", "green")}, "fences": ("fences", .34, .32, .02, 1, 0), "cars": ("cars", .34, .34, .25, 1, 0), "wear": ("wear", .3, .3, .02, 2, 1), "arrows": ("arrows", .34, .34, .1, 2, 1), "wires": ("wires", .3, .3, 0, 2, 0),
              **{f"sig_{c}_{p}": (f"sig_{c}", .12, .1, .1, 0, 0) for c in "ryg" for p in "ab"}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b", "palm", "ipe")}, "trees": ("tree_a", .36, .3, 0, 1, 0), "spray": ("tree_a", .36, .3, 0, 1, 0), "bloom": ("ipe", .36, .3, 0, 1, 0), "frond": ("palm", .36, .3, 0, 1, 0), "bark": ("pole", .3, .3, .02, 0, 0)}
@@ -110,7 +110,7 @@ class Model:
 def polygons(net, turns, lanes):
     """Road area on the ground, footways beside city roads, and bridge outlines."""
     city, fast, deck = [], [], []
-    around = []
+    around, landing = [], []
     for c in net["chains"]:
         lay = layers(net, c)
         roads = [net["ways"][w]["road"] for w, _ in c["owner"]]
@@ -120,6 +120,7 @@ def polygons(net, turns, lanes):
             if i == len(key) or key[i] != key[a]:
                 g = LineString(c["xz"][a:i + 1]).buffer(key[a][1] / 2, cap_style="flat", join_style="round")
                 (deck if key[a][0] else fast if key[a][2] else city).append(g)
+                if key[a][0] > 0: landing += [shapely.Point(c["xz"][e]) for e, there in ((a, a and not key[a - 1][0]), (i, i < len(key) and not key[i][0])) if there]
                 if not key[a][0]:  # round the joint where the width changes or roads meet
                     for e in (a, i):
                         (fast if key[a][2] else city).append(shapely.Point(c["xz"][e]).buffer(key[a][1] / 2 - 0.05))
@@ -130,7 +131,11 @@ def polygons(net, turns, lanes):
             around.append(shapely.Point(net["pos"][k]).buffer(16))
     loops = [LineString(t[:, :2]).buffer(3.6) for t in turns]
     loops += [LineString(l["p"][:, :2]).buffer(l["road"]["lane"] / 2 + 0.4, cap_style="flat") for l in lanes if l.get("flared") and not l["road"]["layer"]]
-    road = shapely.union_all(city + fast + loops)
+    over = shapely.union_all(deck).buffer(.5)
+    loops += [LineString(l["p"][:, :2]).buffer(1.35, cap_style="flat").difference(over) for l in lanes if not l["connector"] and not l["road"]["layer"]]  # in sharp bends a lane swings wider than its street: no kerb under the wheels
+    near = [e.buffer(9).difference(shapely.union_all([g for g in city + fast if 1 < g.distance(e) < 12]).buffer(2.6)) for e in landing]  # but not the street that passes below
+    landed = shapely.union_all(deck).intersection(shapely.union_all(near))  # where a bridge meets the ground: asphalt, no kerb or grass across it
+    road = shapely.union_all(city + fast + loops + [landed])
     rounded = road.buffer(5).buffer(-5).intersection(shapely.union_all(around))  # corners get a kerb radius
     road = shapely.union_all([road, rounded]).buffer(0.02).simplify(0.05)
     road = shapely.union_all([p if p.area > 4 else Polygon() for p in shapely.get_parts(road)])
@@ -201,7 +206,18 @@ def areas(data):
     return out
 
 
+def drape(mat, shape, tris, tree, V, T, n, m, up=.02):
+    """Lay a strip of another material on the ground, cut exactly to its outline: for things narrower than the triangles of the ground."""
+    i = tree.query(shape, "intersects"); cut = shapely.intersection(tris[i], shape); part, own = shapely.get_parts(cut, return_index=True); ok = (shapely.get_type_id(part) == 3) & (shapely.area(part) > 1e-3); part, own = part[ok], i[own[ok]]
+    if not len(part): return
+    three, k = shapely.get_parts(shapely.constrained_delaunay_triangles(part), return_index=True); own = np.repeat(own[k], 3); q = shapely.get_coordinates(three).reshape(-1, 4, 2)[:, :3].reshape(-1, 2)
+    a, b, c = (V[T[own, j]] for j in range(3)); e, f, r = (b - a)[:, [0, 2]], (c - a)[:, [0, 2]], q - a[:, [0, 2]]; w = e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]; u, v = (r[:, 0] * f[:, 1] - r[:, 1] * f[:, 0]) / w, (e[:, 0] * r[:, 1] - e[:, 1] * r[:, 0]) / w
+    y = a[:, 1] + u * (b - a)[:, 1] + v * (c - a)[:, 1]; t = np.arange(len(q)).reshape(-1, 3); p = q.reshape(-1, 3, 2); turned = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]) > 0; t[turned] = t[turned][:, ::-1]
+    m.add((mat, "VIS", 1, 500), np.c_[q[:, 0], y + up, q[:, 1]], n[T[own, 0]], q / 6, t)
+
+
 def ground_mesh(net, G, road, walk, turns, m, box, built, special):
+    strips = [("bike", p) for k, p in special if k == 9] + [("grass", shapely.Polygon(o["within"]).intersection(road.buffer(o["width"]))) for o in survey.things("verges")]; special = [q for q in special if q[0] != 9]
     decks, tunnels = list(spans(net, False)), list(spans(net, True))
     rims = [LineString(p).buffer(h + e, cap_style="flat") for runs, e in ((decks, 1.0), (tunnels, 0.3)) for p, _, h in runs]
     edge = thin(np.vstack([ring_points(road, 2.5), ring_points(walk, 5.0)] + [ring_points(r, 2.5) for r in rims]), 0.25)
@@ -253,6 +269,8 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     up = V + np.c_[np.zeros(len(P)), lift, np.zeros(len(P))]
     m.add(("asphalt", "1ROAD", 1, 0), V, n, P / 5, T[kind == 0])
     m.add(("walk", "1CALCADA", 1, 0), up, n, P / 3, T[kind == 1])
+    ok = (kind > 0) & (kind != 3); tris = shapely.polygons(P[T[ok]]); tree_ = shapely.STRtree(tris)
+    for mat, p in strips: drape(mat, p.difference(road), tris, tree_, up, T[ok], n, m)
     reach = near_edge.query(mid)[0] < 45  # land farther than this from a road is only looked at, which spares the physics engine
     for k, mat, surface in ((2, "grass", "1GRASS"), (4, "yard", "1CALCADA"), (5, "lot", "1CALCADA"), (6, "water", "1GRASS"), (7, "court", "1CALCADA"), (8, "plaza", "1CALCADA"), (9, "bike", "1CALCADA")):
         for pre, part in ((surface, reach), ("VIS", ~reach)): m.add((mat, pre, 1, 900 if k == 4 else FAR), up, n, P / 6, T[(kind == k) & part])

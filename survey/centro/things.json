@@ -1,0 +1,33 @@
+{
+ "boxes": [
+  {"x": -1199.6, "z": -1744.5, "heading": 350, "width": 10.5, "length": 8, "_photo": "341232454581842", "_note": "keep-clear box at the corner of Rua Doutor Rubião Júnior; size judged from the picture"}
+ ],
+ "boards": [
+  {"x": -1187.5, "z": -1708, "reach": 4.2, "bottom": 5.3, "width": 3.2, "rows": [{"back": "#4f2a2c", "lines": ["Centro Informações", "Turísticas"]}, {"back": "#4f2a2c", "lines": ["Espaço Cultural", "Mário Covas"]}], "_photo": "650822736178272"},
+  {"x": -1202.5, "z": -1706, "reach": 2.9, "bottom": 5.3, "width": 2.9, "rows": [{"back": "#1d3f86", "arrow": ">", "lines": ["Shop. Centro", "Cemitério"]}, {"back": "#17604a", "arrow": "^", "lines": ["V. Maria", "Zona Norte"]}], "_photo": "650822736178272"},
+  {"x": -1346, "z": -2119, "heading": 172, "side": "left", "reach": 3.0, "bottom": 5.2, "width": 2.9, "rows": [{"back": "#0f6a45", "arrow": "<", "lines": ["Mte. Castelo", "Zona Leste", "RETORNO"]}], "_photo": "1021180685482156"},
+  {"x": -1361, "z": -2121, "reach": 3.2, "bottom": 5.0, "width": 2.6, "rows": [{"back": "#f0f0ec", "ink": "#202022", "lines": ["2ª a 6ª  6 - 20 h", "Sábado  7 - 16 h", "EXCLUSIVA"]}], "_photo": "1021180685482156", "_note": "bus lane; the small red ring with a bus on it is left out"},
+  {"x": -1353, "z": -2064, "reach": 3.2, "bottom": 5.2, "width": 2.9, "rows": [{"back": "#0f6a45", "arrow": "^", "lines": ["Zona Sul", "Dutra", "Zona Oeste"]}], "_photo": "1471425337090883"}
+ ],
+ "kiosks": [
+  {"x": -1199, "z": -1693, "roof": "red", "_photo": "1039724589908991"},
+  {"x": -1202, "z": -1712, "roof": "green", "_photo": "650822736178272"},
+  {"x": -1192, "z": -1652, "roof": "green", "body": "teal", "_photo": "436396694928549"},
+  {"x": -1186, "z": -1614, "roof": "teal", "_note": "seen along the square, colour not checked"},
+  {"x": -1210, "z": -1762, "roof": "red", "_photo": "1811082615743606"}
+ ],
+ "shelters": [
+  {"x": -1203, "z": -1719, "colour": "red", "_photo": "522205352854535"}
+ ],
+ "verges": [
+  {"within": [[-1344.5, -2044], [-1354.4, -2101], [-1359, -2138], [-1380, -2138], [-1372, -2044]], "width": 1.4, "_photo": "358378170443876"},
+  {"within": [[-1336, -1976], [-1343, -2034], [-1365, -2034], [-1350, -1976]], "width": 1.4, "_photo": "946911783723625"}
+ ],
+ "rails": [
+  {"line": [[-1346.8, -1970], [-1357.8, -2031.5], [-1368.5, -2091]], "_photo": "1198953081515139", "_note": "along the valley side of the mapped deck"}
+ ],
+ "planters": [
+  {"x": -1357.5, "z": -2083, "heading": 80, "colour": "lime", "_photo": "892305789303454", "_note": "place judged from the picture"},
+  {"x": -1364.5, "z": -2112, "heading": 80, "colour": "teal", "_photo": "1021180685482156", "_note": "place judged from the picture"}
+ ]
+}

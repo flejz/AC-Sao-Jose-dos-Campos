@@ -12,7 +12,7 @@ from facades import font, png, sign_sheet, window, worn, write
 
 N, C = 8, 256  # cells per side of the painted sheet, pixels per cell
 COLOURS = dict(white=(238, 238, 234), cream=(240, 226, 190), ochre=(228, 178, 98), peach=(222, 176, 140), blue=(24, 112, 200), navy=(34, 60, 92), dark=(48, 48, 50), red=(200, 34, 40), grey=(176, 178, 180), lightblue=(176, 204, 226), slate=(70, 84, 128), yellow=(238, 204, 110),
-               orange=(226, 120, 40), green=(34, 92, 66), steel=(200, 204, 208), brick=(150, 84, 62), stone=(206, 190, 160), glass=(40, 58, 74), clay=(178, 92, 60), gold=(250, 206, 40), apricot=(218, 152, 96), paleblue=(186, 210, 232), teal=(70, 160, 158), lime=(120, 200, 60), mint=(176, 208, 156))
+               orange=(226, 120, 40), green=(34, 92, 66), steel=(200, 204, 208), brick=(150, 84, 62), stone=(206, 190, 160), glass=(40, 58, 74), clay=(178, 92, 60), gold=(250, 206, 40), apricot=(218, 152, 96), paleblue=(186, 210, 232), teal=(70, 160, 158), lime=(120, 200, 60), mint=(176, 208, 156), timber=(126, 92, 54))
 CELLS = {k: i for i, k in enumerate(("tower_stripe", "tower_glass", "deck", "arch", "gate", "church", "door", "city_hall", "hotel", "bands", "mall_glass", "round", "office", "shopfront", "belfry", "ward", "mural", "facets"))}
 ORDER = list(COLOURS)
 
@@ -509,7 +509,21 @@ def caixa_dagua(k, P):
     k.cone(c, 3.6, 3.1, y0 - .6, y + 20, "grey", 24); k.cone(c, 3.1, r * .72, y + 20, y + 24, "grey", 32); k.cone(c, r * .72, r, y + 24, y + 27, "grey", 32); k.tube(c, r, y + 27, y + 28.2, "grey", sides=32); k.dome(c, r, y + 28.2, 1.6, "grey")
 
 
-WHAT = {658818434: caixa_dagua, 923857193: presbiteriana, 660796997: igreja_listrada, 658959864: ues, 754032847: terminal, 478141203: biblioteca, 217690611: igreja_crista, 265355733: sao_benedito, 217481072: mural, 238085157: mario_covas, 217478039: vale_sul, 217479895: colinas, 338552105: green_tower, 338552107: tulip, 218661752: centervale, 642606579: flor_do_ype, 255230496: matriz, 255230494: mercado, 238081362: city_hall, 217497122: hospital, 487981079: dimas, 217889410: camara, 316616326: pavilhao}
+def quiosque(k, P):
+    """Kiosk on the edge of the Banhado: white counter under grey shutters, a crown of dark timber with cut corners, and a tall tower of white stone at the end next to its neighbour."""
+    y0, y = k.base(P); r = shapely.get_coordinates(P.minimum_rotated_rectangle.exterior)[:4]; r = np.roll(r, -1, 0) if np.hypot(*(r[1] - r[0])) < np.hypot(*(r[2] - r[1])) else r; c = r.mean(0); d = (r[1] - r[0]) / 2; near = np.array([-1359.5, -2050.3]); d = d if np.hypot(*(c + d - near)) < np.hypot(*(c - d - near)) else -d; l = np.hypot(*d); d /= l
+    s = np.array([-d[1], d[0]]); w = np.hypot(*(r[2] - r[1])) / 2; box_ = lambda a, b, h: shapely.Polygon([c + d * i + s * j for i, j in ((a, -h), (b, -h), (b, h), (a, h))]); crown = box_(-l, l - 1.6, w).buffer(-.9, join_style="mitre").buffer(.9, join_style="bevel"); body = crown.buffer(-.55)
+    k.plain(body, y0, y + 1.1, "white", False, True); k.lid(body.buffer(.12), y + 1.12, "grey"); k.plain(body.buffer(-.15), y + 1.1, y + 2.5, "steel", False)
+    for h in np.arange(1.2, 2.45, .14): k.plain(body.buffer(-.12), y + h, y + h + .05, "grey", False)
+    k.plain(crown, y + 2.5, y + 3.5, "timber", "grey"); k.plain(box_(l - 1.7, l, w * .8), y0, y + 4.5, "white", "grey", True)
+
+
+def quiosque_fundos(k, P):
+    """The plain white block behind a kiosk."""
+    y0, y = k.base(P); k.plain(P, y0, y + 3.9, "white", "grey", True)
+
+
+WHAT = {1226916882: quiosque, 1623534405: quiosque, 2562217254: quiosque, 4191765401: quiosque_fundos, 658818434: caixa_dagua, 923857193: presbiteriana, 660796997: igreja_listrada, 658959864: ues, 754032847: terminal, 478141203: biblioteca, 217690611: igreja_crista, 265355733: sao_benedito, 217481072: mural, 238085157: mario_covas, 217478039: vale_sul, 217479895: colinas, 338552105: green_tower, 338552107: tulip, 218661752: centervale, 642606579: flor_do_ype, 255230496: matriz, 255230494: mercado, 238081362: city_hall, 217497122: hospital, 487981079: dimas, 217889410: camara, 316616326: pavilhao}
 
 
 def build(info, G, main_pts, B, m):

@@ -264,7 +264,7 @@ def make():
     from textures import tree
     f, w, a, i, p = fences(), wear(), arrows(), wires(), palm()
     return {"walls.png": png(np.asarray(walls(), float)), "towers.png": png(np.asarray(towers(), float)), "shops.png": png(np.asarray(shops(), float)), "fences.png": png(f[..., :3].astype(float), f[..., 3]), "wear.png": png(w[..., :3], w[..., 3]), "arrows.png": png(a[..., :3], a[..., 3]),
-            "wires.png": png(i[..., :3], i[..., 3]), "palm.png": png(p[..., :3].astype(float), p[..., 3]), "ipe.png": tree(23, tint=(196, 92, 142)), "black.png": png(np.full((16, 16, 3), 26.0)), "pole.png": png(np.array([168, 164, 154.])[None, None] + noise(128, [(1, 6), (12, 5)], 91)[..., None]),
+            "wires.png": png(i[..., :3], i[..., 3]), "palm.png": png(p[..., :3].astype(float), p[..., 3]), "ipe.png": tree(23, tint=(196, 92, 142)), "railing.png": png(np.full((16, 16, 3), (30., 74, 58))), "black.png": png(np.full((16, 16, 3), 26.0)), "pole.png": png(np.array([168, 164, 154.])[None, None] + noise(128, [(1, 6), (12, 5)], 91)[..., None]),
             "red.png": png(np.array([150, 62, 50.])[None, None] + noise(128, [(1, 7), (14, 9)], 92)[..., None]), "sig_r.png": png(lens((235, 40, 30))), "sig_y.png": png(lens((245, 180, 30))), "sig_g.png": png(lens((40, 225, 140))), "paint.png": png(np.full((16, 16, 3), 238.0))}
 
 

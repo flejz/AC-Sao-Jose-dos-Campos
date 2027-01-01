@@ -23,6 +23,12 @@ def facts(kind):
     return out
 
 
+def things(kind):
+    """Single objects placed by hand from photos: boxes (keep clear), boards (over the street), kiosks, shelters, verges (grass along the kerb), rails, planters. survey/AREA/things.json."""
+    out = [q for f in sorted(HERE.glob("*/things.json")) for q in json.loads(f.read_text(encoding="utf8")).get(kind, [])]
+    assert all(q.get("_photo") or q.get("_note") for q in out), f"{kind}: say where each one comes from"; return out
+
+
 def apply(tags, fact):
     new = {**tags, **{k: v for k, v in (fact or {}).items() if k[0] != "_"}}
     return {k: v for k, v in new.items() if v is not None}

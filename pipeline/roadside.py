@@ -7,7 +7,7 @@ import shapely
 from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
-import detail, props
+import detail, props, survey
 from buildings import Batch, from_box
 from facades import font
 from lanes import length
@@ -59,6 +59,21 @@ def decal_sheet():
     return img
 
 
+def board_sheet():
+    """The boards over the street, 512 x 256 each: coloured rows with two lines of words and perhaps an arrow."""
+    Q = survey.things("boards"); img = Image.new("RGB", (1024, 256 * max(1, (len(Q) + 1) // 2)), (60, 60, 60)); d = ImageDraw.Draw(img)
+    for k, q in enumerate(Q):
+        x, y, h = k % 2 * 512, k // 2 * 256, 256 // len(q["rows"])
+        for i, r in enumerate(q["rows"]):
+            d.rectangle((x, y + i * h, x + 511, y + i * h + h - 1), fill=r["back"], outline=r.get("ink", WHITE), width=5); ink = r.get("ink", WHITE); step = (h - 20) / len(r["lines"]); way = r.get("arrow")
+            if way: arrow(d, (x + (446 if way == ">" else 66), y + i * h + h / 2), 50, way, ink)
+            for j, text in enumerate(r["lines"]):
+                s = 46; room = 490 - (110 if way else 0)
+                while d.textlength(text, font(s)) > room: s -= 2
+                d.text((x + (116 if way and way != ">" else 18), y + i * h + 8 + step * (j + .5)), text, ink, font(s), anchor="lm")
+    return img
+
+
 FOUNTAIN = """
 basin = cyl(5.5, .7, segs=40) | cut(cyl(5.1, .6, segs=40), at=(0, 0, .3)) | move(0, 0, .35) | mat("stone")
 rim = torus(5.3, .14, segs=40, rings=8) | move(0, 0, .72) | mat("cream")
@@ -72,6 +87,7 @@ base = box(1.8, 1.8, 1.5, at=(0, 0, 1.35)) | mat("stone")
 shaft = loft([(2.1, [(-.6,-.6),(.6,-.6),(.6,.6),(-.6,.6)]), (9.4, [(-.36,-.36),(.36,-.36),(.36,.36),(-.36,.36)]), (10.2, [(-.02,-.02),(.02,-.02),(.02,.02),(-.02,.02)])]) | mat("stone")
 plate = box(.9, .06, .7, at=(0, -.92, 1.4)) | mat("dark")
 """
+PLANTER = 'low = box(2.0, 1.1, .35, at=(-1.5, 0, .17)) | add(box(2.4, 1.1, .6, at=(.7, 0, .3))) | mat("COLOUR")\nplants = box(1.7, .8, .2, at=(-1.5, 0, .4)) | add(box(2.1, .8, .2, at=(.7, 0, .65))) | mat("green")'
 BUST = 'base = box(.7, .7, 1.6, at=(0, 0, .8)) | mat("stone")\nhead = sphere(.19, segs=14, rings=10) | move(0, 0, 2.15) | add(revolve([(0, 0), (.32, 0), (.34, .2), (.12, .4), (0, .42)], segs=14) | move(0, 0, 1.6)) | mat("dark")'
 GLOBES = 'post = cyl(.06, 4.2, segs=8) | move(0, 0, 2.1) | add(cyl(.14, .5, segs=8) | move(0, 0, .25)) | add(box(1.3, .06, .06, at=(0, 0, 3.95))) | mat("dark")\nball = [sphere(.2, segs=12, rings=8) | move(p, 0, 4.2) for p in [-.6, .6]] | mat("white")'
 CABINET = 'box1 = box(.7, .42, 1.35, at=(0, 0, .72)) | mat("grey")\nline = box(.02, .44, 1.2, at=(0, 0, .74)) | mat("dark")\nfoot = box(.8, .5, .1, at=(0, 0, .05)) | mat("stone")'
@@ -132,6 +148,31 @@ def build(kit, L, data, net, G, road, m):
     for i in range(len(q)):
         f = np.linspace(0, np.pi / 2, 6); b = q[i] - r[i] * (1.4 * (1 - np.cos(f)))[:, None]; pipe(B, ("steel", "VIS", 1, 300), np.vstack([[q[i][0], y[i] - .3, q[i][1]], np.c_[b[:, 0], y[i] + 4.6 + 1.3 * np.sin(f), b[:, 1]], [q[i][0] - r[i][0] * 2.4, y[i] + 5.95, q[i][1] - r[i][1] * 2.4]]), .06); from_box(B, q[i] - r[i] * 2.4, d[i], .22, .08, y[i] + 5.7, y[i] + 5.9, 250, "ac")
     count["cameras"] = len(q)
+    Q = survey.things("boards")
+    for k, o in enumerate(Q):  # on an arm from the kerb, towards the drivers
+        q, d, r, y = beside(np.array([[o["x"], o["z"]]], float), .5)
+        if not len(q): continue
+        q, d, r, y = q[0], d[0], r[0], y[0]; f = np.linspace(0, np.pi / 2, 7)
+        if "heading" in o: t = np.radians(o["heading"]); d = np.array([np.sin(t), -np.cos(t)]); r = np.array([-d[1], d[0]]) * (1 if o.get("side") != "left" else -1)  # where its drivers are going: needed on a median, between two directions
+        top = o["bottom"] + .9; a = q - r * (1.6 * (1 - np.cos(f)))[:, None]; out_ = q - r * o["reach"]; c = out_ - d * .09; w, h = o["width"], o["width"] / 2; rows = max(1, (len(Q) + 1) // 2); u, v = k % 2 / 2, k // 2 / rows
+        pipe(B, ("steel", "VIS", 1, 400), np.vstack([[q[0], y - .3, q[1]], np.c_[a[:, 0], y + top - 1.3 + 1.3 * np.sin(f), a[:, 1]], [out_[0] - r[0] * w * .3, y + top, out_[1] - r[1] * w * .3]]), .085)
+        side = np.array([-d[1], d[0]]); face(B, ("boards", "VIS", 1, 400), c, y + o["bottom"], y + o["bottom"] + h, side, w / 2, d, (u + .002, v + .002 / rows, u + .498, v + (1 - .004) / rows), 0, False); face(B, ("signbacks", "VIS", 1, 400), c + d * .03, y + o["bottom"], y + o["bottom"] + h, -side, w / 2, -d, (0, 0, 1, 1), 0, False)
+    count["boards"] = len(Q)
+    for o in survey.things("boxes"):  # yellow lines: a frame, and two sets of slanted ones
+        t = np.radians(o["heading"]); d = np.array([np.sin(t), -np.cos(t)]); r = np.array([-d[1], d[0]]); w, l = o["width"] / 2, o["length"] / 2; C = np.array([o["x"], o["z"]]); frame = shapely.box(-w, -l, w, l); edge_ = shapely.get_coordinates(frame.exterior); lines = [shapely.LineString(s) for s in zip(edge_[:-1], edge_[1:])]
+        for e in np.arange(-w - l, w + l, 1.9): lines += [shapely.LineString([(e - l, -l), (e + l, l)]), shapely.LineString([(e + l, -l), (e - l, l)])]
+        for s in lines:
+            s = s.intersection(frame)
+            if s.length < .3 or s.geom_type != "LineString": continue
+            p = shapely.get_coordinates(s.segmentize(1.2)); p, e = p[:-1], np.diff(p, axis=0); n = np.hypot(*e.T); ok = n > .01; p, e, n = p[ok], e[ok], n[ok]; W = lambda v: v[:, :1] * r + v[:, 1:] * d; q = C + W(p); a = W(e / n[:, None]); b = np.c_[-a[:, 1], a[:, 0]] * .07; c4 = [q - b, q + b, q + a * n[:, None] + b, q + a * n[:, None] - b]
+            B.add(("marks", "VIS", 1, 250), *(np.c_[c[:, 0], G(*c.T) + .022, c[:, 1]] for c in c4), [np.tile(kit.colour("gold"), (len(q), 1))] * 4, np.tile([0, 1.0, 0], (len(q), 1)))
+    count["boxes"] = len(survey.things("boxes"))
+    for o in survey.things("rails"):  # green posts, a handrail and thin bars
+        p = shapely.get_coordinates(shapely.LineString(o["line"]).segmentize(2.0)); y = G(*p.T) + .14; a = np.diff(p, axis=0); a /= np.hypot(*a.T)[:, None]; a = np.vstack([a, a[-1]])
+        for q, d, h in zip(p, a, y): from_box(B, q, d, .035, .035, h - .3, h + 1.12, 250, "railing")
+        for h, r in ((1.12, .03), (.85, .012), (.6, .012), (.35, .012), (.12, .012)): pipe(B, ("railing", "VIS", 1, 300 if h > 1 else 150), np.c_[p[:, 0], y + h, p[:, 1]], r, 4)
+    for o in survey.things("planters"):
+        t = np.radians(o["heading"]); d = np.array([[np.sin(t), -np.cos(t)]]); q = np.array([[o["x"], o["z"]]], float); props.scatter(kit, PLANTER.replace("COLOUR", o["colour"]), q, d, G(*q.T) + .1, 250)
     at_ = lambda f: np.array([p.mean(0) for _, k, t, p in D["osm"] if f(t)]).reshape(-1, 2); north = lambda q: np.tile([0., 1.], (len(q), 1)); put = lambda s, q, lod: props.scatter(kit, s, q, north(q), G(*q.T) + .1, lod) if len(q) else 0
     q = at_(lambda t: t.get("amenity") == "fountain"); room = shapely.distance(shapely.points(q), road) if len(q) else q; count["fountains"] = put(FOUNTAIN, q[room > 7.5], 400) if len(q) else 0; count["obelisks"] = put(OBELISK, at_(lambda t: t.get("historic") == "monument"), 500); count["busts"] = put(BUST, at_(lambda t: t.get("artwork_type") in ("statue", "bust")), 200)
     if area == "centro": q = np.array([[-1201., -1549.]]); props.scatter(kit, LETTERS, q, np.array([[-.95, .31]]), G(*q.T) + .1, 400)
@@ -146,7 +187,7 @@ def build(kit, L, data, net, G, road, m):
             for i in np.flatnonzero(keep): from_box(B, (s[i] + e[i]) / 2, v[i] / l[i], l[i] / 2 + .02, .13, y[i] - .3, y[i] + .52, 250, "brickwork"); walls += 1
             h = shapely.get_coordinates(a.buffer(-3).exterior.segmentize(20)) if a.buffer(-3).geom_type == "Polygon" and not a.buffer(-3).is_empty else np.zeros((0, 2)); h = h[:-1:1] if len(h) else h; h = h[detail.spread(h, 16)] if len(h) else h; lamps += put(GLOBES, h, 250) if len(h) else 0
     count["garden walls"], count["garden lamps"] = walls, lamps
-    B.flush(); print("roadside:", count); return {"roadsigns": sign_sheet(), "decals": decal_sheet()}
+    B.flush(); print("roadside:", count); return {"roadsigns": sign_sheet(), "decals": decal_sheet(), "boards": board_sheet()}
 
 
 if __name__ == "__main__":
