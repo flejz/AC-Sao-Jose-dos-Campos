@@ -8442,5 +8442,209 @@
   "facade:trim": "#dcd6c2",
   "shop:front": "none",
   "_photo": "1376947809431796"
+ },
+ "686991171": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dcdad5",
+  "shop:front": "none",
+  "_photo": "533171881355091",
+  "_note": "white block with grey grid windows behind the car park"
+ },
+ "689366902": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b5482f",
+  "shop:front": "none",
+  "_photo": "527950745310526",
+  "_note": "red tiled house behind plants"
+ },
+ "689366904": {
+  "building:levels": "1",
+  "facade": "glass",
+  "building:colour": "#8a8b84",
+  "shop:front": "glass",
+  "_photo": "2171563136334432",
+  "_note": "low tiled house, white posts"
+ },
+ "1744818329": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4e0d6",
+  "shop:front": "none",
+  "_photo": "1087053051866745",
+  "_note": "white gabled tiled house behind a grey gate",
+  "_at": [
+   -2758.7,
+   -575.2
+  ]
+ },
+ "2611126743": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c0703e",
+  "shop:front": "none",
+  "_photo": "1164595817650859",
+  "_note": "only its orange-brown garden wall is clear",
+  "_at": [
+   -2745.1,
+   -584.1
+  ]
+ },
+ "691108468": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8cfc0",
+  "shop:front": "none",
+  "_photo": "291387396397590"
+ },
+ "691108452": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d6d0c4",
+  "shop:front": "none",
+  "_photo": "320906803429670",
+  "_note": "mostly behind a wall"
+ },
+ "691108450": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e6e4de",
+  "shop:front": "none",
+  "_photo": "502430798075580",
+  "_note": "white carport on posts"
+ },
+ "686509632": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e8e2d4",
+  "shop:front": "none",
+  "_photo": "2123570034474328",
+  "_note": "white wall, tiled roof behind"
+ },
+ "686874565": {
+  "building:levels": "1",
+  "facade": "glass",
+  "building:colour": "#4a4a4c",
+  "shop:front": "glass",
+  "_photo": "987118278883297"
+ },
+ "686874572": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e6e2da",
+  "shop:front": "none",
+  "_photo": "384370400164655",
+  "_note": "tiled house behind a turquoise wall"
+ },
+ "686874573": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e8e6e0",
+  "shop:front": "none",
+  "_photo": "217073440584849",
+  "_note": "mostly behind trees"
+ },
+ "686874582": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e2d8bc",
+  "shop:front": "none",
+  "_photo": "217073440584849"
+ },
+ "686874585": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#c8683c",
+  "shop:front": "none",
+  "_photo": "384370400164655"
+ },
+ "691431684": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e4e4e0",
+  "shop:front": "none",
+  "_photo": "486977479504870",
+  "_note": "Edo Zushi 421 by the place list; no sign read on this building"
+ },
+ "691431687": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c9764a",
+  "shop:front": "none",
+  "_photo": "119129820587125"
+ },
+ "691431688": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e0c070",
+  "shop:front": "none",
+  "_photo": "4974740759312863"
+ },
+ "691431689": {
+  "building:levels": "1",
+  "facade": "glass",
+  "building:colour": "#d8d5cc",
+  "shop:front": "glass",
+  "_photo": "111300254826483"
+ },
+ "691431691": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e2e0da",
+  "shop:front": "none",
+  "_photo": "4850618105058193",
+  "_note": "behind a green hoarding"
+ },
+ "691431696": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e8d9c0",
+  "shop:front": "none",
+  "_photo": "492735325896002"
+ },
+ "691431694": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8a870",
+  "shop:front": "none",
+  "_photo": "113446451150190"
+ },
+ "691427846": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c98a5a",
+  "shop:front": "none",
+  "_photo": "505154937802809"
+ },
+ "691427841": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8a8886",
+  "shop:front": "none",
+  "_photo": "711592343335681"
+ },
+ "691427836": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ecebe6",
+  "shop:front": "none",
+  "_photo": "259968186304893",
+  "_note": "white house behind a yellow wall, water tanks on the roof"
+ },
+ "691235498": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e2b48e",
+  "shop:front": "none",
+  "_photo": "658629265190025"
+ },
+ "691235495": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e0d8c4",
+  "shop:front": "none",
+  "_photo": "4785746584868075",
+  "_note": "only its garden wall is clear"
  }
 }
