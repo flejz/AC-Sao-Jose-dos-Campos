@@ -23,7 +23,7 @@ Windows, Python 3.11, [Blender](https://www.blender.org) 5.3, Git Bash, and abou
 
 Our own traffic: `bash tools/traffic.sh centro build`, then `bash tools/traffic.sh centro install`. It appears in the game as a separate mode.
 
-The setup was written down from a working computer and has not been tried on a second one yet. If a step fails, please open an issue with the output.
+These steps were run from a fresh clone into an empty folder on 1 January 2027 and all passed, in about half an hour. That was on the computer the map is made on, with Blender, Sculta and the game already installed; a second computer has not been tried yet. If a step fails, please open an issue with the output.
 
 ## How to do each job
 
