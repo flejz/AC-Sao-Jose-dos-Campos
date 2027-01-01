@@ -14,11 +14,13 @@ from scipy.spatial import cKDTree
 ROOT = Path(__file__).resolve().parent.parent; WORK = Path(os.environ.get("SJC_WORK", "D:/ac-sjc")); DRAFTS = WORK / "drafts"  # one JSON file of fronts per street
 sys.path[:0]=[str(ROOT/'pipeline'),str(ROOT/'tools')]
 import photos,detail,surface,buildings; from collections import Counter; from photos import TILT,fetch,near
-area,name,tag=sys.argv[1:4]; step=float(sys.argv[4]) if len(sys.argv)>4 else 12; part=int(sys.argv[5]) if len(sys.argv)>5 else 0
+area,name,tag=sys.argv[1:4]; step=float(sys.argv[4]) if len(sys.argv)>4 else 12; part=int(sys.argv[5]) if len(sys.argv)>5 else 0; piece=f'{part}_' if part else ''
 net=pickle.load(open(WORK/'build'/area/'heights.pkl','rb')); surface.settle(net); Gd=surface.Ground(net); D=detail.load(str(WORK/'data'),area)['osm']+detail.traced(WORK/'data')
 facts=json.load(open(ROOT/'survey'/area/'buildings.json',encoding='utf8')); done=json.load(open(ROOT/'survey'/area/'fronts.json',encoding='utf8'))
 names=DRAFTS/'names.json'; near_=json.loads(names.read_text(encoding='utf8')) if names.exists() else {}
 C=np.vstack([c['xz'] for c in net['chains']]); T=np.vstack([np.gradient(c['xz'],axis=0) for c in net['chains']]); T/=np.maximum(np.hypot(*T.T),1e-9)[:,None]; street=cKDTree(C)
+known={t['name'] for i,k,t,p in D if k=='way' and t.get('highway') and t.get('name')}
+if name not in known: import difflib; raise SystemExit(f'no street {name!r} on the map; near names: {difflib.get_close_matches(name,known,6,.5)}')
 line=shapely.line_merge(shapely.union_all([shapely.LineString(p) for i,k,t,p in D if k=='way' and t.get('highway') and t.get('name')==name])); parts=sorted(shapely.get_parts(line),key=lambda l:-l.length); line=parts[part]; print(name,'pieces, longest first:',[round(l.length) for l in parts],f'; this is number {part}, run again with the next number for the others')
 if line.coords[0][0]>line.coords[-1][0]: line=line.reverse()
 REACH=34; road=pickle.load(open(WORK/'build'/area/'scene.pkl','rb'))['road']; shapely.prepare(road)  # shops behind a forecourt stand up to 30 m back
@@ -67,4 +69,4 @@ for n in range(0,len(pick),4):
             for u,v in ((0,2),(1,3)): d.line((*q[u],*q[v]),fill='yellow',width=2)
             if abs(q[0][0]-q[1][0])>14: d.text((q[4][0]-18,q[4][1]-20),str(b)[-4:],fill='yellow',font=F,stroke_width=2,stroke_fill='black')
         d.text((4,4),f"{i['id']} {time.strftime('%Y-%m',time.gmtime(i['captured_at']/1000))} s={i['s']:.0f} { {True:'forward',False:'back',None:'sideways'}[i['fw']]}",fill='cyan',font=F,stroke_width=2,stroke_fill='black'); O.paste(m,(j%2*W,j//2*H))
-    p=f'{WORK}/photos/strip_{tag}_{f'{part}_' if part else ''}{n//4}.jpg'; O.save(p,quality=88); print(p)
+    p=f'{WORK}/photos/strip_{tag}_{piece}{n//4}.jpg'; O.save(p,quality=88); print(p)
