@@ -53,6 +53,7 @@ def signals():
         name = "MOB_SEM_A_VD" if k == "g_a" else f"SJC_SEM_{k.upper()}"  # the traffic mode reads this one to keep its own clock in step
         out.append(f"[CONDITION_...]\nNAME = {name}\nINPUT = 'TIME_SMOOTH - floor(TIME_SMOOTH / 90) * 90'\nLUT = {lut}\n")
         out.append(f"[MATERIAL_ADJUSTMENT_...]\nMATERIALS = sig_{k}\nKEY_0 = ksEmissive\nVALUE_0 = 1, 1, 1, 8\nVALUE_0_OFF = 0, 0, 0\nCONDITION = {name}\n")
+    out.append("[CONDITION_...]\nNAME = SJC_CLOCK\nINPUT = 'TIME_SMOOTH - floor(TIME_SMOOTH / 90) * 90'\nLUT = (|0=0|90=1|)\n")  # our own traffic (traffic/mode.lua) reads the time from this one
     return out
 
 
