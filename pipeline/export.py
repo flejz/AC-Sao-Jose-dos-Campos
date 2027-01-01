@@ -1,7 +1,7 @@
 """Assemble the installable folder: the track, plus the traffic mode patched to run on it.
 
-The traffic mode comes from the São Paulo release (its own licence terms apply), so it is copied from a local download
-and never stored in this repository.
+The São Paulo release brings a traffic mode of its own (its own licence terms apply), so it is copied from a local download
+and never stored in this repository. Without that download only the track is made; our own traffic comes from share.py.
 
 Usage: python pipeline/export.py D:/ac-sjc/build/slice D:/ac-sjc/ref/sp D:/ac-sjc/build/slice/dist
 """
@@ -172,6 +172,6 @@ if __name__ == "__main__":
     build, sp, dist = map(Path, sys.argv[1:4])
     TRACK, MODE, NAME, MODE_NAME = VARIANTS[build.name]
     L = track(build, dist)
-    n = mode(build, sp, dist, L)
+    n = mode(build, sp, dist, L) if (sp / "extension/lua/new-modes/sp_transito_livre").exists() else 0
     size = sum(f.stat().st_size for f in dist.rglob("*") if f.is_file())
     print(f"{dist}: {size / 1e6:.0f} MB, {n} starting points")

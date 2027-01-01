@@ -8,7 +8,8 @@ open() { powershell -NoProfile -c "if(Get-Process acs -EA SilentlyContinue){exit
 run() { pwsh -NoProfile -File "$REPO/tools/game.ps1" -Track $TRACK -Mode $MODE -Game $GAME "$@"; }
 case $2 in
 install) open && { echo "FAILED: the game is open"; exit 1; }
-  [ -f "$DIST/content/tracks/$TRACK/models.ini" ] && [ -f "$DIST/extension/lua/new-modes/$MODE/mode.lua" ] || { echo "FAILED: no complete build in $DIST"; exit 1; }
+  [ -f "$DIST/content/tracks/$TRACK/models.ini" ] || { echo "FAILED: no complete build in $DIST"; exit 1; }
+  [ -f "$DIST/extension/lua/new-modes/$MODE/mode.lua" ] || { rm -rf "$T"; cp -r "$DIST/content" "$GAME/" && diff -rq "$DIST/content/tracks/$TRACK" "$T" && echo "installed $TRACK without a traffic mode: see tools/traffic.sh"; exit; }
   rm -rf "$T" "$M"; cp -r "$DIST/content" "$DIST/extension" "$GAME/" && diff -rq "$DIST/content/tracks/$TRACK" "$T" && diff -rq "$DIST/extension/lua/new-modes/$MODE" "$M" && echo "installed $TRACK";;
 play) run ${3:+-Car $3};;
 views) [ "$3" = wheel-is-clear ] || { echo "Ask first: this opens the game. Run it only after the player says it is fine now: tools/game.sh $AREA views wheel-is-clear"; exit 1; }; open && { echo "FAILED: the game is open"; exit 1; }
