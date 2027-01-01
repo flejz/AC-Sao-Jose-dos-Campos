@@ -550,13 +550,13 @@ if __name__ == "__main__":
         ground_mesh(net, G, road, walk, lg["turns"], models["ground"], box_, thin(np.vstack([(q[:-1] + (q[1:] - q[:-1]) * f) for _, _, q in houses for f in (0, .5)]), 3), special)
         zebras = detail.crossings(str(data), net["region"], net); markings(L, models["ground"], zebras); street.zebras(zebras, G, models["ground"])
         bridges(net, G, road, deck, models["structures"])
-    n = spawns(L, models.get("ground", Model("unused")), np.array(network.DETAILED.get(net["region"], (-1080.0, -2850.0))))
+    n = 0 if len(sys.argv) > 4 else spawns(L, models.get("ground", Model("unused")), np.array(network.DETAILED.get(net["region"], (-1080.0, -2850.0))))
     if part != "land":
         raw = heights.Terrain.load(data, *np.meshgrid(np.arange(box_[0], box_[2], 15), np.arange(box_[1], box_[3], 15))) - heights.DATUM
         dsm = lambda x, z: raw[np.clip((z - box_[1]) / 15, 0, raw.shape[0] - 1).astype(int), np.clip((x - box_[0]) / 15, 0, raw.shape[1] - 1).astype(int)] - net["terrain"](x, z)
         city, items = models["city"], models["furniture"]
         feet, info = buildings.buildings(houses, G, road, main_pts, avenue, data, dsm, landmarks.WHAT, lots, city)
-        sheets = landmarks.build(info, G, main_pts, buildings.Batch(city), city)
+        sheets = landmarks.build(info, G, main_pts, buildings.Batch(city), city, str(data), net["region"], road, box_)
         arch(net, G, city)
         street.fences(road, walk, info, lots, G, city)
         street.car_parks(lots, G, road, feet, box_, items, landmarks.Kit(None, items, G, None, {}) if net["region"] in network.DETAILED else None)
