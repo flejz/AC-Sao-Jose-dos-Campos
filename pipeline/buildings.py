@@ -143,6 +143,15 @@ def trimmed(number, tags, q, road, stats):
     return shapely.geometry.polygon.orient(P.simplify(.15), 1)
 
 
+def real(els, road, traced, drawn):
+    """Without outlines a computer traced from satellite pictures that are no house: small ones on the pavement are trees and vans, somewhat larger ones in front of a wall drawn from photos are parked cars or awnings."""
+    P = [Polygon(q) if e in traced and str(e) not in drawn else None for e, _, q in els]; i = np.array([n for n, p in enumerate(P) if p is not None and p.is_valid and p.area < 110], int)
+    if not len(i): return els
+    Q = np.array([P[n] for n in i]); shapely.prepare(road); edge = shapely.distance(Q, road); wall = np.array([Polygon(q).buffer(0) for e, _, q in els if str(e) in drawn and e not in traced] or [Polygon()]); tree = shapely.STRtree(wall); deep = shapely.distance(wall, road); hides = np.zeros(len(i), bool)
+    a, b = tree.query(Q, predicate="dwithin", distance=14); hides[a[deep[b] > edge[a] + 2]] = True; out = set(i[(edge < 3) & ((shapely.area(Q) < 50) | hides)]); print(f"left out {len(out)} traced outlines on the pavement")
+    return [e for n, e in enumerate(els) if n not in out]
+
+
 def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
     """avenue: points along streets with shops. special: footprint ids modelled by hand; they are only reported as occupied ground."""
     seen = json.loads((data / "building_heights.json").read_text()) if (data / "building_heights.json").exists() else {}

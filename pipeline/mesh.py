@@ -208,7 +208,7 @@ def footprints(data, net, main_pts):
         keep = (reach.query(c)[0] < far) | (streets.query(c)[0] < 60)
         if f[:4] == "more" and exhibits: keep &= cKDTree(exhibits).query(c)[0] > 12  # an aircraft on show was traced as a house
         out += [(els[i]["id"], els[i]["tags"], q[at[i]:at[i + 1]]) for i in np.flatnonzero(keep)]
-    return out
+    gone = {q["id"] for q in survey.things("gone")}; return [e for e in out if e[0] not in gone]
 
 
 def areas(data):
@@ -588,6 +588,7 @@ if __name__ == "__main__":
         raw = heights.Terrain.load(data, *np.meshgrid(np.arange(box_[0], box_[2], 15), np.arange(box_[1], box_[3], 15))) - heights.DATUM
         dsm = lambda x, z: raw[np.clip((z - box_[1]) / 15, 0, raw.shape[0] - 1).astype(int), np.clip((x - box_[0]) / 15, 0, raw.shape[1] - 1).astype(int)] - net["terrain"](x, z)
         city, items = models["city"], models["furniture"]
+        houses = buildings.real(houses, road, {e[0] for e in detail.traced(data)}, {**survey.facts("buildings"), **fronts.shopfront.survey()})
         feet, info = buildings.buildings(houses, G, road, main_pts, avenue, data, dsm, landmarks.WHAT, lots, city)
         sheets, drawn = landmarks.build(info, G, main_pts, buildings.Batch(city), city, str(data), net["region"], road, box_)
         arch(net, G, city)

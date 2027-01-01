@@ -1,4 +1,11 @@
 {
+ "gone": [
+  {"id": 661300891, "_note": "car park in the photos of 2022"},
+  {"id": 656622355, "_note": "no longer there in the newest photos"},
+  {"id": 2915662132, "_note": "traced from a satellite picture where the photos show an open car park"},
+  {"id": 1998495195, "_note": "traced from a satellite picture in front of the DNA shop, where nothing stands"},
+  {"id": 2795049048, "_note": "only the totem and the car park of OphthalmoCare"}
+ ],
  "boxes": [
   {"x": -1199.6, "z": -1744.5, "heading": 350, "width": 10.5, "length": 8, "_photo": "341232454581842", "_note": "keep-clear box at the corner of Rua Doutor Rubião Júnior; size judged from the picture"}
  ],
