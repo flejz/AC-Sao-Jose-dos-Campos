@@ -607,7 +607,9 @@ if __name__ == "__main__":
         for k in list(sheets):
             img = sheets.pop(k); TEXTURES[f"{k}.png"] = tex.png(np.asarray(img)); MATERIALS.setdefault(k, (k, .34, .32, .06, 0, 0))
         pickle.dump({"lamps": lamps, "pits": n, "box": box_, "road": road}, open(out / "scene.pkl", "wb"))
-    (out / "models").mkdir(exist_ok=True)
-    for k, m in models.items():
-        raw_ = m.build(); (out / "models" / f"{k}.kn5").write_bytes(raw_); print(f"  {k}.kn5 {len(raw_) / 1e6:.1f} MB")
+    if "city" in models:  # 40 wall sheets to a file: one file with all of them passes 2 GB, and packing it needs several times that
+        for key in [k for k in city.parts if k[0].startswith("surveyed_f") and int(k[0][10:]) >= 40]: n_ = f"city{int(key[0][10:]) // 40}"; models.setdefault(n_, Model(n_)).parts[key] = city.parts.pop(key)
+    (out / "models").mkdir(exist_ok=True); [f.unlink() for f in (out / "models").glob("city?.kn5") if "city" in models]
+    for k in list(models):
+        m = models.pop(k); city = None; raw_ = m.build(); (out / "models" / f"{k}.kn5").write_bytes(raw_); print(f"  {k}.kn5 {len(raw_) / 1e6:.1f} MB")
     print(f"{time.time() - t0:.0f} s")
