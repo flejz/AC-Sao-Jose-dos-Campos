@@ -12008,75 +12008,67 @@
  },
  "659711769": {
   "building:levels": "1",
-  "facade": "windows",
-  "building:colour": "#b8b4ac",
-  "facade:trim": "#5a4a40",
+  "facade": "blank",
+  "building:colour": "#7c302c",
+  "facade:trim": "#a08a78",
   "shop:front": "none",
-  "_photo": "260109432969154"
+  "_photo": "466994458237887"
  },
  "638633625": {
   "building:levels": "2",
   "facade": "windows",
-  "building:colour": "#eeece6",
-  "facade:trim": "#a02c38",
+  "building:colour": "#e8e6e0",
+  "facade:trim": "#8c2c34",
   "shop:front": "none",
   "_photo": "4593226344115399"
  },
  "638633619": {
   "building:levels": "2",
   "facade": "windows",
-  "building:colour": "#f0eee8",
-  "facade:trim": "#7a4a3a",
+  "building:colour": "#b86a48",
+  "facade:trim": "#e4ded4",
   "shop:front": "none",
-  "_photo": "534012597929256"
+  "_photo": "514220543373950"
  },
  "638633595": {
   "building:levels": "2",
   "facade": "windows",
-  "building:colour": "#e6e0d0",
-  "facade:trim": "#a85a40",
+  "building:colour": "#e8e2d6",
+  "facade:trim": "#a4583c",
   "shop:front": "none",
-  "_photo": "2764096990552937"
+  "_photo": "646189230155943"
  },
  "659711811": {
   "building:levels": "2",
   "facade": "windows",
-  "building:colour": "#d8cdb8",
-  "facade:trim": "#8a5a40",
+  "building:colour": "#a8644c",
+  "facade:trim": "#e0dcd4",
   "shop:front": "none",
-  "_photo": "679089523436659"
+  "_photo": "648261522893826"
  },
  "638633596": {
   "building:levels": "1",
   "facade": "panel",
-  "building:colour": "#d8643c",
-  "facade:trim": "#3a7ab8",
+  "building:colour": "#dc7438",
+  "facade:trim": "#2f7ec0",
   "shop:front": "none",
   "_photo": "517488219976097"
  },
- "638633615": {
-  "building:levels": "3",
-  "facade": "windows",
-  "building:colour": "#eceef0",
-  "facade:trim": "#5a6a78",
-  "shop:front": "none",
-  "_photo": "1174658396604860"
- },
  "659711803": {
-  "building:levels": "2",
-  "facade": "bands",
-  "building:colour": "#b4b4a4",
-  "facade:trim": "#2e3a4a",
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a4a8ae",
+  "facade:trim": "#8a5040",
   "shop:front": "none",
-  "_photo": "1174658396604860"
+  "_photo": "837363220995499"
  },
  "638633614": {
   "building:levels": "3",
-  "facade": "blank",
-  "building:colour": "#e2dcd0",
-  "facade:trim": "#c4beb2",
+  "facade": "windows",
+  "building:colour": "#dcd8c4",
+  "facade:trim": "#8a8a86",
   "shop:front": "none",
-  "_photo": "340392611335501"
+  "_photo": "650691832827952"
  },
  "659711764": {
   "building:levels": "2",
@@ -12087,68 +12079,44 @@
   "_photo": "1369430553573760"
  },
  "659711765": {
-  "building:levels": "1",
+  "building:levels": "3",
   "facade": "windows",
-  "building:colour": "#d0ccc4",
-  "facade:trim": "#8a8e90",
+  "building:colour": "#d4a43c",
+  "facade:trim": "#7a3028",
   "shop:front": "none",
-  "_photo": "1378113252643438"
+  "_photo": "1369430553573760"
  },
  "659711766": {
   "building:levels": "1",
-  "facade": "windows",
-  "building:colour": "#c8c4bc",
-  "facade:trim": "#7a8a6a",
+  "facade": "blank",
+  "building:colour": "#d8d6d0",
+  "facade:trim": "#7e8284",
   "shop:front": "none",
-  "_photo": "242823178049351"
+  "_photo": "1462179547509767"
  },
  "638633589": {
   "building:levels": "1",
-  "facade": "windows",
-  "building:colour": "#f0eee8",
-  "facade:trim": "#8a8680",
+  "facade": "blank",
+  "building:colour": "#e6e4de",
+  "facade:trim": "#8a7a64",
   "shop:front": "none",
-  "_photo": "282457597352015"
+  "_photo": "152026080544550"
  },
  "638633612": {
-  "building:levels": "2",
-  "facade": "panel",
-  "building:colour": "#dccfb0",
-  "facade:trim": "#6a3a30",
-  "shop:front": "none",
-  "_photo": "137842712077590"
- },
- "638633590": {
-  "building:levels": "2",
-  "facade": "glass",
-  "building:colour": "#2e3438",
-  "facade:trim": "#eceae4",
-  "shop:front": "none",
-  "_photo": "2320336024786380"
- },
- "638633530": {
   "building:levels": "1",
-  "facade": "windows",
-  "building:colour": "#e6dcbc",
-  "facade:trim": "#7a4038",
-  "shop:front": "none",
-  "_photo": "703233810847846"
+  "facade": "panel",
+  "building:colour": "#a0a6a8",
+  "facade:trim": "#b01c30",
+  "shop:front": "glass",
+  "_photo": "2764096990552937"
  },
  "638633529": {
   "building:levels": "1",
-  "facade": "panel",
-  "building:colour": "#4a4a50",
-  "facade:trim": "#a8583c",
+  "facade": "windows",
+  "building:colour": "#dcdad2",
+  "facade:trim": "#5c2a30",
   "shop:front": "none",
-  "_photo": "740393760699074"
- },
- "659711751": {
-  "building:levels": "2",
-  "facade": "blank",
-  "building:colour": "#dcdcd6",
-  "facade:trim": "#3a3c40",
-  "shop:front": "none",
-  "_photo": "517488219976097"
+  "_photo": "538403947454555"
  },
  "638633603": {
   "building:levels": "1",
@@ -12159,28 +12127,28 @@
   "_photo": "486592366200748"
  },
  "642606710": {
-  "building:levels": "1",
-  "facade": "panel",
-  "building:colour": "#dcc85a",
-  "facade:trim": "#e0dcd0",
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dcc070",
+  "facade:trim": "#b8603c",
   "shop:front": "none",
-  "_photo": "5009751415748781"
+  "_photo": "114472314503122"
  },
  "659711781": {
   "building:levels": "1",
-  "facade": "panel",
-  "building:colour": "#4aa070",
-  "facade:trim": "#c8c4b8",
+  "facade": "windows",
+  "building:colour": "#8cb49c",
+  "facade:trim": "#2c7a50",
   "shop:front": "none",
-  "_photo": "499246981596411"
+  "_photo": "284353857163661"
  },
  "659711780": {
   "building:levels": "1",
   "facade": "windows",
-  "building:colour": "#7aa890",
-  "facade:trim": "#3a5a4a",
+  "building:colour": "#b8b4a4",
+  "facade:trim": "#1f8a54",
   "shop:front": "none",
-  "_photo": "709998200363810"
+  "_photo": "656760668777888"
  },
  "656622350": {
   "building:levels": "1",
@@ -12277,10 +12245,10 @@
  "659711770": {
   "building:levels": "2",
   "facade": "windows",
-  "building:colour": "#f0ece4",
-  "facade:trim": "#e89038",
+  "building:colour": "#ecebe8",
+  "facade:trim": "#b06a40",
   "shop:front": "none",
-  "_photo": "3205606433056516"
+  "_photo": "829047928494710"
  },
  "638633384": {
   "building:levels": "11",
