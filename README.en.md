@@ -77,7 +77,11 @@ For the rest of the city:
 
 ## Traffic
 
-The centre runs on our own traffic (`traffic/`): cars, pickups, vans, trucks and the city's buses follow the lanes, keep their distance, give way and stop at the same lights you see. The cars are the ones street photos of the city show most, from the Gol to the Renegade, modelled by us and without badges. Nobody stops on a zebra crossing, and vehicles are solid: a hit is felt in the steering wheel. It was written from scratch. It has been driven in the game; the cars, the zebra rule and the collisions are newer and have only passed their tests outside it so far.
+The centre runs on our own traffic (`traffic/`): cars, pickups, vans, trucks and the city's buses follow the lanes, keep their distance, give way and stop at the same lights you see. The cars are the ones street photos of the city show most, from the Gol to the Renegade, modelled by us and without badges. Now and then a classic goes by: Fusca (Beetle), Brasília, square Gol or Vectra. Nobody stops on a zebra crossing, and vehicles are solid: a hit is felt in the steering wheel. It was written from scratch. It has been driven in the game; the cars, the zebra rule and the collisions are newer and have only passed their tests outside it so far.
+
+![Square Gol, Vectra, Fusca and Brasília](docs/pictures/classic_cars.jpg)
+
+Square Gol, Vectra, Fusca and Brasília: pictures of the models, made outside the game.
 
 The older test tracks (Estrada Velha and the highways) still use the traffic mode of [AC-Sao-Paulo](https://github.com/lleonardos/AC-Sao-Paulo) by Lorenzo Leonardos, adapted to them. Its files are not in this repository, because the release carries no licence for them.
 

@@ -77,7 +77,11 @@ No resto da cidade:
 
 ## Trânsito
 
-O centro usa o nosso próprio trânsito (`traffic/`): carros, picapes, vans, caminhões e os ônibus da cidade seguem as faixas, mantêm distância, dão a preferência e param nos mesmos semáforos que você vê. Os carros são os que mais aparecem nas fotos das ruas da cidade, do Gol ao Renegade, modelados por nós e sem emblemas. Ninguém para em cima da faixa de pedestres, e os veículos são sólidos: a batida é sentida no volante. Foi escrito do zero. Já rodou no jogo; os carros, a regra da faixa de pedestres e as colisões são mais novos e, por enquanto, só passaram nos testes fora dele.
+O centro usa o nosso próprio trânsito (`traffic/`): carros, picapes, vans, caminhões e os ônibus da cidade seguem as faixas, mantêm distância, dão a preferência e param nos mesmos semáforos que você vê. Os carros são os que mais aparecem nas fotos das ruas da cidade, do Gol ao Renegade, modelados por nós e sem emblemas. De vez em quando passa um clássico: Fusca, Brasília, Gol quadrado ou Vectra. Ninguém para em cima da faixa de pedestres, e os veículos são sólidos: a batida é sentida no volante. Foi escrito do zero. Já rodou no jogo; os carros, a regra da faixa de pedestres e as colisões são mais novos e, por enquanto, só passaram nos testes fora dele.
+
+![Gol quadrado, Vectra, Fusca e Brasília](docs/pictures/classic_cars.jpg)
+
+Gol quadrado, Vectra, Fusca e Brasília: imagens dos modelos, feitas fora do jogo.
 
 As pistas de teste mais antigas (Estrada Velha e as rodovias) ainda usam o modo de trânsito do [AC-Sao-Paulo](https://github.com/lleonardos/AC-Sao-Paulo), de Lorenzo Leonardos, adaptado a elas. Os arquivos dele não estão neste repositório, porque foram publicados sem licença.
 

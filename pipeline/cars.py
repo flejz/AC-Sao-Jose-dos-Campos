@@ -19,7 +19,7 @@ import buses, kn5
 from skin import dds
 
 SIZE = (2048, 1024)
-SWATCH = {k: (i, c, g) for i, (k, c, g) in enumerate((("black", (9, 9, 10), 20), ("dark", (34, 35, 37), 70), ("grey", (120, 123, 126), 120), ("white", (246, 246, 242), 200), ("red", (200, 16, 18), 200), ("amber", (242, 140, 20), 200), ("body", None, 205), ("box", (222, 223, 222), 90), ("mirror", (70, 78, 86), 255), ("signal", (170, 24, 22), 120)))}
+SWATCH = {k: (i, c, g) for i, (k, c, g) in enumerate((("black", (9, 9, 10), 20), ("dark", (34, 35, 37), 70), ("grey", (120, 123, 126), 120), ("white", (246, 246, 242), 200), ("red", (200, 16, 18), 200), ("amber", (242, 140, 20), 200), ("body", None, 205), ("box", (222, 223, 222), 90), ("mirror", (70, 78, 86), 255), ("signal", (170, 24, 22), 120), ("chrome", (196, 200, 203), 240)))}
 SHINE = {"lamp": 3.0, "tail": 1.0, "brake": 3.0, "turn_left": 2.0, "turn_right": 2.0}
 LEVELS = ((0, 35), (35, 110), (110, 0))  # metres, as mode.lua switches lamps and wheels
 
@@ -85,7 +85,7 @@ class Shape:
         if (band, fine) in k.skins: return k.skins[band, fine]
         b = getattr(k, band); wall = band == "wall"; q = ways(k, b, fine, wall)
         if wall:
-            t = ((0, .1, .26, .42, .56, .7, .84, 1), (0, .2, .5, .8, 1), (0, 1))[fine]; t = t if fine < 2 else sorted({*t, *(min(max((y - k.sill(s)) / (k.top(s) - k.rf - k.sill(s)), 0), 1) for y, s in k.far)}); t = sorted({*t, *k.o.get("rows", ())}) if fine < 2 else t; h = k.rows_wall(q, t, [*(np.sin(np.radians([40, 75])), [.9], [])[fine], 1]); g = h.copy(); g[:, -1] -= .0015; P, N = grid(k.P_wall, q, g, .008, .006, 0, 9); P[:, -1, 1] = h[:, -1]; up = .15
+            t = ((0, .1, .26, .42, .56, .7, .84, 1) if "wings" not in k.o else (0, .3, .6, .85, 1), (0, .2, .5, .8, 1), (0, 1))[fine]; t = t if fine < 2 else sorted({*t, *(min(max((y - k.sill(s)) / (k.top(s) - k.rf - k.sill(s)), 0), 1) for y, s in k.far)}); t = sorted({*t, *k.o.get("rows", ())}) if fine < 2 else t; h = k.rows_wall(q, t, [*(np.sin(np.radians([40, 75])), [.9], [])[fine], 1]); g = h.copy(); g[:, -1] -= .0015; P, N = grid(k.P_wall, q, g, .008, .006, 0, 9); P[:, -1, 1] = h[:, -1]; up = .15
         else:
             n = len(q); s = k.P_house(q, np.ones(n))[:, 2]; r = k.rr / (k.rail(s) - k.top(s) + .012); h = np.stack([c * (1 - r) for c in ((0, .25, .5, .75, 1), (0, .5, 1), (0, 1))[fine]] + [1 - r + r * c for c in ((.5, .87), (.7,), ())[fine]] + [np.ones(n)], 1); P, N = grid(k.P_house, q, np.where(h > .9999, 1 - 1e-3, h), .008, .01, 0, .9995); P[:, -1] = k.P_house(q, np.ones(n)); up = .3
         way = np.stack([P[..., 0], np.full(P.shape[:2], up), np.where(q < b.a1, -1.0, np.where(q > b.a2, 1.0, 0))[:, None] + 0 * h], -1); N = N * np.sign((N * way).sum(-1, keepdims=True) + 1e-12); N[0, :, 0] = N[-1, :, 0] = 0; N = N / np.linalg.norm(N, axis=-1, keepdims=True) * [1, 1, -1]
@@ -150,8 +150,9 @@ class Sheet:
     """Pictures of the wall, the house and the lids, with the place in space of every dot. What is painted is tested against that place."""
     def __init__(p, k):
         p.k = k; o = k.o; W, H = k.wall, k.house; y0 = float(k.sill([0, k.end / 2, k.end]).min()); y1 = float(k.top(np.linspace(0, k.end, 99)).max()); p.y0 = y0; p.high = float((k.rail(np.linspace(0, k.end, 99)) - k.top(np.linspace(0, k.end, 99)))[20:80].mean()) * 1.1; p.cowl, p.boot = float(H.front(0)) + H.df + .06, float(H.rear(0)) - H.dr - .06
-        size = {"wall": (W.end, y1 - y0), "house": (H.end, p.high), "bonnet": (p.cowl, k.W), "roof": (float(H.rear(1) - H.front(1)) + .02, k.W), "wheel": (2 * k.r, 2 * k.r), "swatch": (.36, .09), "plate": (.42, .14)}
+        size = {"wall": (W.end, y1 - y0), "house": (H.end, p.high), "bonnet": (p.cowl, k.W), "roof": (float(H.rear(1) - H.front(1)) + .02, k.W), "wheel": (2 * k.r, 2 * k.r), "swatch": (.036 * len(SWATCH), .09), "plate": (.42, .14)}
         if k.end - p.boot > .02: size["boot"] = (k.end - p.boot, k.W)
+        if "wings" in o: size["eye"] = (.24, .24)
         if "box" in o: size["box"] = (o["length"] - o["cab"], 2.1)
         for px in range(420, 100, -5):  # as sharp as the sheet allows
             p.at, x, y, h = {}, 2, 2, 0
@@ -217,6 +218,8 @@ class Sheet:
         for n, (i, c, g) in SWATCH.items(): a = (slice(y, y + h), slice(x + int(.036 * i * p.px), x + int(.036 * (i + 1) * p.px))); p.rgb[a] = c or 0; p.body[a] = c is None; p.gloss[a] = g
         x, y, w, h = p.at["plate"]; im = Image.new("RGB", (w * 4, h * 4), (20, 20, 22)); d = ImageDraw.Draw(im); m = .008 * p.px * 4; d.rounded_rectangle((m, m, w * 4 - m, h * 4 - m), m * 2, fill=(236, 236, 232)); d.rectangle((m, m * 1.5, w * 4 - m, h * .27 * 4), fill=(24, 58, 142)); f = ImageFont.truetype(buses.FONTS + "bahnschrift.ttf", int(h * 4 * .68)); d.text((w * 2, h * 4 * .63), text, (26, 26, 30), f, anchor="mm")
         p.rgb[y:y + h, x:x + w] = np.asarray(im.resize((w, h), Image.LANCZOS), float); p.body[y:y + h, x:x + w] = 0; p.gloss[y:y + h, x:x + w] = 110
+        if "eye" in p.at:  # round head lamp, and the same place squeezed for the rear: see eyes()
+            x, y, w, h = p.at["eye"]; u, v = np.meshgrid((np.arange(w + 2) + .5) / w * 2 - 1, 1 - (np.arange(h + 2) + .5) / h * 2); r = np.hypot(u, v); a = (slice(y, y + h + 2), slice(x, x + w + 2)); c = np.where((r > .76)[..., None], (198, 202, 205), (150 + 34 * np.cos(u * 60) + 40 * v)[..., None] + np.array([0, 4, 7])); p.rgb[a] = np.where((np.abs(r - .76) < .03)[..., None], 20, c); p.gloss[a] = 245; p.body[a] = 0
         if "box" in p.at: x, y, w, h = p.at["box"]; a = (slice(y - 1, y + h + 3), slice(x - 1, x + w + 3)); u = np.arange(w + 4) / p.px; v = np.arange(h + 4)[:, None] / p.px; p.rgb[a] = (np.where(u % .55 < .012, .82, 1.0) * np.where((v < .07) | (v > 1.98), .62, 1.0))[..., None] * 226; p.body[a] = 0; p.gloss[a] = 90  # panels between rails
         low = np.clip((p.Y - .2) / .5, 0, 1); p.shade *= np.where(p.zone == 1, .8 + .2 * low, 1); p.rgb *= np.where(p.zone == 1, .85 + .15 * low, 1)[..., None]
         for n in ("X", "Y", "S", "q", "zone", "where"): delattr(p, n)  # big, and no longer needed
@@ -234,10 +237,10 @@ def ways(k, band, fine, arches=True):
         turn = np.unwrap(np.arctan2(np.gradient(c * (band.df if at(1) == 1 else band.dr)), np.gradient(g * k.W))); j = w / w[-1] * .9 + np.abs(turn - turn[0]) / np.pi * 2 * 1.3; out.append(at(np.interp(np.linspace(0, j[-1], n + 1), j, w)))
     out.append(steps(band.a1, band.a2, m)); g = (.012, .03, .06)[fine]; q = np.unique(np.concatenate(out)); q = q[np.r_[True, np.diff(q) > g]]; q[-1] = band.end
     if arches:
-        w = np.linspace(0, band.end, 3000); A = []
+        w = np.linspace(0, band.end, 3000); A = []; n = (13, 9, 5)[fine] if "wings" not in k.o else (5, 5, 3)[fine]  # wings hide the opening
         for c in k.hubs:
-            for a in np.linspace(0, np.pi, (13, 9, 5)[fine]): A.append(np.interp(c - k.R * np.cos(a) * .9995, k.P_wall(w, np.full(3000, max(k.r + k.R * np.sin(a), .3)))[:, 2], w))
-            A += [A[-(13, 9, 5)[fine]] - .003, A[-1] + .003]  # the edge of the opening stands upright
+            for a in np.linspace(0, np.pi, n): A.append(np.interp(c - k.R * np.cos(a) * .9995, k.P_wall(w, np.full(3000, max(k.r + k.R * np.sin(a), .3)))[:, 2], w))
+            A += [A[-n] - .003, A[-1] + .003]  # the edge of the opening stands upright
         A = np.sort(A) if A else np.array([-9.0]); q = np.sort(np.r_[q[np.abs(q[:, None] - A).min(1) > g], A[A >= 0]])
     else:
         t = np.linspace(float(band.front(1)) + .45, float(band.rear(1)) - .3, 99); cuts = [*k.o.get("cuts", ()), *([t[np.argmax(k.rail(t) + k.dome(t))]] if fine == 2 else [])]  # far away the highest place of the roof would get lost
@@ -255,12 +258,13 @@ def body(d, k, p, fine):
     """Skin, wheel housings and floor."""
     z = lambda P: P * [1, 1, -1] + [0, 0, k.F]; H = k.house; q, a, W, N = k.skin("wall", fine); d.sheet("paint", z(W), N, p.uv("wall", np.broadcast_to(q[:, None], a.shape), a - p.y0)); h, v, R, M = k.skin("house", fine); d.sheet("paint", z(R), M, p.uv("house", np.broadcast_to(h[:, None], v.shape), v * p.high))
     def lid(E, NE, name, which, s0, s1, off):
+        s1 = max(s1, E[E[:, 2] > s1, 2].min(initial=99)) if fine == 2 and s1 < 99 else s1  # far away the cuts are wide: the bonnet must still reach under the glass
         sel = (E[:, 2] >= s0) & (E[:, 2] <= s1); E, NE = E[sel], NE[sel]; f = p.lids[which]; w = np.array(((1, .9, .7, .4, 0), (1, .75, 0), (1, 0))[fine]); x = E[:, :1] * w; s = np.repeat(E[:, 2:], len(w), 1); h = f(x, s); h[:, 0] = E[:, 1]; e = .01; n = np.stack([-(f(x + e, s) - f(x - e, s)) / (2 * e), np.ones_like(x), (f(x, s + e) - f(x, s - e)) / (2 * e)], -1); n[:, 0] = NE; n[:, -1, 0] = 0; n /= np.linalg.norm(n, axis=2, keepdims=True)
         d.sheet("paint", z(np.stack([x, h, s], -1)), n, p.uv(name, s - off, x))
     lid(W[:, -1], N[:, -1], "bonnet", "deck", 0, p.cowl, 0); lid(R[:, -1], M[:, -1], "roof", "roof", 0, 99, float(H.front(1)))
     if "boot" in p.at: lid(W[:, -1], N[:, -1], "boot", "deck", p.boot, 99, p.boot)
     dark = p.swatch("black"); S, X = W[:, 0, 2], W[:, 0, 0]; low = float(k.sill(k.end / 2))
-    for c in k.hubs:  # wheel housings, from the edge of the opening inwards
+    for c in k.hubs if "wings" not in k.o else ():  # wheel housings, from the edge of the opening inwards
         t = np.arcsin(np.clip((float(k.sill(c)) + .02 - k.r) / k.R, -.9, 0)); a = np.linspace(t, np.pi - t, (11, 7, 4)[fine]); y = k.r + (k.R + .002) * np.sin(a); s = c - (k.R + .002) * np.cos(a); q = np.interp(s, W[len(W) // 8:-len(W) // 8, 0, 2], k.skin("wall", fine)[0][len(W) // 8:-len(W) // 8]); i = k.W * .5; x = k.P_wall(q, y)[:, 0] - .006
         g = np.stack([np.c_[x, y, s], np.c_[np.full(len(a), i), y, s]], 1); n = np.stack([0 * a, -np.sin(a), np.cos(a)], 1)[:, None].repeat(2, 1); d.sheet("plain", z(g), n * [1, 1, -1], np.broadcast_to(dark, (*g.shape[:2], 2)))
         d.both("plain", z(np.stack([np.tile([i, k.r, c], (len(a) - 1, 1)), g[:-1, 1], g[1:, 1]], 1).reshape(-1, 3)), np.tile([1.0, 0, 0], (3 * len(a) - 3, 1)), dark)
@@ -277,12 +281,12 @@ def wheels(k, p, fine):
     return out
 
 
-def patch(d, k, name, poly, end, uv, step, off=.006, both=True):
+def patch(d, k, name, poly, end, uv, step, off=.006, both=True, fine=0):
     """A thin piece lying on the front or rear skin, in x and height. The lit lamps are such pieces; the script shows them when they shine."""
-    g = shapely.Polygon(soft(poly, .008)); x0, y0, x1, y1 = g.bounds; tri = []
+    off += .012 * fine; g = shapely.Polygon(soft(poly, .008)); x0, y0, x1, y1 = g.bounds; tri = []
     for a in np.arange(x0, x1, step):
         for b in np.arange(y0, y1, step * 1.5): tri += [np.array(t.exterior.coords)[:3] for c in shapely.get_parts(g & shapely.box(a, b, a + step, b + step * 1.5)) if c.area > 1e-6 for t in shapely.get_parts(shapely.constrained_delaunay_triangles(c))]
-    T = np.array(tri); x, y = T[..., 0], T[..., 1]; e = .004; f = lambda a, b: k.face(np.abs(a), b, end); n = np.stack([(f(x + e, y) - f(x - e, y)) / (2 * e) * end, (f(x, y + e) - f(x, y - e)) / (2 * e) * end, np.ones_like(x)], -1); n[..., :2] = np.clip(n[..., :2], -3, 3); n /= np.linalg.norm(n, axis=-1, keepdims=True); n[..., 2] *= end; P = np.stack([x, y, k.F - f(x, y)], -1) + n * off; u = uv(x, y) if callable(uv) else uv
+    T = np.array(tri); x, y = T[..., 0], T[..., 1]; e = .004; f = lambda a, b: k.face(np.abs(a), b, end); n = np.stack([(f(x + e, y) - f(x - e, y)) / (2 * e) * end, (f(x, y + e) - f(x, y - e)) / (2 * e) * end, np.ones_like(x)], -1); n[..., :2] = np.clip(n[..., :2], -3, 3); n /= np.linalg.norm(n, axis=-1, keepdims=True); n[..., 2] *= end; P = np.stack([x, y, k.F - f(x, y)], -1) + n * off; P[..., 2] = np.clip(P[..., 2], k.F - k.o["length"] - .014, k.F + .014); u = uv(x, y) if callable(uv) else uv
     (d.both if both else d.add)(name, P.reshape(-1, 3), n.reshape(-1, 3), np.broadcast_to(u, (*x.shape, 2)).reshape(-1, 2))
 
 
@@ -291,9 +295,10 @@ def lights(d, k, p, fine):
     for name, end, poly in o["lit"]:
         c = {"lamp": "white", "turn": "amber"}.get(name, "red")
         if name == "turn":
-            for g, n in ((1, "turn_left"), (-1, "turn_right")): patch(d, k, n, [(g * a, b) for a, b in poly], end, p.swatch(c), step, both=False)
-        else: patch(d, k, name, poly, end, p.swatch(c), step, both=min(a for a, _ in poly) >= 0)
-    for end, h in ((1, o["plates"][0]), (-1, o["plates"][1]))[:1 if "box" in o else 2]: patch(d, k, "paint", [(-.2, h - .065), (.2, h - .065), (.2, h + .065), (-.2, h + .065)], end, lambda x, y, end=end, h=h: p.uv("plate", .21 + end * x, .07 + y - h), .11, .014, False)
+            for g, n in ((1, "turn_left"), (-1, "turn_right")): patch(d, k, n, [(g * a, b) for a, b in poly], end, p.swatch(c), step, both=False, fine=fine)
+        else: patch(d, k, name, poly, end, p.swatch(c), step, both=min(a for a, _ in poly) >= 0, fine=fine)
+    for end, h in ((1, o["plates"][0]), (-1, o["plates"][1]))[:1 if "box" in o else 2]:
+        if h: patch(d, k, "paint", [(-.2, h - .065), (.2, h - .065), (.2, h + .065), (-.2, h + .065)], end, lambda x, y, end=end, h=h: p.uv("plate", .21 + end * x, .07 + y - h), .11, .014, False, fine)
 
 
 def extras(d, k, p, fine):
@@ -303,7 +308,49 @@ def extras(d, k, p, fine):
         x = float(k.P_wall(np.array([np.interp(s, k.P_wall(np.linspace(0, k.wall.end, 500), np.full(500, .6))[:, 2], np.linspace(0, k.wall.end, 500))]), np.array([float(k.top(s)) - k.rf]))[0, 0]) + w * .42; d.egg("paint", (g * x, y, k.F - s), (w, h, l), p.swatch(c), n); d.box("plain", (g * (x - w * .5), y - h * .3, k.F - s), (w * .5, .035, .05), p.swatch("black"))
         if fine == 0: d.add("paint", np.array([(g * (x + a * w * .36), y + b * h * .32, k.F - s - l / 2 - .002) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, -1), (1, 1), (-1, 1))]), (0, 0, -1), p.swatch("mirror"))
     for q in o.get("bars", ()): x, y, a, b = q; [d.box("plain", (g * x, y, k.F - (a + b) / 2), (.03, .04, b - a), p.swatch("dark")) for g in (1, -1)]
+    for name, (x, y, s), size, c in o.get("bits", ()):  # small rounded pieces: horns of the bumper, indicators that stand on the skin
+        for g in (1, -1) if x else (1,): d.egg({"turn": "turn_left" if g > 0 else "turn_right"}.get(name, name), (g * x, y, k.F - s), size, p.swatch(c), ((6, 4), (4, 2))[fine])
     if "box" in o: box(d, k, p, fine)
+
+
+def bumpers(d, k, p, fine):
+    """Blades that stand in front of the body: half width and distance from the end, then the middle height and the height."""
+    for g, (line, y, h) in zip((1, -1), k.o["bumpers"]):
+        q = np.array(line)[((slice(None)), slice(None), [0, 2, -2, -1])[fine]]; c = np.array([(.5, -.5), (.12, -.38), (0, 0), (.12, .38), (.5, .5), (1, .4)] if fine == 0 else [(.5, -.5), (0, 0), (.5, .5)]) * [.07, h]
+        e = k.F if g > 0 else k.F - k.o["length"]; t = np.gradient(q, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True); w = np.gradient(c, axis=0); w /= np.linalg.norm(w, axis=1, keepdims=True); P = np.stack([q[:, :1] - c[:, 0] * t[:, 1:], y + np.broadcast_to(c[:, 1], (len(q), len(c))), e - g * (q[:, 1:] + c[:, 0] * t[:, :1])], -1)
+        N = np.stack([t[:, 1:] * w[:, 1], np.broadcast_to(-w[:, 0], P.shape[:2]), g * t[:, :1] * w[:, 1]], -1); d.sheet("paint", P, N, np.broadcast_to(p.swatch("chrome"), (*P.shape[:2], 2)))
+        for x in (-.36, .36)[:0 if fine == 2 else 2]: d.box("plain", (x, y, e - g * .15), (.05, .04, .2), p.swatch("black"))
+        if g > 0 and fine < 2: x, v = np.array([(-1, -1), (1, -1), (1, 1), (-1, -1), (1, 1), (-1, 1)]).T; d.add("paint", np.c_[x * .2, y - .045 + v * .065, 0 * x + e + .006], (0, 0, 1), p.uv("plate", .21 + x * .2, .07 + v * .065))  # the front plate hangs on the blade
+
+
+def wings(d, k, p, fine):
+    """Separate wings over the wheels of an old car, its running boards and the round lamps on the wings. A wing bends from its outline on the body (way from the axle, height, half width there) to the edge of the wheel opening."""
+    z = lambda P: P * [1, 1, -1] + [0, 0, k.F]; body, dark = p.swatch("body"), p.swatch("black"); R = k.o["opening"]; same = lambda g, uv: np.broadcast_to(uv, (*g.shape[:2], 2))
+    for hub, (out, line) in zip(k.hubs, k.o["wings"]):
+        q = np.array(line); way = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q[:, :2], axis=0), axis=1))]; O = PchipInterpolator(way / way[-1], q)
+        def f(t, a): o = O(t); v = o[..., :2] - [0, k.r]; A = v / np.linalg.norm(v, axis=-1, keepdims=True) * R; g, h = np.sin(a) ** .8, np.cos(a) ** .8; e = A + (v - A) * h[..., None]; return np.stack([o[..., 2] + (out - o[..., 2]) * g, e[..., 1] + k.r, e[..., 0] + hub], -1)
+        t, a = np.meshgrid(np.linspace(0, 1, (15, 9, 5)[fine]), np.linspace(0, np.pi / 2, (7, 4, 3)[fine]), indexing="ij"); P = f(t, a); e = 2e-3; m = lambda v, hi: np.clip(v, 0, hi); N = np.cross(f(m(t + e, 1), a) - f(m(t - e, 1), a), f(t, m(a + e, np.pi / 2)) - f(t, m(a - e, np.pi / 2))); N /= np.linalg.norm(N, axis=-1, keepdims=True)
+        N *= np.sign((N * np.stack([np.sin(a), (P[..., 1] - k.r) * np.cos(a), (P[..., 2] - hub) * np.cos(a)], -1)).sum(-1, keepdims=True)); d.sheet("paint", z(P), N * [1, 1, -1], same(P, body))
+        A = P[:, -1]; i = A * [0, 1, 1] + [.3, 0, 0]; G = np.stack([A, i], 1); n = (np.array([0, k.r, hub]) - A) * [0, 1, 1]; n = n / np.linalg.norm(n, axis=1, keepdims=True); d.sheet("plain", z(G), np.stack([n, n], 1) * [1, 1, -1], same(G, dark)); d.both("plain", z(np.stack([np.tile([.3, k.r, hub], (len(A) - 1, 1)), i[:-1], i[1:]], 1).reshape(-1, 3)), np.array([1.0, 0, 0]), dark)
+    a, b, x0, x1, y = k.o["boards"]
+    for g in (1, -1)[:0 if fine == 2 else 2]: d.box("plain", (g * (x0 + x1) / 2, y, k.F - (a + b) / 2), (x1 - x0, .045, b - a), p.swatch("dark"))
+    if fine < 2: eyes(d, k, p, fine)
+
+
+def eyes(d, k, p, fine):
+    """Lamps of the wings: domed rounds on a short neck. Middle, half width and half height, lean backwards and outwards."""
+    a = np.linspace(0, 2 * np.pi, (11, 8)[fine])
+    def dome(name, end, c, size, lean, rings, uv, sides=(1, -1)):
+        f = np.array([lean[1], lean[0], end]); f /= np.linalg.norm(f); u = np.array([0, 1, 0]) - f * f[1]; u /= np.linalg.norm(u); r = np.cross(u, f); C = np.array([c[0], c[1], k.F - c[2]]); q = np.array(rings)
+        X, Y = q[:, :1] * np.cos(a), q[:, :1] * np.sin(a); P = C + X[..., None] * size[0] * r + Y[..., None] * size[1] * u + q[:, 1][:, None, None] * f; s = np.gradient(q * [np.mean(size), 1], axis=0); N = (np.cos(a)[None, :, None] * r + np.sin(a)[None, :, None] * u) * -s[:, 1][:, None, None] * np.sign(s[:, 0].sum()) + np.abs(s[:, 0])[:, None, None] * f; N /= np.linalg.norm(N, axis=-1, keepdims=True)
+        for g in sides: d.sheet(name, P * [g, 1, 1], N * [g, 1, 1], uv(X * .118, Y * .118) if callable(uv) else np.broadcast_to(uv, (*X.shape, 2)).copy(), False)
+    c, size, lean = k.o["eyes"][0]; dome("paint", 1, c, size, lean, [(1.04, -.14), (1.03, -.01)], p.swatch("body")); dome("paint", 1, c, size, lean, [(1.03, -.01), (.8, .014), (.4, .03), (.0, .036)], lambda u, v: p.uv("eye", .12 + u, .12 + v)); dome("lamp", 1, c, size, lean, [(.7, .024), (0, .043)], p.swatch("white"))
+    c, size, lean = k.o["eyes"][1]; dome("paint", -1, c, size, lean, [(1.12, -.10), (1.06, .0), (.96, .008)], p.swatch("body"))
+    for name, colour, lo, hi, off in (("tail", "red", -1, -.35, .02), ("brake", "red", -.35, .25, .02), ("turn", "amber", .25, 1, .02)):  # bands across an oval, one over the other
+        y = np.linspace(lo, hi, (4, 2)[fine]); w = np.sqrt(np.clip(1 - y * y, 0, 1)) * .96; x = np.linspace(-1, 1, (5, 3)[fine]); X = w[:, None] * x; Y = np.broadcast_to(y[:, None] * .96, X.shape); f = np.array([lean[1], lean[0], -1.0]); f /= np.linalg.norm(f); u = np.array([0, 1, 0]) - f * f[1]; u /= np.linalg.norm(u); r = np.cross(u, f); lift = .03 * (1 - X ** 2 - Y ** 2) + .006
+        for mesh, o in (("paint", 0), (name, .004)):
+            P = np.array([c[0], c[1], k.F - c[2]]) + X[..., None] * size[0] * r + Y[..., None] * size[1] * u + (lift + o)[..., None] * f; N = f + X[..., None] * r * .5 + Y[..., None] * u * .4; N /= np.linalg.norm(N, axis=-1, keepdims=True)
+            for g in (1, -1): d.sheet({"turn": "turn_left" if g > 0 else "turn_right"}.get(mesh, mesh), P * [g, 1, 1], N * [g, 1, 1], np.broadcast_to(p.swatch({"red": "signal"}.get(colour, colour) if mesh == "paint" else colour), (*X.shape, 2)).copy(), False)
 
 
 def box(d, k, p, fine):
@@ -336,6 +383,8 @@ def make(kind, out):
         d = Parts(); body(d, k, p, fine); rims = wheels(k, p, fine); far = {"lod_in": float(a), "lod_out": float(b)}
         if fine < 2: lights(d, k, p, fine); extras(d, k, p, fine)
         elif "box" in o: box(d, k, p, fine)
+        for n, f in (("bumpers", bumpers), ("wings", wings)):
+            if n in o: f(d, k, p, fine)
         if fine: d["paint"] += d.pop("plain", []) + [(P + c, N, UV) for _, c, w in rims for P, N, UV in w["paint"]]  # from here on all in one piece: every piece costs time
         near += [node(f"{n}_{fine}", n, v) | far | {"flags": (int(n == "paint" and fine < 2), 1, 0)} for n, v in d.items()]
         if not fine: spin = [(n, c, node(f"{n}_0", "paint", w["paint"]) | far) for n, c, w in rims]
