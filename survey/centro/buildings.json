@@ -12281,5 +12281,515 @@
   "facade:trim": "#e89038",
   "shop:front": "none",
   "_photo": "3205606433056516"
+ },
+ "638633384": {
+  "building:levels": "11",
+  "facade": "windows",
+  "building:colour": "#c9b08c",
+  "facade:trim": "#8a4a34",
+  "shop:front": "none",
+  "_photo": "348996660449714",
+  "_note": "sand tower, red-brown curved balconies"
+ },
+ "659711688": {
+  "building:levels": "11",
+  "facade": "windows",
+  "building:colour": "#dcc4b4",
+  "facade:trim": "#e6dccf",
+  "shop:front": "none",
+  "_photo": "133495755868338",
+  "_note": "Solar Colina, pinkish tower behind trees"
+ },
+ "638773615": {
+  "building:levels": "22",
+  "facade": "grid",
+  "building:colour": "#e4e0d2",
+  "facade:trim": "#c9c3b2",
+  "shop:front": "none",
+  "_photo": "2271787506295768",
+  "_note": "white-cream tower with balconies"
+ },
+ "638773614": {
+  "building:levels": "22",
+  "facade": "grid",
+  "building:colour": "#e0dacb",
+  "facade:trim": "#b9b09e",
+  "shop:front": "none",
+  "_photo": "483757039946228",
+  "_note": "white-cream tower, grey-brown stripes"
+ },
+ "638773613": {
+  "building:levels": "21",
+  "facade": "grid",
+  "building:colour": "#e6e1d3",
+  "facade:trim": "#c8bfae",
+  "shop:front": "none",
+  "_photo": "113230231186067",
+  "_note": "cream tower, balconies to the street"
+ },
+ "739382942": {
+  "building:levels": "2",
+  "facade": "glass",
+  "building:colour": "#dcd6c2",
+  "facade:trim": "#f0efe8",
+  "shop:front": "none",
+  "_photo": "113230231186067",
+  "_note": "gate house with big white-barred window",
+  "_at": [
+   -2557.9,
+   739.7
+  ]
+ },
+ "638633558": {
+  "building:levels": "14",
+  "facade": "windows",
+  "building:colour": "#d8cdb4",
+  "facade:trim": "#5f7a4e",
+  "shop:front": "none",
+  "_photo": "1151491555686675",
+  "_note": "cream tower with green zigzag balconies"
+ },
+ "347212734": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#7a4034",
+  "facade:trim": "#5c3028",
+  "shop:front": "none",
+  "_photo": "872379380826997",
+  "_note": "behind a red-brown wall with garage door",
+  "_at": [
+   -2606.2,
+   684.1
+  ]
+ },
+ "638633559": {
+  "building:levels": "18",
+  "facade": "bands",
+  "building:colour": "#ece6de",
+  "facade:trim": "#cf9482",
+  "shop:front": "none",
+  "_photo": "1002773780344878",
+  "_note": "white tower, salmon stripes, blue-green glass balconies"
+ },
+ "659711871": {
+  "building:levels": "7",
+  "facade": "windows",
+  "building:colour": "#d8b45c",
+  "facade:trim": "#3c5a8c",
+  "shop:front": "none",
+  "_photo": "364812878602242",
+  "_note": "Vila Ema flats, yellow with blue frames"
+ },
+ "507002327": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#cfa555",
+  "facade:trim": "#2c2c2c",
+  "shop:front": "shutter",
+  "_photo": "463697168780908",
+  "_note": "yellow front with dark garage doors",
+  "_at": [
+   -2552.5,
+   656.9
+  ]
+ },
+ "258576134": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#7d8a58",
+  "facade:trim": "#a8643c",
+  "shop:front": "none",
+  "_photo": "1362610634179175",
+  "_note": "green villa with brick trim and white lattice windows",
+  "_at": [
+   -2544.0,
+   651.4
+  ]
+ },
+ "659711870": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#c4ccce",
+  "facade:trim": "#5c6a70",
+  "shop:front": "none",
+  "_photo": "111186348171181",
+  "_note": "grey-white offices with slanted glass top"
+ },
+ "659711895": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e2ddd0",
+  "facade:trim": "#8a3a34",
+  "shop:front": "none",
+  "_photo": "150321840732321",
+  "_note": "white house with dark red stripes"
+ },
+ "638633560": {
+  "building:levels": "3",
+  "facade": "bands",
+  "building:colour": "#8f8b80",
+  "facade:trim": "#6c685e",
+  "shop:front": "none",
+  "_photo": "163099622766929",
+  "_note": "court building, grey, behind trees"
+ },
+ "638633561": {
+  "building:levels": "12",
+  "facade": "windows",
+  "building:colour": "#d8cfae",
+  "facade:trim": "#e6dfc6",
+  "shop:front": "none",
+  "_photo": "468278938306447",
+  "_note": "Hannover, cream tower with round balconies"
+ },
+ "659711846": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#a8503c",
+  "facade:trim": "#2e2c2e",
+  "shop:front": "glass",
+  "_photo": "2137034346459060",
+  "_note": "terracotta front with dark upper boxes"
+ },
+ "999157601": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#a8503c",
+  "facade:trim": "#2e2c2e",
+  "sign": "RISOTERIA VILLA LOBOS",
+  "sign:back": "#2e2a28",
+  "sign:colour": "#e8e2d4",
+  "shop:front": "glass",
+  "_photo": "2137034346459060",
+  "_note": "Risoteria"
+ },
+ "638773597": {
+  "building:levels": "8",
+  "facade": "windows",
+  "building:colour": "#dcc4b0",
+  "facade:trim": "#b8a488",
+  "shop:front": "none",
+  "_photo": "220846623544390",
+  "_note": "Sucre, pinkish cream flats with brown corner strips"
+ },
+ "700427465": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#3c4650",
+  "facade:trim": "#dcdcd8",
+  "sign": "ESTACIONAMENTO",
+  "sign:back": "#2e3a48",
+  "sign:colour": "#e8ecee",
+  "shop:front": "open",
+  "_photo": "247327367600080",
+  "_note": "car park entrance with a dark roof, sign ESTACIONAMENTO"
+ },
+ "3124855462": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e2dac4",
+  "facade:trim": "#e8e8e2",
+  "shop:front": "shutter",
+  "_photo": "1041225490072191",
+  "_note": "cream garden wall with white louvre gates",
+  "_at": [
+   -2506.0,
+   656.2
+  ]
+ },
+ "638773630": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#8c9090",
+  "facade:trim": "#d8682c",
+  "shop:front": "none",
+  "_photo": "135740338950705",
+  "_note": "2021 building site behind a grey sheet fence; OSM 2026: Drogaria São Paulo 690, no photo of the new shop"
+ },
+ "681775592": {
+  "building:levels": "17",
+  "facade": "grid",
+  "building:colour": "#8c9094",
+  "facade:trim": "#e6e6e2",
+  "shop:front": "none",
+  "_photo": "693932488281498",
+  "_note": "Terra Brasilis, grey with white stripes and red, orange, yellow fields"
+ },
+ "820308023": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#a8443c",
+  "facade:trim": "#a0a2a2",
+  "shop:front": "none",
+  "_photo": "693932488281498",
+  "_note": "red and grey flats behind a dark fence"
+ },
+ "1982516142": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e6dcc0",
+  "facade:trim": "#d8ac4c",
+  "shop:front": "none",
+  "_photo": "635056627561450",
+  "_note": "cream garden wall with yellow strips",
+  "_at": [
+   -1449.0,
+   527.5
+  ]
+ },
+ "804703989": {
+  "building:levels": "3",
+  "facade": "blank",
+  "building:colour": "#d4d6d6",
+  "facade:trim": "#b4583c",
+  "shop:front": "none",
+  "_photo": "154300467037525",
+  "_note": "white gable with orange-brown strips behind the Expert shop"
+ },
+ "630784998": {
+  "building:levels": "10",
+  "facade": "bands",
+  "building:colour": "#c4b4a4",
+  "facade:trim": "#dcd4c6",
+  "shop:front": "none",
+  "_photo": "457702316109557",
+  "_note": "Cabo Canaveral, beige and grey flats"
+ },
+ "804700381": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#eceeea",
+  "facade:trim": "#c8ccc8",
+  "shop:front": "none",
+  "_photo": "409820164246525",
+  "_note": "white cubes with glass brick strip"
+ },
+ "804700382": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8d2c0",
+  "facade:trim": "#8c8878",
+  "shop:front": "none",
+  "_photo": "939270073440219",
+  "_note": "low cream hall"
+ },
+ "675573332": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#cdc5b2",
+  "facade:trim": "#6c7480",
+  "shop:front": "none",
+  "_photo": "939270073440219",
+  "_note": "long hall with a round roof, beige with grey foot"
+ },
+ "694713196": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d2cbb8",
+  "facade:trim": "#7c5448",
+  "shop:front": "none",
+  "_photo": "486541632966822",
+  "_note": "long cream building with a row of windows and a tiled eave"
+ },
+ "660458590": {
+  "building:levels": "28",
+  "facade": "grid",
+  "building:colour": "#e6d8cc",
+  "facade:trim": "#d8a890",
+  "shop:front": "none",
+  "_photo": "647791269807687",
+  "_note": "Bloco 2, cream tower with a salmon strip"
+ },
+ "694713166": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4e0d4",
+  "facade:trim": "#7c5040",
+  "shop:front": "none",
+  "_photo": "647791269807687",
+  "_note": "white house with tiled roof behind a grey wall"
+ },
+ "694713168": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cf9c7c",
+  "facade:trim": "#7c5040",
+  "shop:front": "none",
+  "_photo": "647791269807687",
+  "_note": "salmon house behind a grey corrugated fence"
+ },
+ "694709833": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a8403c",
+  "facade:trim": "#d8d4c8",
+  "shop:front": "none",
+  "_photo": "742669736638828",
+  "_note": "behind a red garden wall with white posts"
+ },
+ "694709836": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#8c8478",
+  "facade:trim": "#5c5650",
+  "shop:front": "none",
+  "_photo": "647791269807687",
+  "_note": "old grey house with a low wall"
+ },
+ "659450714": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#d4cfc4",
+  "facade:trim": "#5c463c",
+  "shop:front": "shutter",
+  "_photo": "692596955243957",
+  "_note": "long low front with a dark tiled eave"
+ },
+ "659450715": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#a8a49c",
+  "facade:trim": "#8a5a48",
+  "shop:front": "shutter",
+  "_photo": "544527356754789",
+  "_note": "low grey block beside a gabled house"
+ },
+ "656622417": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ac9c94",
+  "facade:trim": "#8c7c74",
+  "shop:front": "none",
+  "_photo": "1012466196315864",
+  "_note": "REGER hospital: grey-mauve with round towers and narrow windows"
+ },
+ "2524332966": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#ecebe4",
+  "facade:trim": "#d0cfc8",
+  "shop:front": "none",
+  "_photo": "1140267640130490",
+  "_note": "long white wall with parking in front",
+  "_at": [
+   -1925.4,
+   -194.0
+  ]
+ },
+ "303709431": {
+  "building:levels": "15",
+  "facade": "grid",
+  "building:colour": "#e8e4e0",
+  "facade:trim": "#7c2c3c",
+  "shop:front": "none",
+  "_photo": "1009697339948643",
+  "_note": "Manhattan, white tower with wine-red balconies"
+ },
+ "316316425": {
+  "building:levels": "11",
+  "facade": "grid",
+  "building:colour": "#e8d49c",
+  "facade:trim": "#b45c3c",
+  "shop:front": "none",
+  "_photo": "322065403316411",
+  "_note": "cream and yellow flats with a brick strip"
+ },
+ "660021003": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8c8a4",
+  "facade:trim": "#8c2c34",
+  "shop:front": "shutter",
+  "_photo": "258031763150346",
+  "_note": "cream wall with a wine-red gate, Elo consultorios 812"
+ },
+ "660021004": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#8c5c4c",
+  "facade:trim": "#4c3c38",
+  "shop:front": "open",
+  "_photo": "385533859592962",
+  "_note": "dark tiled roof over a car port"
+ },
+ "660021005": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdad2",
+  "facade:trim": "#b8b6ae",
+  "shop:front": "none",
+  "_photo": "1031372481061089",
+  "_note": "behind a long grey-white garden wall"
+ },
+ "3446577015": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e0deda",
+  "facade:trim": "#b8b6ae",
+  "shop:front": "none",
+  "_photo": "465950091894565",
+  "_note": "behind a long grey-white garden wall",
+  "_at": [
+   -1759.6,
+   -143.0
+  ]
+ },
+ "314747891": {
+  "building:levels": "15",
+  "facade": "grid",
+  "building:colour": "#cf7c54",
+  "facade:trim": "#4c54a0",
+  "shop:front": "none",
+  "_photo": "3112753705611381",
+  "_note": "orange-red tower with blue balcony strip"
+ },
+ "659590392": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#8c9c94",
+  "facade:trim": "#d8dcd8",
+  "shop:front": "shutter",
+  "_photo": "3112753705611381",
+  "_note": "grey-green front with a pale sign, lettering not readable"
+ },
+ "655248017": {
+  "building:levels": "15",
+  "facade": "grid",
+  "building:colour": "#dfe2e6",
+  "facade:trim": "#6c80b0",
+  "shop:front": "none",
+  "_photo": "155537453512664",
+  "_note": "white tower with blue balconies"
+ },
+ "655248038": {
+  "building:levels": "17",
+  "facade": "grid",
+  "building:colour": "#e6e4de",
+  "facade:trim": "#b88c6c",
+  "shop:front": "none",
+  "_photo": "4823594254362446",
+  "_note": "white tower with wavy glass balconies and brown strips"
+ },
+ "81020638": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#b8642c",
+  "facade:trim": "#d0a040",
+  "shop:front": "none",
+  "_photo": "4823594254362446",
+  "_note": "orange park kiosk with ochre panels; green lettering not readable",
+  "_at": [
+   -1601.8,
+   -53.1
+  ]
+ },
+ "655248040": {
+  "building:levels": "15",
+  "facade": "windows",
+  "building:colour": "#c8c2b4",
+  "facade:trim": "#a89c88",
+  "shop:front": "none",
+  "_photo": "377564877544771",
+  "_note": "Jardim Azul, grey-beige flats with a rounded corner"
  }
 }
