@@ -166,9 +166,9 @@ def make(kind, out):
         if fine == 0:
             for g in (1, -1): p.box("plain", (g * (S.W + (.07 if "cab" not in o else -.02)), float(S.line("belt", np.array(o["roof"][0][0] + .35))) + .07 + (.35 if "cab" in o else 0), S.F - o["roof"][0][0] - .38 + (.5 if "cab" in o else 0)), (.17, .13 if "cab" not in o else .4, .09), swatch("dark"))
         far = {"lod_in": float(a), "lod_out": float(b)}
-        for k, v in p.items(): near.append(buses.node(f"{k}_{fine}", k, v) | far)
-        if fine == 2: near += [buses.node(f"{n}_far", "plain", [(P + c, N, UV) for P, N, UV in w["plain"]]) | far for n, c, w in rims]
-        else: spin += [(n, c, buses.node(f"{n}_{fine}", "plain", w["plain"]) | far) for n, c, w in rims]
+        if fine: p["paint"] += p.pop("plain", []) + [(P + c, N, UV) for _, c, w in rims for P, N, UV in w["plain"]]  # from here on all in one piece: every piece costs time
+        near += [buses.node(f"{k}_{fine}", k, v) | far | {"flags": (int(k == "paint" and fine < 2), 1, 0)} for k, v in p.items()]
+        if not fine: spin += [(n, c, buses.node(f"{n}_{fine}", "plain", w["plain"]) | far) for n, c, w in rims]
     at = {n: c for n, c, _ in spin}; root = [buses.group("body", near)] + [buses.group(n, [m for q, _, m in spin if q == n], c) for n, c in at.items()]
     for colour in o["colours"]:
         img, gloss = paint(S, COLOURS[colour]); T = [(1, "bus_d.dds", dds(img)), (1, "bus_m.dds", dds(np.dstack([gloss * .8, gloss, gloss * .7])[::2, ::2])), (1, "bus_n.dds", flat), (1, "bus_w.dds", one)]; T = [(a, f"{kind}_{colour}_{b[4:]}", c) for a, b, c in T]
