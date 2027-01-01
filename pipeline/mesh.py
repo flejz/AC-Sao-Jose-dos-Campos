@@ -27,7 +27,7 @@ IDENTITY = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 # material: texture, ambient, diffuse, specular, alpha tested, drawn on top of the road
 MATERIALS = {"asphalt": ("asphalt", .32, .32, .06, 0, 0), "walk": ("walk", .3, .3, .03, 0, 0), "grass": ("grass", .3, .3, 0, 0, 0), "yard": ("yard", .3, .3, .02, 0, 0), "concrete": ("concrete", .3, .3, .04, 0, 0),
              "lot": ("lot", .31, .31, .04, 0, 0), "water": ("water", .22, .2, .7, 0, 0), "court": ("court", .3, .3, .02, 0, 0), "plaza": ("walk", .3, .3, .02, 0, 0), "bike": ("red", .32, .32, .02, 0, 0), "kerb": ("concrete", .3, .3, .03, 0, 0), "zebra": ("white", .3, .28, .05, 0, 0), "ac": ("white", .3, .3, .05, 0, 0), "roadsigns": ("roadsigns", .34, .32, .1, 1, 0), "signbacks": ("metal", .3, .3, .1, 0, 0), "railing": ("railing", .3, .3, .05, 0, 0), "boards": ("boards", .34, .32, .1, 0, 0), "decals": ("decals", .3, .3, .02, 2, 1), "brickwork": ("red", .3, .3, .02, 0, 0), "steel": ("metal", .42, .42, .25, 0, 0), "clay": ("clay", .3, .3, .02, 0, 0), "slab": ("slab", .3, .3, .02, 0, 0), "white": ("white", .34, .34, .12, 0, 1), "yellow": ("yellow", .34, .34, .12, 0, 1), "metal": ("metal", .3, .3, .25, 0, 0),
-             "shed": ("shed", .32, .32, .05, 0, 0), "pole": ("pole", .3, .3, .02, 0, 0), "sign_pole": ("metal", .24, .24, .1, 0, 0), "black": ("black", .3, .3, .1, 0, 0), "paint": ("paint", .32, .32, .08, 0, 0), "red": ("red", .32, .32, .03, 0, 1),
+             "shed": ("shed", .32, .32, .05, 0, 0), "pole": ("pole", .3, .3, .02, 0, 0), "solid": ("white", .3, .3, 0, 0, 0), "sign_pole": ("metal", .24, .24, .1, 0, 0), "black": ("black", .3, .3, .1, 0, 0), "paint": ("paint", .32, .32, .08, 0, 0), "red": ("red", .32, .32, .03, 0, 1),
              **{k: (k, .34, .32, .06, 0, 0) for k in ("walls", "towers", "shops", "names", "green")}, "fences": ("fences", .34, .32, .02, 1, 0), "cars": ("cars", .34, .34, .25, 1, 0), "wear": ("wear", .3, .3, .02, 2, 1), "arrows": ("arrows", .34, .34, .1, 2, 1), "wires": ("wires", .3, .3, 0, 2, 0),
              **{f"sig_{c}_{p}": (f"sig_{c}", .12, .1, .1, 0, 0) for c in "ryg" for p in "ab"}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b", "palm", "ipe")}, "trees": ("tree_a", .36, .3, 0, 1, 0), "spray": ("tree_a", .36, .3, 0, 1, 0), "bloom": ("ipe", .36, .3, 0, 1, 0), "frond": ("palm", .36, .3, 0, 1, 0), "bark": ("pole", .3, .3, .02, 0, 0)}
 
@@ -58,7 +58,7 @@ class Model:
                           {"type": 1, "name": name, "active": 1, "matrix": (dz, 0, -dx, 0, 0, 1, 0, 0, dx, 0, dz, 0, x, y, z, 1), "children": []})
 
     def build(self):
-        mats = sorted({k[0] for k in self.parts})
+        mats = sorted({k[0] for k in self.parts} | ({"solid"} if any(k[1] == "1WALL" and k[2] for k in self.parts) else set()))
         order = {m: i for i, m in enumerate(mats)}
         root = {"type": 1, "name": self.name, "active": 1, "matrix": IDENTITY, "children": list(self.nodes)}
         serial = 0
@@ -68,6 +68,8 @@ class Model:
             if not lo_: hi_ = 250 if hi_ <= 300 else 800 if hi_ <= 1000 else 1500 if hi_ <= 1600 else hi_
             if hi_ == 800 and mat.startswith(("surveyed", "slab", "walls", "shops", "towers")): hi_ = 1500  # whole buildings share one distance
             if mat in FLAT and prefix == "VIS" and hi_ >= 800: hi_ = 30000  # land is seen from any distance
+            if prefix == "1WALL" and shown:  # what is seen and what is hit are separate: together with the other visible parts it costs one drawing call less, and nothing hidden is drawn
+                packed["solid", "1WALL", 0, (0, FAR)] += parts; prefix = "VIS"
             packed[mat, prefix, shown, (lo_, hi_)] += parts
         for (mat, prefix, shown, (lo_, hi_)), parts in sorted(packed.items(), key=lambda kv: str(kv[0])):
             base = np.cumsum([0] + [len(p[0]) for p in parts])
@@ -78,7 +80,7 @@ class Model:
             T[flip] = T[flip][:, ::-1]
             T = T[np.linalg.norm(g, axis=1) > 1e-5]
             mid = V[T].mean(1)
-            size = 1e6 if hi_ >= 30000 else TILE * 4 if mat in FLAT and prefix == "VIS" else TILE * 2 if hi_ >= 1500 and not lo_ else TILE  # the game measures to the middle of a piece, so every distance grows by the reach of one
+            size = 1e6 if hi_ >= 30000 else TILE * 4 if mat in FLAT and prefix == "VIS" else TILE * 2 if hi_ >= 800 and not lo_ else TILE  # the game measures to the middle of a piece, so every distance grows by the reach of one
             if 0 < lo_ < 1000: lo_ += size * .7
             if hi_: hi_ += size * .7
             cell = np.floor(mid[:, [0, 2]] / size).astype(int)

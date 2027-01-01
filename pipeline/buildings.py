@@ -91,7 +91,7 @@ def tiled_roof(B, P, y, rng, far, gable=None):
     if np.hypot(*(c[1] - c[0])) < np.hypot(*(c[2] - c[1])): c = np.roll(c, -1, 0)
     L, W = np.hypot(*(c[1] - c[0])), np.hypot(*(c[2] - c[1]))
     if W > 16 or W < 3: return False
-    d, r, mid = (c[1] - c[0]) / L, (c[2] - c[1]) / W, c.mean(0); e = .5; a, b = L / 2 + e, W / 2 + e; rise = b * rng.uniform(.38, .5); hip = rng.random() < .6; k = a - b if hip and a > b else a if not hip else 0
+    d, r, mid = (c[1] - c[0]) / L, (c[2] - c[1]) / W, c.mean(0); e = .5; a, b = L / 2 + e, W / 2 + e; rise = b * rng.uniform(.38, .5); hip = rng.random() < .6 or P.area < .94 * R.area; k = a - b if hip and a > b else a if not hip else 0
     p = lambda i, j: (mid + d * i + r * j)[None]
     top = y + rise; key = ("clay", "VIS", 1, far); s = np.hypot(b, rise)
     for sg in (1, -1):
