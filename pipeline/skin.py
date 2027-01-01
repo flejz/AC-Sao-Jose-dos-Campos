@@ -110,13 +110,13 @@ def facade(png_bytes, seed):
     img = Image.open(io.BytesIO(png_bytes)); a = np.asarray(img.convert("RGB"), float); h, w = a.shape[:2]; lum = a.mean(2)
     glass = gaussian_filter(((a[..., 2] - a[..., 0] > 6) & (lum < 125)).astype(float), 1.6) > .5
     if img.mode == "RGBA": glass = np.asarray(img.getchannel("A")) > 80  # pictures of single walls say themselves where the glass is
-    p = photo("Plaster007", size=1024).mean(2); q = photo("Plaster007", "Displacement", 1024).mean(2) / 255; tile = lambda v: np.tile(v, (h // 1024 + 1, w // 1024 + 1))[:h, :w]
+    size = 384; p = photo("Plaster007", size=size).mean(2); q = photo("Plaster007", "Displacement", size).mean(2) / 255; tile = lambda v: np.tile(v, (h // size + 1, w // size + 1))[:h, :w]  # 4.5 m of wall: larger, and the grain of the plaster looks like boulders
     p, q = tile(p / p.mean()), tile(q); wall = ~glass
     a = np.where(wall[..., None], a * (.6 + .4 * p)[..., None], a * .8)
-    n = relief(gaussian_filter(wall.astype(float), 1.2) * 1.6 + q * wall * 1.2 + gaussian_filter(lum, 1) / 255 * 1.1, 1.6)
+    n = relief(gaussian_filter(wall.astype(float), 1.2) * 1.6 + q * wall * .6 + gaussian_filter(lum, 1) / 255 * 1.1, 1.6)
     g = gaussian_filter(glass.astype(float), .8); maps = np.dstack([.06 + .9 * g, .12 + .85 * g, .02 + .95 * g]) * 255
-    half = lambda v: np.asarray(Image.fromarray(np.clip(v, 0, 255).astype("u1")).resize((w // 2, h // 2), Image.BOX), float) if h >= 4096 else v  # relief and shine need less detail than colour
-    return dds(a), dds(half(n)), dds(half(maps))
+    few = lambda v: np.asarray(Image.fromarray(np.clip(v, 0, 255).astype("u1")).resize((w // 4, h // 4), Image.BOX), float)  # relief and shine need far less detail than colour: 4 cm a pixel
+    return dds(a), dds(few(n)), dds(few(maps))
 
 
 def facades(jobs):
