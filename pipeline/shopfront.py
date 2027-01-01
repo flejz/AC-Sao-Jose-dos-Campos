@@ -18,6 +18,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+import shapely
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import gaussian_filter, zoom
 
@@ -28,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PX, SHEET, GAP = 96, 4096, 8  # pixels a metre, size of a sheet, empty pixels kept around each picture
 FONTS = {"bold": "arialbd", "black": "ariblk", "plain": "arial", "italic": "arialbi", "slab": "georgiab", "serif": "timesbd", "script": "segoescb", "round": "trebucbd", "heavy": "impact", "wide": "verdanab", "slant": "seguibli", "narrow": "framd"}
 KEPT = Path(os.environ.get("SJC_WORK", "D:/ac-sjc")) / "build/kept/fronts"; CODE = "".join((Path(__file__).parent / f"{n}.py").read_text(encoding="utf8") for n in ("facades", "logos"))
+ROAD = [None]  # the carriageway of the map being built
 _sheets, _shelves, _used = [], [], []  # pictures so far; rows as [sheet, x, y, height]; [height in use, part of town] of every sheet
 _block = [None]  # part of town being built, as large as one piece of the model: a sheet used in one piece only is drawn in one go
 
@@ -254,10 +256,23 @@ def blade(k):
     return t.resize((t.width // 2, t.height // 2), Image.LANCZOS)
 
 
+def behind(spec, A, C, n):
+    """The same wall with nothing low hanging over the carriageway: signs, awnings and boxes end 15 cm before the kerb of the map, which can be nearer than the real one."""
+    road = ROAD[0]; L = float(np.hypot(*(A - C))); u = (A - C) / L; steps = np.arange(.3, 7, .1)
+    def free(*xs):
+        hit = [s for x in xs for s in steps[shapely.contains_xy(road, *(C[:, None] + u[:, None] * x + n[:, None] * steps))][:1]]; return float(max(.05, min(hit) - .15)) if hit else 99
+    def item(e):
+        x0, y0, x1, _ = (f if v is None else v + (s if v < 0 else 0) for v, f, s in zip(e["at"], (0, 0, L, spec["h"]), (L, spec["h"]) * 2)); o = e.get("out", 1.3 if e["k"] == "awning" else 0)
+        return e if o <= .3 or y0 >= 4.5 or o <= (f := free(x0, (x0 + x1) / 2, x1)) else {**e, "out": round(float(f), 2)}
+    def sign(k):
+        (a, b), f = k["out"], free(k["x"]); return k if k["y"][0] >= 4.5 or b <= f else {**k, "out": [round(max(.05, a - b + f), 2), round(max(.05, a - b + f) + b - a, 2)]}
+    return {**spec, **{k: [f(e) for e in spec[k]] for k, f in (("items", item), ("blades", sign)) if spec.get(k)}} if road is not None else spec
+
+
 def build(B, spec, A, C, n, base, hide, seed=0):
     """Add one wall that runs from A to C, A being on the right for someone in front of it. n: (x, z) pointing to the street."""
     if spec.get("part"): a, b = spec["part"]; u = (A - C) / np.hypot(*(A - C)); A, C = C + u * b + n * .04, C + u * a + n * .04
-    L = float(np.hypot(*(C - A))); H = spec["h"]; img, X, Y, D, items = kept(spec, round(L, 3), H, seed); fine = .5 if H > 14 or not any(k["k"] in ("text", "logo", "shop") for k in items) else 1; fit = min(fine, (SHEET - 2 * GAP) / img.width); img = img if fit == 1 else shrunk(img, max(2, int(img.width * fit)), max(2, int(img.height * fine)))  # towers, houses and side walls have little to read: half the pixels; a wall over 42 m gets fewer along it
+    spec = behind(spec, A, C, n); L = float(np.hypot(*(C - A))); H = spec["h"]; img, X, Y, D, items = kept(spec, round(L, 3), H, seed); fine = .5 if H > 14 or not any(k["k"] in ("text", "logo", "shop") for k in items) else 1; fit = min(fine, (SHEET - 2 * GAP) / img.width); img = img if fit == 1 else shrunk(img, max(2, int(img.width * fit)), max(2, int(img.height * fine)))  # towers, houses and side walls have little to read: half the pixels; a wall over 42 m gets fewer along it
     number, px, py = place(img); key = (f"surveyed_f{number}", "VIS", 1, hide); along = (A - C) / L
     P = lambda x, y, o: np.stack([C[0] + along[0] * x + n[0] * o, base + y, C[1] + along[1] * x + n[1] * o], -1).reshape(-1, 3); uv = lambda x, y: np.stack([(px + np.clip(x * PX * fit, .5, img.width - .5)) / SHEET, (py + np.clip((H - y) * PX * fine, .5, img.height - .5)) / SHEET], -1).reshape(-1, 2)
     face = lambda v: np.array([[v[0], v[1], v[2]]], float); a1 = lambda *v: tuple(np.array([float(k)]) for k in v)

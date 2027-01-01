@@ -155,7 +155,7 @@ def real(els, road, traced, drawn):
 def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
     """avenue: points along streets with shops. special: footprint ids modelled by hand; they are only reported as occupied ground."""
     seen = json.loads((data / "building_heights.json").read_text()) if (data / "building_heights.json").exists() else {}
-    reach, busy = cKDTree(main_pts), cKDTree(avenue); shapely.prepare(road)
+    reach, busy = cKDTree(main_pts), cKDTree(avenue); shapely.prepare(road); fronts_.shopfront.ROAD[0] = road
     parked = shapely.STRtree(lots)
     stats, feet, info, B = Counter(), [], [], Batch(m)
     for number, t, q in sorted(els, key=lambda e: tuple(np.floor(e[2].mean(0) / 1000))):  # neighbours share a texture sheet
