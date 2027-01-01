@@ -8257,5 +8257,190 @@
   "shop:front": "none",
   "_photo": "115115211103444",
   "_note": "tower Cap d'Antibes, no. 817"
+ },
+ "415505880": {
+  "building:levels": "26",
+  "facade": "windows",
+  "building:colour": "#e6e8e6",
+  "facade:trim": "#8c9ca4",
+  "shop:front": "none",
+  "_photo": "293048972489158"
+ },
+ "415505881": {
+  "building:levels": "27",
+  "facade": "glass",
+  "building:colour": "#6c949c",
+  "facade:trim": "#b4ccc0",
+  "shop:front": "none",
+  "_photo": "721633829026470"
+ },
+ "642606733": {
+  "building:levels": "21",
+  "facade": "grid",
+  "building:colour": "#eeeeea",
+  "facade:trim": "#c8cac8",
+  "shop:front": "none",
+  "_photo": "1025633961368818"
+ },
+ "660459224": {
+  "building:levels": "10",
+  "facade": "bands",
+  "building:colour": "#ecece8",
+  "facade:trim": "#b0705a",
+  "shop:front": "none",
+  "_photo": "466791901824433"
+ },
+ "642606731": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e8e8e4",
+  "facade:trim": "#c8cac8",
+  "shop:front": "none",
+  "_photo": "1443506469398355",
+  "_note": "round church almost hidden behind its white compound wall; only white parts and the tip of a white tower seen"
+ },
+ "217479897": {
+  "building:levels": "3",
+  "facade": "blank",
+  "building:colour": "#c4cacc",
+  "facade:trim": "#d9dcdc",
+  "shop:front": "none",
+  "_photo": "5050438561672067"
+ },
+ "1055245783": {
+  "building:levels": "4",
+  "facade": "blank",
+  "building:colour": "#c9ccca",
+  "facade:trim": "#dcdedb",
+  "shop:front": "none",
+  "_photo": "1196966434461484"
+ },
+ "249532903": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d8dcdc",
+  "facade:trim": "#9cb4c8",
+  "shop:front": "none",
+  "_photo": "255733156746609"
+ },
+ "370811316": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#d8d2c2",
+  "facade:trim": "#b8b0a0",
+  "shop:front": "none",
+  "_photo": "529948885127429"
+ },
+ "297130194": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d0303a",
+  "facade:trim": "#3c4048",
+  "shop:front": "none",
+  "_photo": "944045962962646"
+ },
+ "656622408": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e4e2d8",
+  "facade:trim": "#a4a8aa",
+  "shop:front": "none",
+  "_photo": "326371172859061"
+ },
+ "286823767": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ddd0b4",
+  "facade:trim": "#c8baa0",
+  "shop:front": "none",
+  "_photo": "370816182564823"
+ },
+ "340052452": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e4e6e4",
+  "facade:trim": "#8c2048",
+  "shop:front": "none",
+  "_photo": "151084410666316"
+ },
+ "659711669": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#ece6d4",
+  "facade:trim": "#f4f0e4",
+  "shop:front": "none",
+  "_photo": "1230023564070370"
+ },
+ "219697607": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e0e0da",
+  "facade:trim": "#c8b698",
+  "shop:front": "none",
+  "_photo": "973273386947145"
+ },
+ "217479460": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#dcdcd6",
+  "facade:trim": "#eeeeea",
+  "shop:front": "none",
+  "_photo": "300526388202213"
+ },
+ "686536660": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#3c4044",
+  "facade:trim": "#1e2022",
+  "shop:front": "none",
+  "_photo": "530783738381832"
+ },
+ "674567738": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#7cb884",
+  "facade:trim": "#3c7040",
+  "shop:front": "none",
+  "_photo": "981421242480658"
+ },
+ "660021096": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#e0943a",
+  "facade:trim": "#8c2c38",
+  "shop:front": "none",
+  "_photo": "502379721417235"
+ },
+ "622544623": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#3c3e42",
+  "facade:trim": "#6a2430",
+  "shop:front": "none",
+  "_photo": "135468265653731"
+ },
+ "638633406": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#dce0e2",
+  "facade:trim": "#e8ecee",
+  "shop:front": "none",
+  "_photo": "2018334691656018"
+ },
+ "249532901": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#34363a",
+  "facade:trim": "#c8202c",
+  "shop:front": "none",
+  "_photo": "4871204642970928"
+ },
+ "334182854": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#dcdcd4",
+  "facade:trim": "#dcd6c2",
+  "shop:front": "none",
+  "_photo": "1376947809431796"
  }
 }
