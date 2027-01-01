@@ -156,7 +156,7 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
         P = trimmed(number, t, q, road, stats)
         if P is None: continue
         rng = np.random.default_rng(number % 2 ** 32); c = q.mean(0); h, how = height(number, t, P.area, seen, dsm, rng); stats[how] += 1
-        ring = shapely.get_coordinates(P.exterior); gy = G(ring[:, 0], ring[:, 1]); y0 = G(*shapely.get_coordinates(shapely.segmentize(P.exterior, 3)).T).min() - 1; base = max(gy[np.argmin(reach.query(ring)[0])], gy.max() - .6 * h)  # ground floor level with the street, not with the top of the slope
+        ring = shapely.get_coordinates(P.exterior); gy = G(ring[:, 0], ring[:, 1]); y0 = G(*shapely.get_coordinates(shapely.segmentize(P.exterior, 3)).T).min() - 6; base = max(gy[np.argmin(reach.query(ring)[0])], gy.max() - .6 * h)  # ground floor level with the street, not with the top of the slope
         feet.append(P); kind = t.get("building", "yes"); near = reach.query(c)[0] < 130; pre, hide = "1WALL" if near else "VIS", 1500 if h > 15 else 800
         A, C = ring[:-1], ring[1:]; d = C - A; L = np.hypot(*d.T); ok = L > .05; A, C, d, L = A[ok], C[ok], d[ok], L[ok]; n = np.c_[d[:, 1], np.zeros(len(d)), -d[:, 0]] / L[:, None]
         info.append([P, base, h, number, number in special])  # last: open to the street, no wall in front

@@ -191,7 +191,7 @@ def build(kit, L, data, net, G, road, m):
             if a.area < 60: continue
             c = shapely.get_coordinates(a.exterior.segmentize(3.0)); s, e = c[:-1], c[1:]; v = e - s; l = np.hypot(*v.T); keep = (np.arange(len(s)) % 9 < 7) & (l > .3) & (shapely.distance(shapely.linestrings(np.stack([s, e], 1)), road) > .5); y = G(*((s + e) / 2).T)
             for i in np.flatnonzero(keep): from_box(B, (s[i] + e[i]) / 2, v[i] / l[i], l[i] / 2 + .02, .13, y[i] - .3, y[i] + .52, 250, "brickwork"); walls += 1
-            h = shapely.get_coordinates(a.buffer(-3).exterior.segmentize(20)) if a.buffer(-3).geom_type == "Polygon" and not a.buffer(-3).is_empty else np.zeros((0, 2)); h = h[:-1:1] if len(h) else h; h = h[detail.spread(h, 16)] if len(h) else h; lamps += put(GLOBES, h, 250) if len(h) else 0
+            h = shapely.get_coordinates(a.buffer(-3).exterior.segmentize(20)) if a.buffer(-3).geom_type == "Polygon" and not a.buffer(-3).is_empty else np.zeros((0, 2)); h = h[:-1:1] if len(h) else h; h = h[detail.spread(h, 16)] if len(h) else h; h = h[shapely.distance(shapely.points(h), road) > 1.2] if len(h) else h; lamps += put(GLOBES, h, 250) if len(h) else 0
     count["garden walls"], count["garden lamps"] = walls, lamps
     B.flush(); print("roadside:", count); return {"roadsigns": sign_sheet(), "decals": decal_sheet(), "boards": board_sheet()}
 
