@@ -576,7 +576,7 @@ if __name__ == "__main__":
     lots = [p for k, p in areas(data) if k == 5]; special = areas(data) + detail.areas(str(data), net["region"])
     known = survey.facts("buildings"); houses = [(n, survey.apply(t, known.get(str(n))), q) for n, t, q in footprints(data, net, main_pts)]; houses = [h for h in houses if "building" in h[1]]  # a survey can say that a mapped building is not one
     if net["region"] in network.DETAILED:
-        look = [(q.mean(0), t) for _, t, q in houses if t.get("facade")]; buildings.LOOKS[:] = [np.array([p for p, _ in look]), [t for _, t in look], np.array([int(t.get("building:levels", 2)) for _, t in look])]
+        look = [(q.mean(0), t) for _, t, q in houses if t.get("facade") not in (None, "blank")]; buildings.LOOKS[:] = [np.array([p for p, _ in look]), [t for _, t in look], np.array([int(t.get("building:levels", 2)) for _, t in look])]
     if len(sys.argv) > 4: houses = [h for h in houses if box_[0] < h[2][0, 0] < box_[2] and box_[1] < h[2][0, 1] < box_[3]]
     models = {k: Model(k) for k in {"land": ("ground", "structures"), "city": ("city", "furniture")}.get(part, ("ground", "structures", "city", "furniture"))}
     if part != "city":
