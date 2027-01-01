@@ -231,11 +231,12 @@ def corner_plates(L):
     """Street-name plates on a post where a named street starts or ends without lights."""
     out, seen = [], []
     for l in L:
-        if l["connector"] or l["right"] is not None or l["stop"] is not None or not l["road"]["name"] or not 2 <= l["road"]["rank"] < 5 or l["road"]["layer"] or length(l["p"])[-1] < 40: continue
+        if l["connector"] or l["right"] is not None or l["stop"] is not None or not l["road"]["name"] or not 2 <= l["road"]["rank"] < 8 or l["road"]["layer"] or length(l["p"])[-1] < 40: continue
         q, d, r, s = along(l["p"], np.array([length(l["p"])[-1] - 4])); p = q[0, :2] + r[0] * (edge(l) + .5); out.append((l["road"]["name"], p, q[0, 2], r[0], d[0]))
-    keep, P = [], []
-    for o in out:  # one plate per corner is enough
-        if not P or min(np.hypot(*(np.array(P[-400:]) - o[1]).T)) > 22: keep.append(o); P.append(o[1])
+    keep, at = [], {}
+    for o in out:  # one plate per street and corner is enough; where two streets meet, each has its own
+        P = at.setdefault(o[0], [])
+        if not P or min(np.hypot(*(np.array(P) - o[1]).T)) > 22: keep.append(o); P.append(o[1])
     return keep
 
 
