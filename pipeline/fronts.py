@@ -81,7 +81,7 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
         quad(0, 0, 256, t_); quad(0, m_, 256, 256); quad(0, t_, l, m_); quad(g, t_, 256, m_); quad(l, t_, g, m_, True); along_ = np.c_[f[:, 0], np.zeros(len(f)), f[:, 1]]; along_ /= np.linalg.norm(along_, axis=1)[:, None]; e = 2
         for x, sg in ((l, 1), (g, -1)): B.add(key, at(P(x), Y(m_)), at(P(x, True), Y(m_)), at(P(x, True), Y(t_)), at(P(x), Y(t_)), [uv(x - sg * e, m_), uv(x - sg * e, m_), uv(x - sg * e, t_), uv(x - sg * e, t_)], along_ * sg)
         for z, sg in ((t_, -1.0), (m_, 1.0)): B.add(key, at(P(l), Y(z)), at(P(g), Y(z)), at(P(g, True), Y(z)), at(P(l, True), Y(z)), [uv(l, z + sg * e), uv(g, z + sg * e), uv(g, z + sg * e), uv(l, z + sg * e)], np.tile([0, sg, 0], (len(i), 1)))
-        pick = rng.random(len(i)) < .13  # air conditioners under some windows
+        pick = (rng.random(len(i)) < .13) & (not t.get("sign") or lo > base + LOW + 1)  # air conditioners under some windows, not where the shop sign hangs
         for c, d_, n_ in zip((P(128) - o * .9)[pick], along_[pick], q[pick]): from_box(B, c, d_[[0, 2]], .38, .26, Y(m_) - .62, Y(m_) - .12, 130, "ac")
 
     def side(which, k, lo, hi, per, hole=None):
