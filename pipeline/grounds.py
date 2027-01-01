@@ -26,7 +26,7 @@ def fence(B, G, lines):
     """Upright pieces of up to 6 m from the sheet of front walls, seen and solid from both sides."""
     A, C, cell, high = [], [], [], []
     for kind, i, h, l in lines:
-        q = shapely.get_coordinates(shapely.segmentize(l.simplify(.15), 6.0)); n = len(q) - 1; c = (4, 3) if kind == "park" else (4 + i % 2, 3) if kind == "fence" else ((7, 3), (0, 0), (6, 0), (2, 0), (7, 0))[i % 5]
+        q = shapely.get_coordinates(shapely.segmentize(l.simplify(.15), 6.0)); n = len(q) - 1; c = (4, 3) if kind == "park" else (1, 3) if kind == "mesh" else (4 + i % 2, 3) if kind == "fence" else ((7, 3), (0, 0), (6, 0), (2, 0), (7, 0))[i % 5]
         A.append(q[:-1]); C.append(q[1:]); cell += [c] * n; high += [h] * n
     if not A: return 0
     A, C, cell, high = np.vstack(A), np.vstack(C), np.array(cell, float), np.array(high); w = np.hypot(*(C - A).T); ok = w > .1; A, C, cell, high, w = A[ok], C[ok], cell[ok], high[ok], w[ok]; d = (C - A) / w[:, None]; y0, y1 = G(*A.T), G(*C.T); n = np.c_[d[:, 1], np.zeros(len(d)), -d[:, 0]]

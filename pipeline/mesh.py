@@ -12,7 +12,7 @@ import shapely
 from scipy.spatial import Delaunay, cKDTree
 from shapely import LineString, Polygon
 
-import buildings, detail, facades, fronts, survey, heights, kn5, landmarks, network, props, roadside, skin, street
+import buildings, detail, facades, fronts, grounds, survey, heights, kn5, landmarks, network, props, roadside, skin, street
 import textures as tex
 from lanes import length, right, tangent
 from network import width
@@ -487,9 +487,9 @@ def arch(net, G, m):
 
 
 def divider(net, G, road, m):
-    """Concrete divider of the motorway."""
+    """Concrete divider of the motorway with its tall steel mesh, as in the photos of the Dutra."""
     shapely.prepare(road)
-    wall = 0.0
+    wall, lines = 0.0, []
     for c in net["chains"]:
         lay = layers(net, c); r0 = [net["ways"][w]["road"] for w, _ in c["owner"]]
         ok = np.array([r0[j]["kind"] == "motorway" and not r0[j]["link"] for j in c["seg"]]) & (lay == 0)
@@ -501,7 +501,8 @@ def divider(net, G, road, m):
             for a, b in _runs(free[:-1] & free[1:]):
                 A, B = q[a:b + 1], q[a:b + 1] - R[lo + a:lo + b + 1] * .4
                 v = lambda P, h: np.c_[P[:, 0], y[a:b + 1] + h, P[:, 1]]; ss = s[lo + a:lo + b + 1]
-                strip(m, ("concrete", "1WALL", 1, 0), v(A, 0), v(A, .85), ss); strip(m, ("concrete", "VIS", 1, 0), v(A, .85), v(B, .85), ss); strip(m, ("concrete", "1WALL", 1, 0), v(B, .85), v(B, 0), ss); wall += ss[-1] - ss[0]
+                strip(m, ("concrete", "1WALL", 1, 0), v(A, 0), v(A, .85), ss); strip(m, ("concrete", "VIS", 1, 0), v(A, .85), v(B, .85), ss); strip(m, ("concrete", "1WALL", 1, 0), v(B, .85), v(B, 0), ss); wall += ss[-1] - ss[0]; lines.append(("mesh", 0, 2.9, LineString((A + B) / 2)))
+    F = buildings.Batch(m); grounds.fence(F, G, lines); F.flush()
     print(f"motorway divider: {wall / 1000:.1f} km")
 
 

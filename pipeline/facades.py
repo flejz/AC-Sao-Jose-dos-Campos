@@ -174,7 +174,10 @@ def fences():
             if k % 4 == 0:
                 for q in range(x + 30, x + 340, 26): [d.ellipse((q + 5, z, q + 20, z + 18), fill=(70, 70, 70)) for z in range(y + 60, y + h - 30, 28)]
             d.rectangle((x + 390, y + 44, x + 460, y + h - 1), fill=g); d.rectangle((x + 390, y + 44, x + 396, y + h - 1), fill=shade(g, .6)); d.rectangle((x, y + 10, x + w - 1, y + 18), fill=shade(c, .75))
-        elif k % 8 < 2:  # hedge
+        elif k % 8 == 1:  # dark steel mesh that stands on the divider of the motorway
+            for z in range(y, y + h, 7): d.rectangle((x, z, x + w - 1, z + 4), fill=(52, 56, 58))
+            for q in range(x, x + w, 256): d.rectangle((q, y, q + 9, y + h - 1), fill=(74, 78, 80))
+        elif k % 8 == 0:  # hedge
             for _ in range(2600):
                 q, z, s = rng.uniform(x, x + w - 12), y + 12 + rng.uniform(0, h - 22), rng.uniform(5, 12); d.ellipse((q, z, q + s, z + s), fill=shade((66, 98, 40), rng.uniform(.5, 1.3)))
             d.rectangle((x, y + 40, x + 3, y + h - 1), fill=(50, 76, 32))

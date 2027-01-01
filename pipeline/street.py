@@ -295,7 +295,7 @@ def fences(road, walk, info, lots, G, m, drawn=()):
     high = np.array([x[2] for x in info]); shut = ~np.array([x[4] for x in info]); size = shapely.area(F); use = ok[i] & (dist > .7) & (size[k] < 6000) & shut[k]; i, k = i[use], k[use]
     seed = np.array([info[x][3] for x in k]) % 9973; tall = high[k] > 13; turn = np.r_[0, np.cumsum(k[1:] == k[:-1])] if len(k) else k; per = np.zeros(len(k), int)
     for x in range(1, len(k)): per[x] = per[x - 1] + 1 if k[x] == k[x - 1] else 0
-    style = seed % 8; kind = np.where(seed % 10 < 4, 0, np.where(seed % 10 < 8, 1, 3)); row = np.where(per == seed % 2, 2, kind); col = np.where(row == 3, np.where(seed % 7 < 2, seed % 2, np.where(seed % 7 < 5, 2 + seed % 2, 6 + seed % 2)), style); row = np.where(tall, 3, row); col = np.where(tall, 4 + seed % 2, col)
+    style = seed % 8; kind = np.where(seed % 10 < 4, 0, np.where(seed % 10 < 8, 1, 3)); row = np.where(per == seed % 2, 2, kind); col = np.where(row == 3, np.where(seed % 7 < 2, 0, np.where(seed % 7 < 5, 2 + seed % 2, 6 + seed % 2)), style); row = np.where(tall, 3, row); col = np.where(tall, 4 + seed % 2, col)
     A, C, N = a[i] + n[i] * .1, b[i] + n[i] * .1, n[i]; w = np.minimum(1, L[i] / 6); y0, y1 = G(*A.T) + .1, G(*C.T) + .1; e = 1 / 4096; u, v = col / FENCES[0], row / FENCES[1]
     H = np.where(tall, 2.7, 2.2 + (seed % 5) * .1); q = lambda P, y: np.c_[P[:, 0], y, P[:, 1]]; f = lambda x, z: np.c_[np.broadcast_to(x, len(i)), np.broadcast_to(z, len(i))]; nn = np.c_[-N[:, 0], np.zeros(len(i)), -N[:, 1]]
     uv = [f(u + e, v + 1 / FENCES[1] - 2 * e), f(u + w / FENCES[0] - e, v + 1 / FENCES[1] - 2 * e), f(u + w / FENCES[0] - e, v + 2 * e), f(u + e, v + 2 * e)]
