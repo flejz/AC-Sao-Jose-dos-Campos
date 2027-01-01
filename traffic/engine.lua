@@ -4,6 +4,7 @@
 --   1. keep a distance to whoever is ahead: the Intelligent Driver Model of Treiber, Hennecke and Helbing (2000)
 --   2. stop at red, and at yellow when there is room to
 --   3. where lanes share space (a "zone"), wait until the way is free and give way to the busier road
+--      beside a bus or truck in a tight bend: stay behind it, it needs part of the lane next to it
 --   4. do not enter a crossing without room to leave it again
 -- The position of a vehicle is its front bumper, in metres along its lane. Lists are per vehicle, index i.
 local Engine = {}
@@ -80,7 +81,7 @@ function Engine.new(M, models, count, seed)
   function E.player(p) me = p end
   local function in_sight(x, z, far) local dx, dz = x - eye.x, z - eye.z; local d = sqrt(dx * dx + dz * dz); return d < 45 or d < far and (dx * eye.dx + dz * eye.dz) > .35 * d, d end
 
-  E.near, E.far = 130, 380
+  E.far = 480  -- metres around the camera that are kept busy
   function E.add(anywhere)
     local i; for k = 1, count do if not active[k] then i = k; break end end; if not i then return end
     local turn, d = math.random() * 2 * math.pi, sqrt(math.random()) * E.far; local x, z = eye.x + math.cos(turn) * d, eye.z + math.sin(turn) * d
@@ -149,10 +150,10 @@ function Engine.new(M, models, count, seed)
       for k = 1, #h do local l = h[k]; if off > look or off > barrier[i] then break end
         for q = M.zone_first[l], M.zone_first[l + 1] - 1 do local d0, d1 = off + M.zone_from[q], off + M.zone_to[q]
           if d1 > 0 and d0 < look then
-            local kind, rank, b0, b1 = M.zone_kind[q], M.zone_rank[q], M.zone_other_from[q], M.zone_other_to[q]; local free = true; local w = who[M.zone_lane[q]]
+            local beside = M.zone_kind[q] == 4; local kind, rank, b0, b1 = beside and 1 or M.zone_kind[q], M.zone_rank[q], M.zone_other_from[q], M.zone_other_to[q]; local free = true; local w = who[M.zone_lane[q]]
             local leave = (sqrt(v * v + 3 * max(0, kind == 2 and d0 + 3 or d1 + len[i])) - v) / 1.5  -- seconds until this vehicle is through, or has merged: who comes behind then keeps its distance
             for e = 1, w.n, 2 do local o, p = w[e], w[e + 1]
-              if o ~= i then local vo, rear = V[o], p - len[o]
+              if o ~= i and (not beside or len[i] > 6.5 or len[o] > 6.5) then local vo, rear = V[o], p - len[o]
                 if p > b0 and rear < b1 then  -- it is in there
                   if kind == 1 then if d0 > 0 then free = false end
                   elseif d0 > 0 or p - b0 > -d0 or p - b0 == -d0 and o > i then local g = d0 + rear - b0; if g < gap then gap, vl, who_ahead = g, vo, o end end
@@ -165,8 +166,8 @@ function Engine.new(M, models, count, seed)
                 end
               end
             end
-            if kind == 1 and d0 > 0 and room < d1 + len[i] + .5 then free = false end
-            nz = nz + 1; z0[nz], z1[nz], zk[nz], zfree[nz] = d0, d1, kind, free
+            if kind == 1 and not beside and d0 > 0 and room < d1 + len[i] + .5 then free = false end
+            nz = nz + 1; z0[nz], z1[nz], zk[nz], zfree[nz] = d0, d1, beside and 4 or kind, free
           end
         end
         off = off + L[l]
