@@ -26,7 +26,7 @@ end
 -- models: list of {length, width, axles (distance between them), nose (front bumper to front axle), share, pull (m/s²), pace (factor on speed)}
 function Engine.new(M, models, count, seed)
   math.randomseed(seed or 1)
-  local E = {count = count, active = {}, born = {}, model = {}, lane = {}, s = {}, v = {}, a = {}, still = {}, ran_red = 0, removed_stuck = 0}
+  local E = {map = M, count = count, active = {}, born = {}, model = {}, lane = {}, s = {}, v = {}, a = {}, still = {}, wreck = {}, ran_red = 0, removed_stuck = 0}
   local active, lane, S, V, A, still, born = E.active, E.lane, E.s, E.v, E.a, E.still, E.born
   local ahead, behind, len, nose, axles, wide, pace, reach, pull = {}, {}, {}, {}, {}, {}, {}, {}, {}  -- planned lanes, lanes left behind, and what the driver is like
   local held, barrier, leader, red = {}, {}, {}, {}  -- waits at a zone; distance to a red light; who is ahead; stands in the queue of a red light
@@ -91,7 +91,7 @@ function Engine.new(M, models, count, seed)
     local r, kind = math.random() * total, #models; for n, m in ipairs(models) do r = r - m.share; if r <= 0 then kind = n; break end end
     local m = models[kind]; if p < m.length + 1 then return end
     for k = 1, count do if active[k] then local qx, _, qz = along(k, len[k] / 2); if (qx - x) ^ 2 + (qz - z) ^ 2 < (9 + (len[k] + m.length) / 2) ^ 2 then return end end end
-    red[i], leader[i] = false, 0; active[i], born[i], E.model[i], lane[i], S[i], still[i], held[i] = true, born[i] + 1, kind, l, p, 0, false
+    E.wreck[i] = nil; red[i], leader[i] = false, 0; active[i], born[i], E.model[i], lane[i], S[i], still[i], held[i] = true, born[i] + 1, kind, l, p, 0, false
     len[i], nose[i], axles[i], wide[i], pull[i] = m.length, m.nose, m.axles, m.width, (m.pull or 1.6) * (.85 + .3 * math.random())
     pace[i] = (m.pace or 1) * (.85 + .25 * math.random()); reach[i] = 1.1 + .6 * math.random(); V[i], A[i] = speed(l, p) * pace[i] * .8, 0
     ahead[i] = {l}; behind[i] = {}
@@ -99,6 +99,19 @@ function Engine.new(M, models, count, seed)
   end
   E.leader = leader
   function E.remove(i) active[i] = false end
+  E.in_sight = in_sight
+  -- a vehicle that was hit stays where it is, and the others wait behind it
+  function E.stop_for_good(i) E.wreck[i] = true; V[i], A[i] = 0, 0 end
+  -- which way vehicle i is about to turn: 1 left, -1 right, 0 straight on
+  function E.turning(i)
+    local off = -S[i]
+    for _, l in ipairs(ahead[i]) do
+      if off > 30 then return 0 end
+      if M.inside[l] == 1 then local a, b = first[l], first[l + 1] - 1; local c = TZ[a] * TX[b] - TX[a] * TZ[b]; if c > .5 then return 1 elseif c < -.5 then return -1 end end
+      off = off + L[l]
+    end
+    return 0
+  end
 
   -- Zones ahead of one driver, nearest first: distance to its start and end, kind, and whether the way is free
   local z0, z1, zk, zfree = {}, {}, {}, {}
@@ -121,7 +134,7 @@ function Engine.new(M, models, count, seed)
       for k = 1, #b do p = p + L[b[k]]; if p - len[i] > L[b[k]] then for q = #b, k, -1 do b[q] = nil end break end; note(b[k], i, p) end
     end end
 
-    for i = 1, count do if active[i] then
+    for i = 1, count do if active[i] and not E.wreck[i] then
       local v, h = V[i], ahead[i]; local look = min(95, max(32, v * v / 3.5 + 22)); local want = max(1.5, speed(lane[i], S[i] + v * .4) * pace[i])
       -- whoever is ahead on the planned lanes
       local gap, vl, who_ahead = huge, 0, 0; local off = -S[i]; local nz = 0

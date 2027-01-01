@@ -13,6 +13,10 @@ SHAPE = b"""function(text, x, z, target, here)
   local Engine, models = require('engine'), require('vehicles'); local E = Engine.new(Engine.read(text), models, target + 40, 7)
   E.camera(x, z, 0, 1); E.fill(target, true); local T = {Engine = Engine, E = E, models = models}; local t = 0
   function T.run(seconds, dt) local c = os.clock(); for _ = 1, math.floor(seconds / dt + .5) do t = t + dt; E.step(dt, t); E.fill(target) end; return os.clock() - c end
+  -- a parked player's car on the busiest kind of place: an ordinary lane near the middle
+  function T.park() local M = E.map; local best, d; for l = 1, #M.length do if M.inside[l] == 0 and M.length[l] > 40 then local k = math.floor((M.first[l] + M.first[l + 1]) / 2); local q = (M.x[k] - x) ^ 2 + (M.z[k] - z) ^ 2; if not d or q < d then best, d = k, q end end end
+    for i = 1, E.count do if E.active[i] then local a, _, b = E.pose(i); if (a - M.x[best]) ^ 2 + (b - M.z[best]) ^ 2 < 900 then E.remove(i) end end end
+    E.player({x = M.x[best], z = M.z[best], dx = M.tx[best], dz = M.tz[best], vx = 0, vz = 0, length = 4.4, width = 1.8}); return M.x[best], M.z[best], M.tx[best], M.tz[best] end
   function T.state() local out = {}; for i = 1, E.count do if E.active[i] then local a, b, c, d, e, f = E.pose(i); local m = models[E.model[i]]
     out[#out + 1] = string.format('%d %d %.3f %.3f %.3f %.4f %.4f %.3f %.2f %.2f %.2f %d %.1f', i, E.born[i], a, b, c, d, f, E.v[i], m.length, m.width, m.nose + m.axles / 2, E.lane[i], E.still[i]) end end; return table.concat(out, '\\n') end
   return T
@@ -47,5 +51,15 @@ def drive(build, x, z, seconds=180, target=160):
     return hits
 
 
+def parked(build, x, z, seconds=120):
+    """The player's car stands in a lane: nobody may drive into it."""
+    here = Path(__file__).parent.parent / "traffic"; T = lj.LuaRuntime(encoding=None).eval(SHAPE)((Path(build) / "streets.txt").read_bytes(), x, z, 160, here.as_posix().encode()); a, b, dx, dz = T.park(); me = [0, 0, a, 0, b, dx, dz, 0, 4.4, 1.8, 2.2, 0, 0]; closest, queue = 99, 0
+    for _ in range(seconds * 5):
+        T.run(.2, 1 / 30); R = np.array([line.split() for line in T.state().decode().split("\n")], float); R = R[np.hypot(R[:, 2] - a, R[:, 4] - b) < 30]
+        if not len(R): continue
+        me[3] = R[0, 3]; assert not [h for h in overlaps(np.vstack([me, R])) if h[0] == 0], "somebody drove into the player"; queue = max(queue, int((R[:, 7] < .3).sum()))
+    print(f"({x:.0f}, {z:.0f}) player parked in a lane for {seconds} s: not touched, up to {queue} vehicles waiting near it")
+
+
 if __name__ == "__main__":
-    spot = tuple(map(float, sys.argv[2].split(","))) if len(sys.argv) > 2 else (-1215, -1743); drive(sys.argv[1], *spot, *(float(v) if k == 0 else int(v) for k, v in enumerate(sys.argv[3:5])))
+    spot = tuple(map(float, sys.argv[2].split(","))) if len(sys.argv) > 2 else (-1215, -1743); drive(sys.argv[1], *spot, *(float(v) if k == 0 else int(v) for k, v in enumerate(sys.argv[3:5]))); parked(sys.argv[1], *spot)
