@@ -503,7 +503,27 @@ def divider(net, G, road, m):
                 v = lambda P, h: np.c_[P[:, 0], y[a:b + 1] + h, P[:, 1]]; ss = s[lo + a:lo + b + 1]
                 strip(m, ("concrete", "1WALL", 1, 0), v(A, 0), v(A, .85), ss); strip(m, ("concrete", "VIS", 1, 0), v(A, .85), v(B, .85), ss); strip(m, ("concrete", "1WALL", 1, 0), v(B, .85), v(B, 0), ss); wall += ss[-1] - ss[0]; lines.append(("mesh", 0, 2.9, LineString((A + B) / 2)))
     F = buildings.Batch(m); grounds.fence(F, G, lines); F.flush()
-    print(f"motorway divider: {wall / 1000:.1f} km")
+    print(f"motorway divider: {wall / 1000:.1f} km, guard rail: {guard_rail(net, G, road, m) / 1000:.1f} km")
+
+
+def guard_rail(net, G, road, m):
+    """Steel rail between the motorway and the street that runs beside it, seen in the photos of the Dutra; open where a ramp leaves or joins."""
+    total = 0.0
+    for c in net["chains"]:
+        r0 = [net["ways"][w]["road"] for w, _ in c["owner"]]; ok = np.array([r0[j]["kind"] == "motorway" and not r0[j]["link"] for j in c["seg"]]) & (layers(net, c) == 0)
+        w = np.array([width(r0[j]) / 2 for j in c["seg"]]); R = right(tangent(c["xz"])); s = length(c["xz"])
+        for lo, hi in _runs(ok):
+            r = R[lo:hi + 1]; q = c["xz"][lo:hi + 1] + r * (np.r_[w[lo:hi], w[hi - 1]] + .8)[:, None]; free = shapely.distance(shapely.points(q), road) > .5; free[:-1] &= ~shapely.intersects(road, shapely.linestrings(np.stack([q[:-1], q[1:]], 1)))
+            beside = np.any([shapely.contains_xy(road, *(q + r * k).T) for k in np.arange(3, 31, 3)], 0)
+            for a, b in _runs((free & beside)[:-1] & (free & beside)[1:]):
+                p, n, t = q[a:b + 1], r[a:b + 1], s[lo + a:lo + b + 1]
+                if t[-1] - t[0] < 16: continue
+                y = G(*p.T); v = lambda off, h: np.c_[p[:, 0] + n[:, 0] * off, y + h, p[:, 1] + n[:, 1] * off]
+                for o, h, o2, h2 in ((0, .78, -.07, .70), (-.07, .70, 0, .62), (0, .62, -.07, .54), (-.07, .54, 0, .46)): strip(m, ("sign_pole", "1WALL", 1, 0), v(o2, h2), v(o, h), t); strip(m, ("sign_pole", "VIS", 1, 0), v(o + .01, h), v(o2 + .01, h2), t)
+                B = buildings.Batch(m); at = np.arange(t[0] + .5, t[-1], 4.0); x, z, g = (np.interp(at, t, k) for k in (p[:, 0], p[:, 1], y))
+                for i in range(len(at)): buildings.from_box(B, np.array([x[i], z[i]]) + n[0] * .1, n[0], .07, .05, g[i] - .3, g[i] + .76, 200, "sign_pole")
+                B.flush(); total += t[-1] - t[0]
+    return total
 
 
 def spawns(L, m, near):
