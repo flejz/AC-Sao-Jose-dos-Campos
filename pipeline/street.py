@@ -5,8 +5,9 @@ import numpy as np
 import shapely
 from scipy.spatial import cKDTree
 
+import survey
 from buildings import SHOP_H, Batch, at, from_box, wall
-from facades import FENCES, sign_sheet
+from facades import FENCES, PAINT, sign_sheet
 from lanes import length, right, tangent
 
 O = np.zeros((1, 2))
@@ -281,7 +282,7 @@ def signs(L, net, places, road, m):
 
 def fences(road, walk, info, lots, G, m, drawn=()):
     """Front walls between the footway and houses that stand back from it, one style per house, with a gate in each; none where a mapped wall (drawn) already stands."""
-    B = Batch(m); tree = shapely.STRtree([i[0] for i in info]); area = shapely.union_all([road, walk]); runs = []
+    B = Batch(m); known = survey.facts("buildings"); tree = shapely.STRtree([i[0] for i in info]); area = shapely.union_all([road, walk]); runs = []
     for p in shapely.get_parts(area):
         for k, ring in enumerate([p.exterior, *p.interiors]):
             r = shapely.get_coordinates(shapely.segmentize(ring.simplify(.4), 6.0)); a, b = r[:-1], r[1:]; L = np.hypot(*(b - a).T); ok = L > .8; a, b, L = a[ok], b[ok], L[ok]
@@ -292,10 +293,16 @@ def fences(road, walk, info, lots, G, m, drawn=()):
     if len(drawn): ok &= shapely.distance(shapely.points(mid), shapely.union_all(list(drawn))) > 3
     ray = shapely.linestrings(np.stack([mid, mid + n * 13], 1)); i, k = tree.query(ray, predicate="intersects"); F = np.array([x[0] for x in info], object)
     dist = shapely.distance(shapely.points(mid[i]), F[k]); o = np.lexsort((dist, i)); i, k, dist = i[o], k[o], dist[o]; first = np.r_[True, i[1:] != i[:-1]] if len(i) else np.zeros(0, bool); i, k, dist = i[first], k[first], dist[first]
-    high = np.array([x[2] for x in info]); shut = ~np.array([x[4] for x in info]); size = shapely.area(F); use = ok[i] & (dist > .7) & (size[k] < 6000) & shut[k]; i, k = i[use], k[use]
+    high = np.array([x[2] for x in info]); shut = ~np.array([x[4] for x in info]); size = shapely.area(F); use = ok[i] & (dist > .2) & (size[k] < 6000) & shut[k]; i, k = i[use], k[use]
     seed = np.array([info[x][3] for x in k]) % 9973; tall = high[k] > 13; turn = np.r_[0, np.cumsum(k[1:] == k[:-1])] if len(k) else k; per = np.zeros(len(k), int)
     for x in range(1, len(k)): per[x] = per[x - 1] + 1 if k[x] == k[x - 1] else 0
-    style = seed % 8; kind = np.where(seed % 10 < 4, 0, np.where(seed % 10 < 8, 1, 3)); row = np.where(per == seed % 2, 2, kind); col = np.where(row == 3, np.where(seed % 7 < 2, 0, np.where(seed % 7 < 5, 2 + seed % 2, 6 + seed % 2)), style); row = np.where(tall, 3, row); col = np.where(tall, 4 + seed % 2, col)
+    style = seed % 8; kind = np.where(seed % 10 < 4, 0, np.where(seed % 10 < 8, 1, 3))
+    green = np.zeros(len(k), bool)
+    for x, f in ((x, known.get(str(info[y][3]), {})) for x, y in enumerate(k)):  # what photos show there; a house noted as bare wall was hidden behind one of that colour
+        c = f.get("wall") or (f.get("building:colour") if f.get("facade") == "blank" else None)
+        if c: style[x] = np.argmin([np.hypot.reduce(np.subtract(p, [int(c[z:z + 2], 16) for z in (1, 3, 5)])) for p in PAINT]); kind[x] = 0
+        if f.get("wall:kind"): kind[x] = {"wall": 0, "railing": 1, "hedge": 3}[f["wall:kind"]]; green[x] = kind[x] == 3
+    row = np.where(per == seed % 2, 2, kind); col = np.where(row == 3, np.where(seed % 7 < 2, 0, np.where(seed % 7 < 5, 2 + seed % 2, 6 + seed % 2)), style); col[green & (row == 3)] = 0; row = np.where(tall, 3, row); col = np.where(tall, 4 + seed % 2, col)
     A, C, N = a[i] + n[i] * .1, b[i] + n[i] * .1, n[i]; w = np.minimum(1, L[i] / 6); y0, y1 = G(*A.T) + .1, G(*C.T) + .1; e = 1 / 4096; u, v = col / FENCES[0], row / FENCES[1]
     H = np.where(tall, 2.7, 2.2 + (seed % 5) * .1); q = lambda P, y: np.c_[P[:, 0], y, P[:, 1]]; f = lambda x, z: np.c_[np.broadcast_to(x, len(i)), np.broadcast_to(z, len(i))]; nn = np.c_[-N[:, 0], np.zeros(len(i)), -N[:, 1]]
     uv = [f(u + e, v + 1 / FENCES[1] - 2 * e), f(u + w / FENCES[0] - e, v + 1 / FENCES[1] - 2 * e), f(u + w / FENCES[0] - e, v + 2 * e), f(u + e, v + 2 * e)]

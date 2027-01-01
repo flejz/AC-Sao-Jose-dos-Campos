@@ -35,7 +35,7 @@ def quiet(c):
 def cell(kind, wall, trim=(150, 150, 148)):
     assert kind in KINDS, kind
     if kind in ("blank", "plain"): kind, trim = "plain", (0, 0, 0)
-    return _cells.setdefault((_block[0], kind, tuple(min(v // 17 * 17 + 8, 250) for v in wall), tuple(min(v // 51 * 51 + 25, 250) for v in trim)), len(_cells))  # close colours share a place
+    return _cells.setdefault((_block[0], kind, tuple(min(v // 26 * 26 + 13, 250) for v in wall), tuple(min(v // 51 * 51 + 25, 250) for v in trim)), len(_cells))  # close colours share a place
 
 
 def sheets():
@@ -72,7 +72,9 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
     wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H, tiled = tools; lv = max(1, int(float(t.get("building:levels", 2)))); body, trim = rgb(t.get("building:colour"), (206, 202, 192)), rgb(t.get("facade:trim"), (226, 226, 222)); kind = t["facade"]; shop = t.get("shop:front", "shutter"); rows = ROWS
     d, D = d, d * L[:, None]  # unit direction, and the whole wall
     top = base + (LOW + (lv - 1) * UP if lv > 1 else LOW + 1.0)
-    home = lv < 3 and shop == "none" and kind in ("windows", "blank") and not t.get("sign") and str(number) not in shopfront.survey() and (kind == "windows" or rng.random() < .6)  # some bare walls are garden walls
+    home = lv < 3 and shop == "none" and kind in ("windows", "blank") and not t.get("sign") and str(number) not in shopfront.survey() and P.area < 900
+    if home: kind = "windows"  # a house noted as bare wall was hidden behind its front wall, which street.fences builds
+    elif kind == "panel" and lv < 3 and shop == "none" and not t.get("sign"): kind = "windows"  # a modern house with a flat roof, not a shop under cladding
     if home: k = cell("plain", body); home = tiled(B, P, base + LOW + (lv - 1) * UP, rng, far, (f"surveyed_{k // (2 * rows)}", np.array([[k % 2 / 2 + .2, (k % (2 * rows) // 2 + .5) / rows]])))
     if home: top = base + LOW + (lv - 1) * UP
 

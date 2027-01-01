@@ -158,8 +158,8 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
     reach, busy = cKDTree(main_pts), cKDTree(avenue); shapely.prepare(road); fronts_.shopfront.ROAD[0] = road
     parked = shapely.STRtree(lots)
     stats, feet, info, B = Counter(), [], [], Batch(m)
-    for number, t, q in sorted(els, key=lambda e: tuple(np.floor(e[2].mean(0) / 1000))):  # neighbours share a texture sheet
-        fronts_._block[0] = tuple(np.floor(q.mean(0) / 1000)); fronts_.shopfront._block[0] = tuple(np.floor(q.mean(0) / 500))
+    for number, t, q in sorted(els, key=lambda e: (*np.floor(e[2].mean(0) / 1000), *np.floor(e[2].mean(0) / 500))):  # neighbours share a texture sheet
+        fronts_._block[0] = fronts_.shopfront._block[0] = tuple(np.floor(q.mean(0) / 500))  # as large as one piece of the model
         if t.get("tower:type") == "monument":  # legs of the Arco, see arch()
             continue
         P = trimmed(number, t, q, road, stats)
@@ -178,7 +178,7 @@ def buildings(els, G, road, main_pts, avenue, data, dsm, special, lots, m):
             d2 = np.hypot(*(LOOKS[0] - c).T); lv = max(1, int(round((h - .7) / 3))); alike = np.flatnonzero((np.abs(LOOKS[2] - lv) <= max(1, lv * .35)) & (d2 < 2500)); alike = alike[np.argsort(d2[alike])][:14]
             if len(alike): u = LOOKS[1][alike[int(rng.integers(len(alike)))]]; shops = busy.query(ring)[0].min() < 12 and not kind in ("house", "apartments", "residential"); t = {**t, **{k_: v for k_, v in u.items() if k_ in ("facade", "building:colour", "facade:trim", "shop:front")}, "building:levels": str(lv)}; t["building:colour"] = fronts_.quiet(t.get("building:colour", "#cecac0")); t["shop:front"] = t.get("shop:front", "shutter") if shops else "none"
         if t.get("facade") or str(number) in fronts_.shopfront.survey():
-            t = {"facade": "blank", **t}; toward = (reach.query((A + C) / 2 + n[:, [0, 2]] * 6)[0] < 10) & (L > 1.5); tall, sign = fronts_.front(B, m, t, P, A, C, d / L[:, None], L, n, base, y0, toward, rng, far, pre, hide, (wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H, tiled_roof), number); info[-1][2] = tall; info[-1][4] = True
+            t = {"facade": "blank", **t}; toward = (reach.query((A + C) / 2 + n[:, [0, 2]] * 6)[0] < 10) & (L > 1.5); tall, sign = fronts_.front(B, m, t, P, A, C, d / L[:, None], L, n, base, y0, toward, rng, far, pre, hide, (wall, cap, at, ring_wall, from_box, SHOPS, SHOP_H, tiled_roof), number); info[-1][2] = tall; info[-1][4] = str(number) in fronts_.shopfront.survey() or bool(t.get("sign")) or t.get("shop:front", "shutter") != "none"  # homes get a wall with a gate along the footway, see street.fences
             if sign: SURVEYED_SIGNS.append(sign)
             continue
         homes = kind in ("house", "detached", "residential", "apartments", "terrace", "semidetached_house")

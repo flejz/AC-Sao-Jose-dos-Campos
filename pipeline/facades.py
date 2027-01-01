@@ -153,12 +153,14 @@ def shops():
     return worn(img, 51, .8)
 
 
+PAINT = [(238, 236, 228), (222, 206, 170), (196, 190, 180), (228, 186, 140), (178, 196, 190), (206, 160, 140), (232, 220, 172), (170, 168, 162)]  # front walls
+
+
 def fences():
     """Front walls, gates, railings and hedges. The railings are cut out, so this sheet has transparency."""
     w, h = 512, 256; img = Image.new("RGBA", (FENCES[0] * w, FENCES[1] * h), (0, 0, 0, 0)); d = ImageDraw.Draw(img); full = Image.new("L", img.size, 0); fd = ImageDraw.Draw(full)
-    paint = [(238, 236, 228), (222, 206, 170), (196, 190, 180), (228, 186, 140), (178, 196, 190), (206, 160, 140), (232, 220, 172), (170, 168, 162)]
     for k in range(FENCES[0] * FENCES[1]):
-        rng = np.random.default_rng(400 + k); x, y = k % FENCES[0] * w, k // FENCES[0] * h; c = paint[k % 8]; row = k // FENCES[0]
+        rng = np.random.default_rng(400 + k); x, y = k % FENCES[0] * w, k // FENCES[0] * h; c = PAINT[k % 8]; row = k // FENCES[0]
         if row == 0:  # rendered wall, some with tiles on top
             top = 26 if k % 2 else 10; d.rectangle((x, y + top, x + w - 1, y + h - 1), fill=c)
             d.rectangle((x, y + top, x + w - 1, y + top + 12), fill=(170, 92, 62) if k % 2 else shade(c, .75)); d.rectangle((x, y + h - 30, x + w - 1, y + h - 1), fill=shade(c, .7))
@@ -167,13 +169,27 @@ def fences():
             for q in range(x + 5, x + w, 14): d.rectangle((q, y + 18, q + 4, y + h - low), fill=bar)
             for z in (30, h - low - 14): d.rectangle((x, y + z, x + w - 1, y + z + 7), fill=bar)
             d.rectangle((x, y + h - low, x + w - 1, y + h - 1), fill=c); d.rectangle((x, y + 8, x + 26, y + h - 1), fill=c); d.rectangle((x, y + h - low, x + w - 1, y + h - low + 8), fill=shade(c, .8))
-        elif row == 2:  # car gate and small door
-            g = [(236, 236, 232), (120, 124, 126), (96, 62, 42), (60, 84, 70)][k % 4]; d.rectangle((x, y + 10, x + w - 1, y + h - 1), fill=c)
-            d.rectangle((x + 30, y + 34, x + 340, y + h - 1), fill=g); step = 12 if k % 2 else 26
-            for q in range(x + 30, x + 340, step): d.line((q, y + 34, q, y + h), fill=shade(g, .72), width=3)
-            if k % 4 == 0:
-                for q in range(x + 30, x + 340, 26): [d.ellipse((q + 5, z, q + 20, z + 18), fill=(70, 70, 70)) for z in range(y + 60, y + h - 30, 28)]
-            d.rectangle((x + 390, y + 44, x + 460, y + h - 1), fill=g); d.rectangle((x + 390, y + 44, x + 396, y + h - 1), fill=shade(g, .6)); d.rectangle((x, y + 10, x + w - 1, y + 18), fill=shade(c, .75))
+        elif row == 2:  # car gate and small door, eight kinds seen in the streets of the city
+            kind = ("ribs", "ribs", "slats", "bars", "bars", "slats", "panels", "ribs")[k % 8]; g = [(232, 233, 230), (120, 124, 126), (112, 72, 46), (44, 46, 50), (230, 231, 230), (74, 78, 84), (224, 222, 214), (122, 40, 36)][k % 8]
+            gates = [(x + 34, x + 372), (x + 412, x + 482)]; top = y + 22
+            for q0, q1 in ((x, gates[0][0]), (gates[0][1], gates[1][0]), (gates[1][1], x + w)): d.rectangle((q0, y + 8, q1 - 1, y + h - 1), fill=c); d.rectangle((q0 - 2, y + 4, q1 + 1, y + 14), fill=shade(c, .78)); d.line((q1 - 2, y + 14, q1 - 2, y + h), fill=shade(c, .7), width=3)
+            for q0, q1 in gates:
+                if kind == "bars":
+                    for q in range(q0, q1, 11): d.rectangle((q, top - (6 if q // 11 % 2 else 0), q + 4, y + h - 8), fill=g)
+                    for z in (top + 10, y + h // 2, y + h // 2 + 16, y + h - 16): d.rectangle((q0, z, q1, z + 6), fill=g)
+                    continue
+                d.rectangle((q0, top, q1, y + h - 5), fill=g)
+                if kind == "ribs":
+                    for q in range(q0, q1, 13): d.line((q, top, q, y + h - 5), fill=shade(g, .74), width=3); d.line((q + 4, top, q + 4, y + h - 5), fill=shade(g, 1.1), width=2)
+                elif kind == "slats":
+                    for z in range(top, y + h - 8, 17): d.rectangle((q0, z, q1, z + 3), fill=shade(g, .45)); d.line((q0, z + 5, q1, z + 5), fill=shade(g, 1.18), width=2)
+                else:
+                    n_ = max(1, round((q1 - q0) / 84)); m_ = (q1 - q0) / n_
+                    for a_ in range(n_):
+                        for b_ in range(3): r = (q0 + a_ * m_ + 9, top + 8 + b_ * 72, q0 + (a_ + 1) * m_ - 9, top + 68 + b_ * 72); d.rectangle(r, fill=shade(g, .93), outline=shade(g, .7), width=3); d.line((r[0], r[3], r[2], r[3]), fill=shade(g, 1.08), width=3)
+                for r in ((q0, top, q1, top + 6), (q0, y + h - 12, q1, y + h - 5), (q0, top, q0 + 6, y + h - 5), (q1 - 6, top, q1, y + h - 5)): d.rectangle(r, fill=shade(g, .84))
+                d.line((q0, top - 1, q1, top - 1), fill=(40, 40, 40), width=2)
+            d.rectangle((x + 380, y + 84, x + 402, y + 98), fill=(58, 84, 140)); d.rectangle((x + 386, y + 122, x + 397, y + 142), fill=(40, 42, 44)); d.rectangle((gates[1][0] + 10, y + 136, gates[1][0] + 15, y + 158), fill=(200, 198, 190))  # number plate, bell and handle
         elif k % 8 == 1:  # dark steel mesh that stands on the divider of the motorway
             for z in range(y, y + h, 7): d.rectangle((x, z, x + w - 1, z + 4), fill=(52, 56, 58))
             for q in range(x, x + w, 256): d.rectangle((q, y, q + 9, y + h - 1), fill=(74, 78, 80))
