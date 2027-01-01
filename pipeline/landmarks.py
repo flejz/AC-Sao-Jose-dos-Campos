@@ -12,7 +12,7 @@ from facades import font, png, sign_sheet, window, worn, write
 
 N, C = 8, 256  # cells per side of the painted sheet, pixels per cell
 COLOURS = dict(white=(238, 238, 234), cream=(240, 226, 190), ochre=(228, 178, 98), peach=(222, 176, 140), blue=(24, 112, 200), navy=(34, 60, 92), dark=(48, 48, 50), red=(200, 34, 40), grey=(176, 178, 180), lightblue=(176, 204, 226), slate=(70, 84, 128), yellow=(238, 204, 110),
-               orange=(226, 120, 40), green=(34, 92, 66), steel=(200, 204, 208), brick=(150, 84, 62), stone=(206, 190, 160), glass=(40, 58, 74), clay=(178, 92, 60), gold=(250, 206, 40), apricot=(218, 152, 96), paleblue=(186, 210, 232), teal=(70, 160, 158), lime=(120, 200, 60), mint=(176, 208, 156), timber=(126, 92, 54))
+               orange=(226, 120, 40), green=(34, 92, 66), steel=(200, 204, 208), brick=(150, 84, 62), stone=(206, 190, 160), glass=(40, 58, 74), clay=(178, 92, 60), gold=(250, 206, 40), apricot=(218, 152, 96), paleblue=(186, 210, 232), teal=(70, 160, 158), lime=(178, 196, 66), mint=(176, 208, 156), timber=(126, 92, 54))
 CELLS = {k: i for i, k in enumerate(("tower_stripe", "tower_glass", "deck", "arch", "gate", "church", "door", "city_hall", "hotel", "bands", "mall_glass", "round", "office", "shopfront", "belfry", "ward", "mural", "facets"))}
 ORDER = list(COLOURS)
 

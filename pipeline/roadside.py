@@ -87,6 +87,8 @@ base = box(1.8, 1.8, 1.5, at=(0, 0, 1.35)) | mat("stone")
 shaft = loft([(2.1, [(-.6,-.6),(.6,-.6),(.6,.6),(-.6,.6)]), (9.4, [(-.36,-.36),(.36,-.36),(.36,.36),(-.36,.36)]), (10.2, [(-.02,-.02),(.02,-.02),(.02,.02),(-.02,.02)])]) | mat("stone")
 plate = box(.9, .06, .7, at=(0, -.92, 1.4)) | mat("dark")
 """
+MONUMENT = 'slab = loft([(0, [(-.95,-.45),(.95,-.45),(.95,.45),(-.95,.45)]), (4.6, [(-.38,-.3),(.38,-.3),(.38,.3),(-.38,.3)])]) | mat("white")\nfoot = box(2.3, 1.3, .2, at=(0, 0, .1)) | mat("stone")'
+FLAGPOLE = 'pole = cyl(.055, 9, segs=8) | move(0, 0, 4.5) | mat("steel")'
 PLANTER = 'low = box(2.0, 1.1, .35, at=(-1.5, 0, .17)) | add(box(2.4, 1.1, .6, at=(.7, 0, .3))) | mat("COLOUR")\nplants = box(1.7, .8, .2, at=(-1.5, 0, .4)) | add(box(2.1, .8, .2, at=(.7, 0, .65))) | mat("green")'
 BUST = 'base = box(.7, .7, 1.6, at=(0, 0, .8)) | mat("stone")\nhead = sphere(.19, segs=14, rings=10) | move(0, 0, 2.15) | add(revolve([(0, 0), (.32, 0), (.34, .2), (.12, .4), (0, .42)], segs=14) | move(0, 0, 1.6)) | mat("dark")'
 GLOBES = 'post = cyl(.06, 4.2, segs=8) | move(0, 0, 2.1) | add(cyl(.14, .5, segs=8) | move(0, 0, .25)) | add(box(1.3, .06, .06, at=(0, 0, 3.95))) | mat("dark")\nball = [sphere(.2, segs=12, rings=8) | move(p, 0, 4.2) for p in [-.6, .6]] | mat("white")'
@@ -155,7 +157,8 @@ def build(kit, L, data, net, G, road, m):
         q, d, r, y = q[0], d[0], r[0], y[0]; f = np.linspace(0, np.pi / 2, 7)
         if "heading" in o: t = np.radians(o["heading"]); d = np.array([np.sin(t), -np.cos(t)]); r = np.array([-d[1], d[0]]) * (1 if o.get("side") != "left" else -1)  # where its drivers are going: needed on a median, between two directions
         top = o["bottom"] + .9; a = q - r * (1.6 * (1 - np.cos(f)))[:, None]; out_ = q - r * o["reach"]; c = out_ - d * .09; w, h = o["width"], o["width"] / 2; rows = max(1, (len(Q) + 1) // 2); u, v = k % 2 / 2, k // 2 / rows
-        pipe(B, ("steel", "VIS", 1, 400), np.vstack([[q[0], y - .3, q[1]], np.c_[a[:, 0], y + top - 1.3 + 1.3 * np.sin(f), a[:, 1]], [out_[0] - r[0] * w * .3, y + top, out_[1] - r[1] * w * .3]]), .085)
+        if not o["reach"]: pipe(B, ("steel", "VIS", 1, 400), np.array([[q[0], y - .3, q[1]], [q[0], y + o["bottom"] + h, q[1]]]), .04)  # a small sign on its own post
+        else: pipe(B, ("steel", "VIS", 1, 400), np.vstack([[q[0], y - .3, q[1]], np.c_[a[:, 0], y + top - 1.3 + 1.3 * np.sin(f), a[:, 1]], [out_[0] - r[0] * w * .3, y + top, out_[1] - r[1] * w * .3]]), .085)
         side = np.array([-d[1], d[0]]); face(B, ("boards", "VIS", 1, 400), c, y + o["bottom"], y + o["bottom"] + h, side, w / 2, d, (u + .002, v + .002 / rows, u + .498, v + (1 - .004) / rows), 0, False); face(B, ("signbacks", "VIS", 1, 400), c + d * .03, y + o["bottom"], y + o["bottom"] + h, -side, w / 2, -d, (0, 0, 1, 1), 0, False)
     count["boards"] = len(Q)
     for o in survey.things("boxes"):  # yellow lines: a frame, and two sets of slanted ones
@@ -173,6 +176,9 @@ def build(kit, L, data, net, G, road, m):
         for h, r in ((1.12, .03), (.85, .012), (.6, .012), (.35, .012), (.12, .012)): pipe(B, ("railing", "VIS", 1, 300 if h > 1 else 150), np.c_[p[:, 0], y + h, p[:, 1]], r, 4)
     for o in survey.things("planters"):
         t = np.radians(o["heading"]); d = np.array([[np.sin(t), -np.cos(t)]]); q = np.array([[o["x"], o["z"]]], float); props.scatter(kit, PLANTER.replace("COLOUR", o["colour"]), q, d, G(*q.T) + .1, 250)
+    for kind, script, lod in (("monuments", MONUMENT, 400), ("flagpoles", FLAGPOLE, 300)):
+        for o in survey.things(kind):
+            t = np.radians(o.get("heading", 0)); q = np.array([[o["x"], o["z"]]], float); props.scatter(kit, script, q, np.array([[np.sin(t), -np.cos(t)]]), G(*q.T) + .1, lod)
     at_ = lambda f: np.array([p.mean(0) for _, k, t, p in D["osm"] if f(t)]).reshape(-1, 2); north = lambda q: np.tile([0., 1.], (len(q), 1)); put = lambda s, q, lod: props.scatter(kit, s, q, north(q), G(*q.T) + .1, lod) if len(q) else 0
     q = at_(lambda t: t.get("amenity") == "fountain"); room = shapely.distance(shapely.points(q), road) if len(q) else q; count["fountains"] = put(FOUNTAIN, q[room > 7.5], 400) if len(q) else 0; count["obelisks"] = put(OBELISK, at_(lambda t: t.get("historic") == "monument"), 500); count["busts"] = put(BUST, at_(lambda t: t.get("artwork_type") in ("statue", "bust")), 200)
     if area == "centro": q = np.array([[-1201., -1549.]]); props.scatter(kit, LETTERS, q, np.array([[-.95, .31]]), G(*q.T) + .1, 400)

@@ -83,7 +83,7 @@ def furniture(kit, data, net, G, road, crossings):
     put("newsstands", STAND, at_(lambda t: t.get("shop") in ("newsagent", "kiosk")), 2.6, 250, 25, 1.9, 1.7)
     for kind, script, old, key, size in (("kiosks", STAND, "teal", "roof", (2.6, 250, 25, 1.9, 1.7)), ("shelters", SHELTER, "green", "colour", (1.3, 220, 14, 2.3, 1.2))):
         Q = survey.things(kind)
-        for c, body in sorted({(q[key], q.get("body", "cream")) for q in Q}): put(f"{c} {kind}" + (f", {body}" if body != "cream" else ""), script.replace('"cream"', f'"{body}"').replace(f'"{old}"', f'"{c}"'), [(q["x"], q["z"]) for q in Q if (q[key], q.get("body", "cream")) == (c, body)], *size)
+        for c, body in sorted({(q[key], q.get("body", "cream")) for q in Q}): put(f"{c} {kind}" + (f", {body}" if body != "cream" else ""), script.replace(f'"{old}"', f'"{c}"').replace('"cream"', f'"{body}"'), [(q["x"], q["z"]) for q in Q if (q[key], q.get("body", "cream")) == (c, body)], *size)
     B = at_(lambda t: t.get("amenity") == "bench")
     if B: P = np.array(B); d, i = tree.query(P); v = P - C[i]; v /= np.maximum(np.hypot(*v.T), 1e-6)[:, None]; P, ok = fits(road, P, v, .85, .3); P, v = P[ok], v[ok]; count["benches"] = scatter(kit, BENCH, P, v, G(*P.T) + .14, 120)
     print("street furniture:", count)

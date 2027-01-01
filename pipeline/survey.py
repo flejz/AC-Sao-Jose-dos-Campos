@@ -24,7 +24,7 @@ def facts(kind):
 
 
 def things(kind):
-    """Single objects placed by hand from photos: boxes (keep clear), boards (over the street), kiosks, shelters, verges (grass along the kerb), rails, planters. survey/AREA/things.json."""
+    """Single objects placed by hand from photos: boxes (keep clear), boards (over the street), kiosks, shelters, verges (grass along the kerb), rails, planters, monuments, flagpoles. survey/AREA/things.json."""
     out = [q for f in sorted(HERE.glob("*/things.json")) for q in json.loads(f.read_text(encoding="utf8")).get(kind, [])]
     assert all(q.get("_photo") or q.get("_note") for q in out), f"{kind}: say where each one comes from"; return out
 
