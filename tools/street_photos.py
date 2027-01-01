@@ -1,6 +1,6 @@
 """Walk down a street: prints every wall on both sides in order, and draws the building numbers on photos taken along it.
 
-Usage: python -X utf8 tools/street_photos.py AREA "STREET" TAG [METRES BETWEEN PHOTOS] [PIECE]   writes WORK/photos/strip_TAG_N.jpg
+Usage: python -X utf8 tools/street_photos.py AREA "STREET" TAG [METRES BETWEEN PHOTOS] [PIECE]   writes WORK/photos/strip_TAG_N.jpg, or strip_TAG_PIECE_N.jpg
 
 Each line gives the side, the metres along the street where the wall starts and ends, the building, its width and the way it faces. Photos that look sideways come last, on their own sheets; their compass is often wrong, so trust the order of the shops there.
 The numbers can be up to 9 m off along the street: count the shops and use house numbers. If WORK/drafts/names.json exists (see street_names.py), names of places nearby are listed too.
@@ -67,4 +67,4 @@ for n in range(0,len(pick),4):
             for u,v in ((0,2),(1,3)): d.line((*q[u],*q[v]),fill='yellow',width=2)
             if abs(q[0][0]-q[1][0])>14: d.text((q[4][0]-18,q[4][1]-20),str(b)[-4:],fill='yellow',font=F,stroke_width=2,stroke_fill='black')
         d.text((4,4),f"{i['id']} {time.strftime('%Y-%m',time.gmtime(i['captured_at']/1000))} s={i['s']:.0f} { {True:'forward',False:'back',None:'sideways'}[i['fw']]}",fill='cyan',font=F,stroke_width=2,stroke_fill='black'); O.paste(m,(j%2*W,j//2*H))
-    p=f'{WORK}/photos/strip_{tag}_{n//4}.jpg'; O.save(p,quality=88); print(p)
+    p=f'{WORK}/photos/strip_{tag}_{f'{part}_' if part else ''}{n//4}.jpg'; O.save(p,quality=88); print(p)

@@ -1,6 +1,6 @@
 """Drafts of shop fronts (made with street_items.py): look at them, put them into the survey, find a place to photograph them from.
 
-python -X utf8 tools/street_draw.py draw AREA TAG [BUILDING ...]    every wall flat on WORK/drafts/flat_TAG_N.jpg; reports what does not fit and walls that are not there
+python -X utf8 tools/street_draw.py draw AREA TAG [BUILDING ...]    every wall and every sign that sticks out, flat on WORK/drafts/flat_TAG_N.jpg; reports what does not fit and walls that are not there
 python -X utf8 tools/street_draw.py merge AREA TAG ...              into survey/AREA/fronts.json; buildings with a model of their own are skipped
 python -X utf8 tools/street_draw.py spots AREA BUILDING ...         camera places on the road for tools/look.sh
 """
@@ -20,7 +20,7 @@ def job(a):
         def add(self,*a): pass
     try:
         shopfront.build(Stub(),{**w,'items':list(w['items'])},np.array([a[2],0.]),np.array([0.,0.]),np.array([0.,1.]),0.,1500)
-        return k,shopfront.picture(w,L,w['h'])[0].convert('RGB'),L
+        return k,[shopfront.picture(w,L,w['h'])[0].convert('RGB'),*map(shopfront.blade,w.get('blades',[]))],L
     except Exception as e: return k,f'{type(e).__name__}: {e}',L
 
 
@@ -30,17 +30,18 @@ def draw(area,n,*only):
     F=json.loads((DRAFTS/f'fronts_{n}.json').read_text(encoding='utf8')); F={k:v for k,v in F.items() if not only or k in only}
     OSM={str(i):(t,p) for i,k,t,p in detail.load(str(WORK/'data'),area)['osm']+detail.traced(WORK/'data') if 'building' in t and len(p)>3}; road=pickle.load(open(WORK/'build'/area/'scene.pkl','rb'))['road']; shapely.prepare(road); shopfront.survey().update(F); J=[]
     for k,b in F.items():
+        if OSM[k][0].get('building')=='roof': print(k,'is an open roof on the map: walls drawn for it are not built, petrol stations come from stations.py'); continue
         Pn=buildings.trimmed(k,*OSM[k],road,Counter())
         if Pn is None: print(k,'LEFT OUT'); continue
         r=shapely.get_coordinates(Pn.exterior); d=r[1:]-r[:-1]; L=np.hypot(*d.T); d=d[L>.05]; L=L[L>.05]; nn=np.c_[d[:,1],0*L,-d[:,0]]/L[:,None]
         try: f=shopfront.faces(b,d,L,nn)
         except AssertionError as e: print(k,e); continue
         J+=[(k,w,float(L[i])) for i,w in f.items()]
-        for i in set(range(len(L)))-set(f):  # nothing else would tell that a wall people see was forgotten
+        for i in set(range(len(L)))-set(f) if 'rest' not in b else ():  # nothing else would tell that a wall people see was forgotten
             m=(r[:-1][np.hypot(*(r[1:]-r[:-1]).T)>.05][i]+d[i]/2); far=m+nn[i,[0,2]]*9
             if L[i]>5 and road.intersects(shapely.LineString([m+nn[i,[0,2]]*.3,far])): print(k,f'has no picture for its wall of {L[i]:.1f} m to {math.degrees(math.atan2(nn[i,0],-nn[i,2]))%360:.0f}, which faces a street')
     with ProcessPoolExecutor(3) as x: O=list(x.map(job,J))
-    [print(k,L,o) for k,o,L in O if isinstance(o,str)]; O=[o for o in O if not isinstance(o[1],str)]
+    [print(k,L,o) for k,o,L in O if isinstance(o,str)]; O=[(k if not n_ else k+' sign',p,L if not n_ else p.width/96) for k,o,L in O if not isinstance(o,str) for n_,p in enumerate(o)]
     X=Y=row=0; sh=Image.new('RGB',(2000,1500),(90,120,160)); no=0
     def out():
         p=DRAFTS/f"flat_{n}{'_some' if only else ''}_{no}.jpg"; sh.save(p,quality=88); print(p)

@@ -34,8 +34,12 @@ Main streets need more than colours and a sign. Draw those walls one by one, a w
 2. `python -X utf8 tools/street_photos.py centro "STREET" TAG > strip.txt` lists every wall in order and draws building numbers on photos taken along the street. No photos along it: leave the simple look. A street in several pieces shows them all in its first line; name the piece as the last argument (0 is the longest). An avenue with two carriageways always has at least two: walk each. The last sheets are photos that look sideways; they show fronts best, but their compass is often wrong, so place them by the order of the shops.
 3. Match shops to buildings first, with two aids that use the walk of step 2: `python -X utf8 tools/street_walls.py plan TAG PIECE` draws the street from above with every building number and the metres along it, and `python -X utf8 tools/street_walls.py walls TAG PIECE OUT ID ID…` shows walls seen straight on with a metre scale, ready to copy positions from. Photos can sit 9 m off, those of `and_eng` 19 m, so count shops between two corners and use house numbers. A sign on the wrong building is the worst mistake.
 4. Write the fronts with `tools/street_items.py` (example at its top). A storey is about 3 m, a door 2.1 m. Left is left as seen from the street. Seen from the other side of the street, left and right along it are reversed. Draw a tower to its full height, or also give it facts in `buildings.json` for the storeys above. Draw side walls of corner buildings when a photo shows them, else add `"rest": "shutter"`. A corner shop may have its sign on the side street only: look which street the photo was taken from. When two photos show different shops, the newer one counts. Garages and car dealers need `inside="cars"`, or the open door shows shelves. An edge that runs to the end of the wall is `None`.
-5. `python -X utf8 tools/street_draw.py draw centro TAG` shows every wall flat and reports items that do not fit and walls on a street that have no picture. Compare with the photos, correct, repeat.
+5. `python -X utf8 tools/street_draw.py draw centro TAG` shows every wall and every sign that sticks out flat, and reports items that do not fit and walls on a street that have no picture. Compare with the photos, correct, repeat.
 6. `python -X utf8 tools/street_draw.py merge centro TAG`, then `bash tools/build.sh centro models`, then `tools/look.sh` with places from `street_draw.py spots`.
+
+Two checks against a sign on the wrong building: house numbers follow the metres (find the sum or difference of number and metres on two sure buildings, then test the others with it), and one neighbour you are sure of shows how far the photos of that street are off.
+
+When two walls of a building look nearly the same way, the longer one is taken: add `len` to name the other. Glass has beige blinds by default; showrooms want `curtain=0`.
 
 Rules: never make up a shop name; a sign nobody can read shows its colours and plain bars. Photos are only read, their pixels never go into the map. Logos are a public-domain file in `assets/logos` (add its source to `SOURCES.md`) or a drawing in `pipeline/logos.py`. For one building, `tools/front.py` is quicker.
 
@@ -46,5 +50,7 @@ A building with a tower, dome, unusual outline or that everybody knows is a land
 Buildings traced from satellite pictures work like mapped ones. Their number can change with a new download, so the merge keeps their place (`_at`) and `tools/check_floating.py` fails when one is lost.
 
 ## Things that are not buildings
+
+A building that no longer stands, or an outline traced from a satellite picture where photos show none, goes into the list `gone`. Small traced outlines on the pavement are left out by themselves (`buildings.real`).
 
 Kiosks, bus shelters, boards over the street, planters, railings, flagpoles, grass strips and keep-clear boxes stand in `survey/AREA/things.json`, each with its place and `_photo` or `_note`. `pipeline/survey.py` lists the kinds.
