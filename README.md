@@ -46,7 +46,7 @@ In the order they run:
 
 `tools/street_names.py`, `street_photos.py`, `street_items.py` and `street_draw.py` are for drawing the shop fronts of a street from photos. The `survey-street` skill explains the steps.
 
-To build, compare with real photos and install, use `tools/` or the skills in `.claude/skills/`.
+To build it yourself, draw a street or help in another way, start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 `kn5.py` reads and writes the game's model format. To check results without the game: `simulate.py`, `sim_all.sh` and `scan.sh` run the
 traffic, `routes.py` proves the main routes connect, `render.py` renders the models in Blender, `plot.py` draws the lanes, and `overlay.py` draws them over an aerial photo.
@@ -76,8 +76,10 @@ For the rest of the city:
 
 ## Traffic
 
-Traffic uses the engine from [AC-Sao-Paulo](https://github.com/lleonardos/AC-Sao-Paulo) by Lorenzo Leonardos. Its files are
-not in this repository, because the release carries no licence for them.
+There are two traffic modes:
+
+- **Our own** (`traffic/`): cars, pickups, vans, trucks and the city's buses follow the lanes, keep their distance, give way and stop at the same lights you see. It was written from scratch. It passes its tests outside the game, but nobody has driven with it in the game yet.
+- **The one from [AC-Sao-Paulo](https://github.com/lleonardos/AC-Sao-Paulo)** by Lorenzo Leonardos, adapted to this map and used so far. Its files are not in this repository, because the release carries no licence for them.
 
 ## Data
 

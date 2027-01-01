@@ -18,4 +18,4 @@ Photos are CC BY-SA 4.0. Read facts from them; never put them in the map. Do not
 
 ## Only when the game itself must be tested
 
-Frame rate, traffic and final brightness need the game. Ask the player, wait for a clear yes, then run `bash tools/game.sh AREA views wheel-is-clear`. It switches the wheel off and must never move the car. To start the game for driving: `bash tools/game.sh AREA play`, only when they ask.
+Frame rate, traffic and final brightness need the game. Use the `photograph-in-game` skill, which starts with asking the player.

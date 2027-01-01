@@ -1,0 +1,30 @@
+---
+name: keep-it-light
+description: Use when the São José dos Campos map stutters or drops frames, before and after adding many objects or textures, or when a build runs out of memory.
+---
+
+# Keep the map light
+
+What costs time, in order of weight:
+
+1. **Pieces.** Every separate mesh in view costs the processor the same, large or small. Stutter came from here. Keep `tools/weight.py` at about 1,300 or fewer pieces from any street.
+2. **Shadow casters.** Small, flat or distant things should not cast a shadow.
+3. **Texture memory.** Loading it causes hitches.
+4. **Triangles.** Hardly matter: 25 % more triangles with 15 % fewer pieces is a good trade.
+
+## Measure
+
+`python tools/weight.py D:/ac-sjc/build/centro X,Z`, before and after, from the same two places: `-1230,-2010` and `-1130,-1350`. Frame rate itself can only be measured in the game: see `photograph-in-game`.
+
+## What worked
+
+- Join everything in a block that shares a material into one mesh.
+- Give each block its own facade sheet. A sheet shared across town draws every block that uses it.
+- Three levels of detail for trees and vehicles, with the last one a handful of triangles.
+- Hide small things beyond the distance where they are a few pixels tall.
+
+## Memory while building
+
+The centre needs about 13 GB free. If a build dies without a message, memory ran out: close programs, or lower the number of facade processes. Free large pictures as soon as they are packed.
+
+An optimisation must not change the look. Compare pictures from `tools/look.sh` before and after.
