@@ -82,15 +82,37 @@ def cap(m, key, ring, y, scale=4.0):
     m.add(key, at(ring, y), np.tile([0, 1.0, 0], (len(ring), 1)), ring / scale, tri)
 
 
+def turned(t):
+    """Twice the area of flat triangles, positive when they run counter-clockwise."""
+    a, b = t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]; return a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]
+
+
+def hip_roof(m, P, y, pitch=.42, over=.5, far=1500, key="clay"):
+    """Hip roof with eaves over a plan of any shape: outlines moved inwards step by step, each higher than the one before. Returns the height of its top, or None when the plan is too wide or broken."""
+    P = P.simplify(.25); E = shapely.geometry.polygon.orient(P.buffer(over, join_style="mitre"), 1)
+    if E.geom_type != "Polygon" or E.interiors or not E.is_valid: return None
+    r = shapely.length(shapely.maximum_inscribed_circle(E))
+    if not 1.5 < r < 15: return None
+    rings = [(d, E.buffer(-d, join_style="mitre") if d else E) for d in r * np.array([0, .3, .5, .65, .8, .93])]; V, N, T = [], [], []
+    for (d0, a), (d1, b) in zip(rings, rings[1:] + [(rings[-1][0], shapely.Polygon())]):
+        t = shapely.get_coordinates(shapely.constrained_delaunay_triangles(a.difference(b))).reshape(-1, 4, 2)[:, :3]
+        if not len(t): continue
+        c = turned(t); t = t[np.abs(c) > 1e-5]; c = c[np.abs(c) > 1e-5]; t[c > 0] = t[c > 0][:, ::-1]; q = t.reshape(-1, 2)
+        h = np.where(shapely.distance(shapely.points(q), a.boundary) < 1e-4, d0, d1) if d1 > d0 else np.full(len(q), d0); V.append(np.c_[q[:, 0], y - .12 + h * pitch, q[:, 1]])
+    V = np.vstack(V); t = V.reshape(-1, 3, 3); n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); n /= np.linalg.norm(n, axis=1)[:, None]; g = n[:, [0, 2]]; w = np.hypot(*g.T); g = np.where(w[:, None] > 1e-3, g / np.maximum(w, 1e-3)[:, None], (1.0, 0)); g = np.repeat(g, 3, 0); q = V[:, [0, 2]]
+    m.add((key, "VIS", 1, far), V, np.repeat(n, 3, 0), np.c_[q[:, 0] * g[:, 1] - q[:, 1] * g[:, 0], (q * g).sum(1) * np.hypot(1, pitch)] / 4, np.arange(len(V)).reshape(-1, 3))
+    u = shapely.get_coordinates(shapely.constrained_delaunay_triangles(E.difference(P))).reshape(-1, 4, 2)[:, :3]; c = turned(u); u[c < 0] = u[c < 0][:, ::-1]; u = u.reshape(-1, 2); m.add(("slab", "VIS", 1, 150), at(u, y - .13), np.tile([0, -1.0, 0], (len(u), 1)), u / 4, np.arange(len(u)).reshape(-1, 3))
+    return y - .12 + r * .93 * pitch
+
+
 def tiled_roof(B, P, y, rng, far, gable=None):
     """Hip or gable roof with eaves over a house that is close to a rectangle. gable: texture and the spot on it for the triangles under a gable roof. Returns False when the plan does not suit one."""
     R = P.minimum_rotated_rectangle
-    if R.geom_type != "Polygon" or P.area / max(R.area, 1) < .7:
-        return False
+    if R.geom_type != "Polygon" or P.area / max(R.area, 1) < .8: return P.area < 900 and hip_roof(B.m, P, y, rng.uniform(.38, .48), far=far) is not None
     c = shapely.get_coordinates(R.exterior)[:4]
     if np.hypot(*(c[1] - c[0])) < np.hypot(*(c[2] - c[1])): c = np.roll(c, -1, 0)
     L, W = np.hypot(*(c[1] - c[0])), np.hypot(*(c[2] - c[1]))
-    if W > 16 or W < 3: return False
+    if W > 16 or W < 3: return W > 3 and P.area < 900 and hip_roof(B.m, P, y, rng.uniform(.34, .42), far=far) is not None
     d, r, mid = (c[1] - c[0]) / L, (c[2] - c[1]) / W, c.mean(0); e = .5; a, b = L / 2 + e, W / 2 + e; rise = b * rng.uniform(.38, .5); hip = rng.random() < .6 or P.area < .94 * R.area; k = a - b if hip and a > b else a if not hip else 0
     p = lambda i, j: (mid + d * i + r * j)[None]
     top = y + rise; key = ("clay", "VIS", 1, far); s = np.hypot(b, rise)
@@ -225,7 +247,7 @@ def named_places(data, info, main_pts, box, special):
     reach = cKDTree(main_pts); tree = shapely.STRtree([i[0] for i in info]); known = fronts_.survey.facts("buildings"); done = {n for n, i in enumerate(info) if known.get(str(i[3]), {}).get("facade") or str(i[3]) in fronts_.shopfront.survey()}; used, out = set(), list(SURVEYED_SIGNS)  # those have their sign from the photo
     for e, p in zip(E, P):
         t = e["tags"]
-        if not (box[0] < p[0] < box[2] and box[1] < p[1] < box[3]) or t.get("leisure") == "park" or t.get("tourism") in ("artwork", "information") or t.get("man_made") or t.get("amenity") in ("parking", "bus_station", "toilets", "bench", "atm", "fountain", "taxi"): continue
+        if not (box[0] < p[0] < box[2] and box[1] < p[1] < box[3]) or t.get("leisure") == "park" or t.get("historic") == "aircraft" or t.get("tourism") in ("artwork", "information", "attraction") or t.get("man_made") or t.get("amenity") in ("parking", "bus_station", "toilets", "bench", "atm", "fountain", "taxi"): continue
         k = tree.query_nearest(shapely.Point(p), max_distance=28, return_distance=False)
         if not len(k) or info[k[0]][3] in special: continue
         F, base, h, number, _ = info[k[0]]; r = shapely.get_coordinates(F.exterior); a, b = r[:-1], r[1:]; L = np.hypot(*(b - a).T); mid = (a + b) / 2; n = np.c_[(b - a)[:, 1], -(b - a)[:, 0]] / np.maximum(L, 1e-6)[:, None]
@@ -235,3 +257,11 @@ def named_places(data, info, main_pts, box, special):
         i = order[0]; used.add((k[0], i)); big = t.get("shop") in ("supermarket", "mall", "department_store") or t.get("amenity") in ("hospital", "university", "school") or F.area > 2500; w = min(L[i] * .8, 11 if big else 6.5)
         out.append((t["name"].strip()[:44], *colours(t["name"], t), mid[i], (a - b)[i] / L[i], n[i], base + (max(3.7, min(h - 1.6, 7)) if big else 2.55 if h < 4.5 else 2.75), w, number))
     return out
+
+
+if __name__ == "__main__":
+    class Seen(list):
+        def add(self, *a): self.append(a)
+    L_ = shapely.Polygon([(0, 0), (20, 0), (20, 8), (9, 8), (9, 22), (0, 22)]); m = Seen(); top = hip_roof(m, L_, 3.0); v, n, _, t = m[0][1:]; t = v[t]; flat = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])[:, 1] / 2
+    assert (n[:, 1] > 0).all() and (flat > 0).all() and abs(flat.sum() - L_.buffer(.5, join_style="mitre").area) < .01 and v[:, 1].min() > 2.8 and 4.5 < top < 6, (flat.min(), flat.sum(), top)
+    steep = n[:, 1] < .999; assert np.allclose(n[steep][:, 1], 1 / np.hypot(1, .42), atol=.01) and np.abs(flat[~steep[::3]]).sum() < .12 * flat.sum(), (np.unique(n[:, 1].round(2)), flat[~steep[::3]].sum()); assert hip_roof(Seen(), shapely.box(0, 0, 60, 60), 0) is None; print("ok")
