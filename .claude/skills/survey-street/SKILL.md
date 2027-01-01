@@ -9,7 +9,7 @@ description: Use when making the buildings of a street or block of the S√£o Jos√
 1. `python tools/facades.py centro X,Z HALF_SIZE NAME` (start with a half size of 100). It cuts the front of every building that is not surveyed yet out of real street photos and writes `D:/ac-sjc/photos/facades_NAME_1.jpg` and following, 12 fronts each, and `facades_NAME.json`.
 2. Read each sheet. The number above a picture is the building. The yellow frame is where the map has that wall. It can be up to half a shop off, so when two shops share a frame, take the one that fills most of it and check the order along the street.
 3. Write one entry per building in a JSON file, in the form below. Leave a building out when the photo does not show it (tree, bus, reflections). Never guess a sign: leave `sign` out when it cannot be read.
-4. Merge into `survey/centro/buildings.json`, run `python pipeline/survey.py D:/ac-sjc/build/centro`, then `bash tools/build.sh centro models` and the `compare-with-photos` skill.
+4. `python -X utf8 tools/merge_survey.py centro FILE.json` checks the entries and adds them to `survey/centro/buildings.json`. Then run `python pipeline/survey.py D:/ac-sjc/build/centro`, then `bash tools/build.sh centro models` and the `compare-with-photos` skill.
 
 ```json
 "655422063": {"building:levels": "3", "facade": "panel", "building:colour": "#e2571e", "facade:trim": "#23306e",
