@@ -115,6 +115,12 @@ def corners(road, near, paths):
     return fill.difference(wide).union(road.buffer(1.5).buffer(-1.5).union(paths).intersection(wide))
 
 
+def taper(q, wide, slim):
+    """Outline along q, which begins where a street of half width `wide` turns into one of half width `slim`: the kerb moves in 1 m for every 8 m of way, or faster on a short street."""
+    s = length(q); L = min(8 * (wide - slim), s[-1]); t = np.unique(np.r_[s[s < L], L]); p = np.c_[np.interp(t, s, q[:, 0]), np.interp(t, s, q[:, 1])]; R = right(tangent(p)) * (wide + (slim - wide) * t / L)[:, None]
+    return Polygon(np.vstack([p + R, (p - R)[::-1]])).buffer(0)
+
+
 def polygons(net, turns, lanes):
     """Road area on the ground, footways beside city roads, and bridge outlines."""
     city, fast, deck = [], [], []
@@ -132,6 +138,8 @@ def polygons(net, turns, lanes):
                 if not key[a][0]:  # round the joint where the width changes or roads meet
                     for e in (a, i):
                         (fast if key[a][2] else city).append(shapely.Point(c["xz"][e]).buffer(key[a][1] / 2 - 0.05))
+                    for q, k in ((c["xz"][a:i + 1], a - 1), (c["xz"][a:i + 1][::-1], i)):
+                        if 0 <= k < len(key) and not key[k][0] and key[k][1] > key[a][1] + .6: (fast if key[a][2] else city).append(taper(q, key[k][1] / 2, key[a][1] / 2))
                 a = i
     count = Counter(k for c in net["chains"] for i, k in enumerate(c["nodes"]) for _ in range(1 if i in (0, len(c["nodes"]) - 1) else 2))
     for k, n in count.items():
@@ -242,7 +250,8 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     rails = thin(np.vstack(rails + [t[:, :2] for t in turns]), 1.4)
     near_edge = cKDTree(edge)
     shapely.prepare(road); shapely.prepare(walk)
-    rails = rails[(near_edge.query(rails)[0] > 1.3) & shapely.contains_xy(road, *rails.T)]
+    side = [np.vstack([c[:-1], c[1:]]).reshape(2, -1, 2).mean(0) for p in shapely.get_parts(road) for r in (p.exterior, *p.interiors) for c in (shapely.get_coordinates(r.segmentize(2.5)),)]; side = cKDTree(np.vstack(side))  # middle of every kerb edge: a point inside the circle over an edge would bend the kerb towards it
+    rails = rails[(near_edge.query(rails)[0] > 1.3) & (side.query(rails)[0] > 1.3) & shapely.contains_xy(road, *rails.T)]
     x0, z0, x1, z1 = box
     grid = []
     for step, lo, hi in ((9, 2.5, 40), (24, 40, 260), (75, 260, 1e9)):
@@ -251,7 +260,7 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
         grid.append(g[(d > lo) & (d <= hi)])
     grid = np.vstack(grid)
     grid = grid[~shapely.contains_xy(road, *grid.T)]
-    shore = shore[(near_edge.query(shore)[0] > 1.5) & ~shapely.contains_xy(road, *shore.T)]; grid = grid[cKDTree(shore).query(grid)[0] > 2]
+    shore = shore[(near_edge.query(shore)[0] > 1.5) & (side.query(shore)[0] > 1.3) & ~shapely.contains_xy(road, *shore.T)]; grid = grid[cKDTree(shore).query(grid)[0] > 2]
     P = np.vstack([edge, rails, grid, shore])
     T = Delaunay(P).simplices
     mid = P[T].mean(1)
@@ -487,7 +496,7 @@ def divider(net, G, road, m):
         w = np.array([width(r0[j]) / 2 for j in c["seg"]]); R = right(tangent(c["xz"])); s = length(c["xz"])
         for lo, hi in _runs(ok):
             q = c["xz"][lo:hi + 1] - R[lo:hi + 1] * (np.r_[w[lo:hi], w[hi - 1]] + .45)[:, None]
-            free = ~shapely.contains_xy(road, *q.T)
+            free = ~shapely.contains_xy(road, *q.T) & ~shapely.contains_xy(road, *(q - R[lo:hi + 1] * .5).T); free[:-1] &= ~shapely.intersects(road, shapely.linestrings(np.stack([q[:-1], q[1:]], 1)))
             y = G(q[:, 0], q[:, 1])
             for a, b in _runs(free[:-1] & free[1:]):
                 A, B = q[a:b + 1], q[a:b + 1] - R[lo + a:lo + b + 1] * .4
