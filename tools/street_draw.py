@@ -36,7 +36,7 @@ def draw(area,n,*only):
         r=shapely.get_coordinates(Pn.exterior); d=r[1:]-r[:-1]; L=np.hypot(*d.T); d=d[L>.05]; L=L[L>.05]; nn=np.c_[d[:,1],0*L,-d[:,0]]/L[:,None]
         try: f=shopfront.faces(b,d,L,nn)
         except AssertionError as e: print(k,e); continue
-        J+=[(k,w,float(L[i])) for i,w in f.items()]
+        J+=[(k,{**w,'h':min(w['h'],b.get('top',99))},float(L[i])) for i,w in f.items()]  # as the build does
         for i in set(range(len(L)))-set(f) if 'rest' not in b else ():  # nothing else would tell that a wall people see was forgotten
             m=(r[:-1][np.hypot(*(r[1:]-r[:-1]).T)>.05][i]+d[i]/2); far=m+nn[i,[0,2]]*9
             if L[i]>5 and road.intersects(shapely.LineString([m+nn[i,[0,2]]*.3,far])): print(k,f'has no picture for its wall of {L[i]:.1f} m to {math.degrees(math.atan2(nn[i,0],-nn[i,2]))%360:.0f}, which faces a street')
