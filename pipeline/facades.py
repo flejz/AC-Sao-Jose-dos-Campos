@@ -103,7 +103,7 @@ def towers():
             d.rectangle((a, y, b + n - 1, y + n - 1), fill=wall)
             if k == 7:  # curtain wall
                 for x in range(a, b + n, 64):
-                    d.rectangle((x + 2, y + 3, x + 61, y + 176), fill=shade(glass, rng.uniform(.8, 1.2))); d.rectangle((x + 2, y + 180, x + 61, y + n - 2), fill=shade(trim, rng.uniform(.95, 1.05)))
+                    d.rectangle((x + 2, y + 3, x + 61, y + 176), fill=shade(glass, rng.uniform(.72, 1.02))); d.rectangle((x + 2, y + 180, x + 61, y + n - 2), fill=shade(trim, rng.uniform(.95, 1.05)))  # skin.facade takes only dark blue for glass
                 continue
             window(d, a + 34, y + 66, 1.45 * s * .75, 100, rng, glass, (226, 228, 228)); window(d, a + 176, y + 66, 44, 56, rng, glass, (226, 228, 228), 1)
             d.rectangle((a, y, a + 9, y + n), fill=trim if k in (1, 3, 4) else shade(wall, .93))
