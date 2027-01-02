@@ -16,7 +16,7 @@ import photos
 from photos import ROOT, WORK, fetch, near, bright, project
 import detail, surface, survey
 
-area = sys.argv[1]; only = {int(i) for i in sys.argv[3].split(",")} if sys.argv[2] == "ids" else None
+area = sys.argv[1]; only = {int(i.split(":")[0]): i.split(":")[1:] for i in sys.argv[3].split(",")} if sys.argv[2] == "ids" else None  # ID or ID:DIRECTION for one wall
 if only: q_ = np.vstack([p for i, _, _, p in detail.load(str(WORK / "data"), area)["osm"] + detail.traced(WORK / "data") if i in only]); at, R, name = q_.mean(0), float(np.abs(q_ - q_.mean(0)).max()) + 5, "ids"
 else: at, R, name = tuple(map(float, sys.argv[2].split(","))), float(sys.argv[3]), sys.argv[4]
 net = pickle.load(open(WORK / f"build/{area}/heights.pkl", "rb")); surface.settle(net); G = surface.Ground(net); D = detail.load(str(WORK / "data"), area); D["osm"] += detail.traced(WORK / "data")
@@ -62,7 +62,7 @@ def straight(m, i, A, E, y0, L, H=11.0, k=60):
 if only:
     for b in only:
         rows = []
-        for (_, L, to), c in sorted(((k, c) for k, c in walls.items() if k[0] == b), key=lambda t: -max(v[0] for v in t[1]))[:2]:
+        for (_, L, to), c in sorted(((k, c) for k, c in walls.items() if k[0] == b and (not only[b] or abs((int(only[b][0]) - k[2] + 180) % 360 - 180) < 4)), key=lambda t: -max(v[0] for v in t[1]))[:2]:
             c.sort(key=lambda v: -v[0]); second = next((v for v in c[1:] if np.hypot(*(v[1]["p"] - c[0][1]["p"])) > 5), None)
             for v in filter(None, (c[0], second)): rows.append((L, to, v))
         S = []

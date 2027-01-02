@@ -59,7 +59,7 @@ def near(x, z, r):
 
 
 # upward slope of the camera, judged from the horizon in the photos; the tilt Mapillary computes jumps between 2 and 30 degrees for one and the same car camera
-TILT = {"yaf1": .36, "and_eng": .165}
+TILT = {"yaf1": .567, "and_eng": .165}  # slope of the view. yaf1: the far end of a level street stands at .915 of the height; .36 was right only for the wrong lens and put walls 3 m too low and aslant
 
 
 def project(i, P):
@@ -71,9 +71,14 @@ def project(i, P):
     return np.c_[x * g + .5, y * g * i["width"] / i["height"] + .5], z
 
 
+def horizon(i):
+    """Height in a photo where level ground ends, 0 to 1 from the top."""
+    a = math.radians(i["computed_compass_angle"]); return float(project({**i, "p": (0, 0), "y": 0}, np.array([[math.sin(a) * 1e6, 0, -math.cos(a) * 1e6]]))[0][0, 1])
+
+
 def view(i):
     f = (i.get("camera_parameters") or [.8])[0]; w, h = i["width"], i["height"]
-    return {"photo": i["id"], "x": round(i["x"], 1), "z": round(i["z"], 1), "heading": round(i["computed_compass_angle"], 1), "pitch": TILT.get((i.get("creator") or {}).get("username"), 0), "fov": round(math.degrees(2 * math.atan(h / 2 / (f * max(w, h)))), 1),
+    return {"photo": i["id"], "x": round(i["x"], 1), "z": round(i["z"], 1), "heading": round(i["computed_compass_angle"], 1), "pitch": round((horizon(i) - .5) * h / w / f, 3), "fov": round(math.degrees(2 * math.atan(h / 2 / (f * max(w, h)))), 1),
             "aspect": round(w / h, 3), "date": __import__("time").strftime("%Y-%m", __import__("time").gmtime(i["captured_at"] / 1000)), "by": (i.get("creator") or {}).get("username")}
 
 
@@ -84,6 +89,7 @@ def fetch(i):
 
 
 if __name__ == "__main__":
+    dash = {"computed_compass_angle": 40, "creator": {"username": "yaf1"}, "camera_type": "fisheye", "camera_parameters": [.46, -.05, 0], "width": 3840, "height": 2160}; assert abs(horizon(dash) - .915) < .02, "TILT does not fit the lens: see where a level street ends in a photo"
     do, area, *rest = sys.argv[1:]; book = ROOT / "survey" / area / "views.json"; views = json.loads(book.read_text()) if book.exists() else []
     if do == "pick":
         for p in rest[0].split(";"):
