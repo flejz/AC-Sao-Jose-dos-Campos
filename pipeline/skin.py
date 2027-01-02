@@ -153,7 +153,9 @@ def skin(model):
         elif wall(k):
             new = dict(zip((f"f_{k}.dds", f"fn_{k}.dds", f"fm_{k}.dds"), done[k])) | {"flat.dds": dds(np.full((8, 8, 3), 255.0))}
             shader, p, s = "ksPerPixelMultiMap", dict(ksAmbient=.2, ksDiffuse=.19, ksSpecular=.42, ksSpecularEXP=70, ksAlphaRef=0, ksEmissive=0, fresnelC=.05, fresnelEXP=3.2, fresnelMaxLevel=.6, isAdditive=1, useDetail=0, detailUVMultiplier=1, shadowBiasMult=0, nmObjectSpace=0, sunSpecular=0, sunSpecularEXP=0), [("txDiffuse", f"f_{k}"), ("txNormal", f"fn_{k}"), ("txMaps", f"fm_{k}"), ("txDetail", "flat")]
-        else: continue
+        else:
+            if k == "farwalls": T["farwalls.dds"] = dds(np.asarray(Image.open(io.BytesIO(T["farwalls.png"])).convert("RGB"), float)); m["samples"] = [("txDiffuse", 0, "farwalls.dds")]
+            continue
         T |= {f"{t}.dds": new[f"{t}.dds"] for _, t in s}
         m |= {"shader": shader, "props": [(n, (float(v), float(v) if n == "detailNMMult" else 0.0, float(v) if n == "detailNMMult" else 0.0) + (0.0,) * 7) for n, v in p.items()], "samples": [(n, j, f"{t}.dds") for j, (n, t) in enumerate(s)]}
     for n in model["root"]["children"]:

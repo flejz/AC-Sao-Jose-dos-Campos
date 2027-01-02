@@ -9,6 +9,7 @@ from pathlib import Path
 import mapbox_earcut
 import numpy as np
 import shapely
+from PIL import Image
 from scipy.spatial import Delaunay, cKDTree
 from shapely import LineString, Polygon
 
@@ -21,6 +22,7 @@ from surface import Ground, layers, settle
 TILE = 250.0
 KERB = 0.14
 DRAW = {"1GUIA": 350, "1CALCADA": 900, "marks": 3000, "mark_signs": 700}  # metres at which a surface or material disappears when its part does not say
+NEAR = 450  # metres at which the many wall sheets of a place give way to one small picture of them all
 FAR = 1500
 FLAT = {"asphalt", "walk", "grass", "yard", "lot", "water", "court", "plaza", "bike", "pool", "kerb", "zebra", "red"}  # lying on the ground: these throw no shadow
 IDENTITY = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
@@ -65,8 +67,9 @@ class Model:
         packed = defaultdict(list)  # every piece costs the processor a drawing call, several with shadows and mirrors: few view distances mean few pieces
         for (mat, prefix, shown, lod), parts in self.parts.items():
             lo_, hi_ = lod if isinstance(lod, tuple) else (0, lod or DRAW.get(mat, DRAW.get(prefix, FAR)))
-            if not lo_: hi_ = 250 if hi_ <= 300 else 800 if hi_ <= 1000 else 1500 if hi_ <= 1600 else hi_
-            if hi_ == 800 and mat.startswith(("surveyed", "slab", "walls", "shops", "towers")): hi_ = 1500  # whole buildings share one distance
+            split = NEAR in (lo_, hi_) and mat.startswith(("surveyed", "farwalls"))
+            if not lo_ and not split: hi_ = 250 if hi_ <= 300 else 800 if hi_ <= 1000 else 1500 if hi_ <= 1600 else hi_
+            if hi_ == 800 and not split and mat.startswith(("surveyed", "slab", "walls", "shops", "towers")): hi_ = 1500  # whole buildings share one distance
             if mat.startswith("sig_"): hi_ = 450  # six lamps, each a material of its own
             if mat in FLAT and prefix == "VIS" and hi_ >= 800: hi_ = 30000  # land is seen from any distance
             if prefix == "1WALL" and shown:  # what is seen and what is hit are separate: together with the other visible parts it costs one drawing call less, and nothing hidden is drawn
@@ -81,8 +84,9 @@ class Model:
             T[flip] = T[flip][:, ::-1]
             T = T[np.linalg.norm(g, axis=1) > 1e-5]
             mid = V[T].mean(1)
-            size = 1e6 if hi_ >= 30000 else TILE * 4 if mat in FLAT and prefix == "VIS" else TILE * 2 if (hi_ >= 800 or mat.startswith("sig_")) and not lo_ else TILE  # the game measures to the middle of a piece, so every distance grows by the reach of one
-            if 0 < lo_ < 1000: lo_ += size * .7
+            size = 1e6 if hi_ >= 30000 else TILE * 4 if mat in FLAT and prefix == "VIS" else TILE * 2 if (hi_ >= 800 or mat.startswith("sig_")) and not lo_ or NEAR in (lo_, hi_) and mat.startswith(("surveyed", "farwalls")) else TILE  # the game measures to the middle of a piece, so every distance grows by the reach of one
+            pair = NEAR in (lo_, hi_) and mat.startswith(("surveyed", "farwalls"))
+            if 0 < lo_ < 1000: lo_ += size * .7 - (40 if pair else 0)  # a little of both rather than a hole
             if hi_: hi_ += size * .7
             cell = np.floor(mid[:, [0, 2]] / size).astype(int)
             _, inv = np.unique(cell, axis=0, return_inverse=True)
@@ -92,12 +96,13 @@ class Model:
                     use, idx = np.unique(tri, return_inverse=True)
                     v = V[use]
                     c = (v.min(0) + v.max(0)) / 2
+                    if pair: c[[0, 2]] = (np.floor(mid[t[0], [0, 2]] / size) + .5) * size  # both halves are measured to the same point
                     nn = N[use]
                     tan = np.cross(nn, [0, 0, 1.0]); bad = np.linalg.norm(tan, axis=1) < 1e-3; tan[bad] = [1, 0, 0]
                     tan /= np.linalg.norm(tan, axis=1)[:, None]
                     out = np.hstack([v, nn, U[use], tan]).astype("<f4")
                     top = MATERIALS[mat][5] or mat.startswith("tree")
-                    root["children"].append({"type": 2, "name": f"{prefix}_{mat}_{serial}", "active": 1, "flags": (0 if MATERIALS[mat][5] or MATERIALS[mat][4] == 2 or mat in FLAT or mat.startswith(("names", "places", "sig_", "mark_signs")) else 1, int(shown), int(MATERIALS[mat][4] == 2)), "vertices": out.tobytes(), "indices": idx.ravel().astype("<u2").tobytes(),
+                    root["children"].append({"type": 2, "name": f"{prefix}_{mat}_{serial}", "active": 1, "flags": (0 if MATERIALS[mat][5] or MATERIALS[mat][4] == 2 or mat in FLAT or mat.startswith(("names", "places", "sig_", "mark_signs", "farwalls")) else 1, int(shown), int(MATERIALS[mat][4] == 2)), "vertices": out.tobytes(), "indices": idx.ravel().astype("<u2").tobytes(),
                                              "material": order[mat], "layer": 0, "lod_in": float(lo_), "lod_out": float(hi_), "sphere": (*map(float, c), float(np.linalg.norm(v - c, axis=1).max())), "renderable": int(shown), "children": []})
                     serial += 1
         images = {MATERIALS[m][0] + ".png" for m in mats}
@@ -108,6 +113,22 @@ class Model:
             props = [("ksAmbient", amb * .62), ("ksDiffuse", dif * .6), ("ksSpecular", spec), ("ksSpecularEXP", 14.0), ("ksAlphaRef", 0.5 if cut == 1 else 0.0), ("ksEmissive", 0.0)]
             materials.append({"name": m, "shader": "ksPerPixelAT" if cut == 1 else "ksPerPixel", "blend": int(cut == 2), "alpha_test": int(cut == 1), "depth": 0, "props": [(k, (v,) + (0.0,) * 9) for k, v in props], "samples": [("txDiffuse", 0, t + ".png")]})
         return kn5.dumps(skin.skin({"version": 5, "extra": None, "textures": [(1, i, everything[i]) for i in sorted(images)], "materials": materials, "root": root}))
+
+
+def far_walls(parts, heights):
+    """Walls far away: every sheet of walls a sixteenth of its size on one picture, so that a whole tile is drawn in one go. heights: pixels of every sheet, as (width, height). Returns where each sheet lies on the picture, and its size."""
+    place, x, y, row = {}, 0, 0, 0
+    for k, (w, h) in sorted(heights.items(), key=lambda e: (-e[1][1], e[0])):
+        w, h = w // 16, h // 16
+        if x + w > 4096: x, y, row = 0, y + row, 0
+        place[k] = (x, y, w, h); x += w; row = max(row, h)
+    tall = 2 ** int(np.ceil(np.log2(max(y + row, 256)))); assert tall <= 8192, "too many wall sheets for one picture"
+    for key in [k for k in parts if k[0] in place and k[2]]:
+        mat, prefix, shown, lod = key; lo, hi = lod if isinstance(lod, tuple) else (0, lod or FAR)
+        if lo or hi <= 300: continue
+        x, y, w, h = place[mat]; v = parts.pop(key); parts[mat, prefix, shown, (0, NEAR)] += v
+        parts["farwalls", "VIS", 1, (NEAR, FAR)] += [(a, n, (np.clip(uv, 0, 1) * (w, h) + (x, y)) / (4096, tall), t) for a, n, uv, t in v]
+    return place, (4096, tall)
 
 
 def corners(road, near, paths):
@@ -605,8 +626,12 @@ if __name__ == "__main__":
         for m in models.values(): fronts.shopfront.settle(m.parts)
         print(f"walls from photos on {len(fronts.shopfront._sheets)} sheets, {sum(s.height for s in fronts.shopfront._sheets) / 4096:.1f} full ones")
         fronts.shopfront.tidy(); fronts.shopfront._sheets.clear()  # 64 MB each: let go of every sheet as soon as it is packed
+        spots, size_ = far_walls(city.parts, {k: i.size for k, i in sheets.items() if k.startswith("surveyed")}); far_ = Image.new("RGB", size_, (150, 150, 148))
         for k in list(sheets):
-            img = sheets.pop(k); TEXTURES[f"{k}.png"] = tex.png(np.asarray(img)); MATERIALS.setdefault(k, (k, .34, .32, .06, 0, 0))
+            img = sheets.pop(k)
+            if k in spots: img = Image.fromarray(np.asarray(img)); far_.paste(img.convert("RGB").resize(spots[k][2:], Image.BOX), spots[k][:2])
+            TEXTURES[f"{k}.png"] = tex.png(np.asarray(img)); MATERIALS.setdefault(k, (k, .34, .32, .06, 0, 0))
+        TEXTURES["farwalls.png"] = tex.png(np.asarray(far_)); MATERIALS["farwalls"] = ("farwalls", .322, .317, .06, 0, 0); print(f"far walls: {len(spots)} sheets on one of {size_}")
         pickle.dump({"lamps": lamps, "pits": n, "box": box_, "road": road}, open(out / "scene.pkl", "wb"))
     if "city" in models:  # 40 wall sheets to a file: one file with all of them passes 2 GB, and packing it needs several times that
         for key in [k for k in city.parts if k[0].startswith("surveyed_f") and int(k[0][10:]) >= 40]: n_ = f"city{int(key[0][10:]) // 40}"; models.setdefault(n_, Model(n_)).parts[key] = city.parts.pop(key)
