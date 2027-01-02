@@ -19,6 +19,7 @@ from surface import Ground, settle
 
 SHIFT = 1.7, -2.3  # metres the height map has to move east and south to fit the mapped buildings
 LOW = 3.0  # metres; lower growth is hedge or grass
+REAL = [0, 3, 4, 7, 12, 18, 60], [0, 3, 6, 11, 14.5, 18, 60]  # the height map squashes trees: beside power poles of 9 to 10 m half of 28 crowns in street photos reach 12 m, the map says 9. Left: map, right: metres
 # kind: height and crown width of its model in metres
 KINDS = {"sibipiruna": (11.0, 15.7), "street": (8.0, 9.0), "oiti": (8.0, 8.5), "ficus": (7.0, 9.0), "imperial": (16.0, 7.4), "jeriva": (9.0, 6.0)}
 KINDS |= {f"{k}_alta": KINDS[k] for k in ("sibipiruna", "street")}
@@ -29,7 +30,7 @@ def canopy(data, box):
     """Height of the vegetation on a 1 m grid; row 0 is the north edge of the box."""
     X, Z = np.meshgrid(np.arange(box[0] + .5, box[2]), np.arange(box[1] + .5, box[3])); X, Z = X - SHIFT[0], Z - SHIFT[1]; lon, lat = network._TM.transform(X, -Z, direction="INVERSE")
     with rasterio.open(data / "canopy_height.tif") as d:
-        x, y = rasterio.warp.transform("EPSG:4326", d.crs, lon.ravel(), lat.ravel()); c, r = ~d.transform * (np.array(x), np.array(y)); return map_coordinates(d.read(1).astype(float), [r - .5, c - .5], order=1, cval=0).reshape(X.shape)
+        x, y = rasterio.warp.transform("EPSG:4326", d.crs, lon.ravel(), lat.ravel()); c, r = ~d.transform * (np.array(x), np.array(y)); return np.interp(map_coordinates(d.read(1).astype(float), [r - .5, c - .5], order=1, cval=0), *REAL).reshape(X.shape)
 
 
 def tops(H, rng):
@@ -108,8 +109,8 @@ if __name__ == "__main__":
     seen = maximum_filter(H, 5)[cell(M[:, 0], M[:, 1])]; mh = np.where(M[:, 2] > 0, M[:, 2], np.where(seen > LOW, seen, rng.uniform(4, 6, len(M))))
     free = cKDTree(M[:, :2]).query(T)[0] > 1.2 + .22 * h if len(M) else np.ones(len(T), bool)  # a mapped tree owns the crown above it
     P = np.vstack([M[:, :2], T[free]]); h = np.r_[mh, h[free]]; palm = np.r_[M[:, 3] > 0, np.zeros(free.sum(), bool)]; first = np.arange(len(P)) < len(M)
-    sq = detail.squares(str(data), box); inside = shapely.contains_xy(sq, *P.T) if sq is not None else np.zeros(len(P), bool); h = np.where(inside & ~first, np.minimum(h * 1.9, 21), h)  # the height map flattens the old trees of the squares: photos from beside them show tops of 18 to 20 m
-    ring = (uniform_filter(H, 9) * 81 - uniform_filter(H, 5) * 25) / 56; spike = ~first & ((h > 9) & (ring[cell(*P.T)] < .22 * h) | inside & (h > 9) & (rng.random(len(h)) < .12))  # photos show palms among the trees of every square
+    sq = detail.squares(str(data), box); inside = shapely.contains_xy(sq, *P.T) if sq is not None else np.zeros(len(P), bool); h = np.where(inside & ~first, np.minimum(h * 1.45, 21), h)  # the height map flattens the old trees of the squares: photos from beside them show tops of 18 to 20 m
+    ring = (uniform_filter(H, 9) * 81 - uniform_filter(H, 5) * 25) / 56; spike = ~first & ((h > 12.5) & (ring[cell(*P.T)] < .22 * h) | inside & (h > 12.5) & (rng.random(len(h)) < .12))  # photos show palms among the trees of every square
     # nearest free spot for every trunk, on a half metre grid
     S = 2; n = (H.shape[0] * S, H.shape[1] * S); B = rasterio.features.rasterize([g for v in bad.values() for g in v if not g.is_empty], n, transform=from_origin(box[0], box[1], 1 / S, -1 / S), all_touched=True).astype(bool)
     far, near = distance_transform_edt(B, return_indices=True); i = ((P[:, 1] - box[1]) * S).astype(int).clip(0, n[0] - 1), ((P[:, 0] - box[0]) * S).astype(int).clip(0, n[1] - 1); d = far[i] / S; moved = d > 0
