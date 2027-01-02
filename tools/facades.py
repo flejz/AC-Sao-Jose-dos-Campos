@@ -23,7 +23,8 @@ net = pickle.load(open(WORK / f"build/{area}/heights.pkl", "rb")); surface.settl
 C = np.vstack([c["xz"] for c in net["chains"]]); T = np.vstack([np.gradient(c["xz"], axis=0) for c in net["chains"]]); T /= np.maximum(np.hypot(*T.T), 1e-9)[:, None]; street = cKDTree(C)
 known = survey.facts("buildings")  # already surveyed ones are left out
 B = {i: detail.polygon(p) for i, k, t, p in D["osm"] if "building" in t and k == "way" and (i in only if only else np.abs(p.mean(0) - at).max() < R and not known.get(str(i), {}).get("facade"))}; tags = {i: t for i, _, t, _ in D["osm"] if i in B}; every = {i: detail.polygon(p) for i, k, t, p in D["osm"] if "building" in t and k == "way"}; all_ids = list(every); tree = shapely.STRtree([every[i] for i in all_ids])
-I = near(*at, R + 30); print(len(B), "buildings,", len(I), "photos")
+I = list({i["id"]: i for b in B for i in near(*B[b].centroid.coords[0], math.sqrt(B[b].area) + 45)}.values()) if only else near(*at, R + 30)  # Mapillary gives 2000 photos at most: one box around places far apart misses them all
+print(len(B), "buildings,", len(I), "photos")
 for i in I:  # put the camera on its street, as positions are up to 15 m off sideways
     a = math.radians(i["computed_compass_angle"]); q = np.array([i["x"], i["z"]]); d, k = street.query(q, k=60); d = d + 40 * (np.abs(T[k] @ (math.sin(a), -math.cos(a))) < .85); k = k[d.argmin()]; r = np.array([-T[k][1], T[k][0]]); off = (q - C[k]) @ r; i["p"] = q + r * (np.clip(off, -2.5, 2.5) - off); i["y"] = float(G(*i["p"][:, None])[0]) + 1.5
 
