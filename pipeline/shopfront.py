@@ -38,10 +38,14 @@ _block = [None]  # part of town being built, as large as one piece of the model:
 def rgb(c): return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
 
 
+REST = "none", "glass", "shutter", "open"  # what the walls nobody drew show at street level
+
+
 @lru_cache(None)
 def survey():
     """The drawn fronts of every area, by building number."""
-    return {k: v for f in sorted(ROOT.glob("survey/*/fronts.json")) for k, v in json.loads(f.read_text(encoding="utf8")).items()}
+    F = {k: v for f in sorted(ROOT.glob("survey/*/fronts.json")) for k, v in json.loads(f.read_text(encoding="utf8")).items()}
+    bad = {k: v["rest"] for k, v in F.items() if v.get("rest", "none") not in REST}; assert not bad, f"rest must be one of {REST}: {bad}"; return F
 
 
 @lru_cache(None)
@@ -347,7 +351,7 @@ def letters(text, font, x0, x1, y0, y1):
 
 def faces(spec, d, L, n):
     """Which wall each part of the survey is about: {index of the wall: part}."""
-    out = {}
+    out = {}; assert spec.get("rest", "none") in REST, f"rest must be one of {REST}"
     for w in spec["walls"]:
         a = np.radians(w["to"]); look = n[:, 0] * np.sin(a) - n[:, 2] * np.cos(a); fit = np.where(look > np.cos(np.radians(40)), 1 / (.1 + abs(L - w["len"])) if "len" in w else L, 0)
         for i in out: fit[i] = 0

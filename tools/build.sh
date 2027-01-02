@@ -7,6 +7,7 @@ if [ "$2" != models ]; then
   { "$PY" network.py $D $OUT $AREA && "$PY" heights.py $D $OUT && "$PY" lanes.py $OUT && "$PY" sweep_points.py $OUT; } > $OUT/roads.log 2>&1 || { echo "ROADS FAILED"; tail -5 $OUT/roads.log; exit 1; }
   grep -E "chains, km|surveyed|largest gap|lanes \(" $OUT/roads.log
 fi
+"$PY" -c "import shopfront; shopfront.survey()" || exit 1  # a bad word in the survey shows now, not after ten minutes
 [ "$SJC_JOBS" = 1 ] && export OPENBLAS_NUM_THREADS=1  # each process would reserve 1 GB for its threads
 rm -f $OUT/models/*.kn5; alone() { [ "$SJC_JOBS" != 1 ] || wait $1; }
 "$PY" -u mesh.py $D $OUT land > $OUT/land.log 2>&1 & a=$!; alone $a; "$PY" -u mesh.py $D $OUT city > $OUT/city.log 2>&1 & b=$!
