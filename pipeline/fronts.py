@@ -32,10 +32,18 @@ def quiet(c):
     v = [int(c[i:i + 2], 16) for i in (1, 3, 5)]; g = max(v); k = min(1, .22 * g / max(g - min(v), 1)); return "#" + "".join(f"{round((g - (g - x) * k) * (1 if k == 1 else .4) + (0 if k == 1 else .6 * 214)):02x}" for x in v)
 
 
+def near(c, step, tints):
+    """The closest of a few colours. Brightness and tint are rounded apart: red, green and blue rounded one by one turned cream walls pink and green."""
+    g = max(c); top = min(int(g / step + .5) * step, 250); return tuple(max(0, int(top - min(tints, key=lambda d: abs(d - (g - v))))) for v in c)
+
+
+assert near((236, 232, 224), 26, (0, 6, 13, 22)) == (234, 228, 221) and len(set(near((206, 206, 206), 26, (0, 6)))) == 1
+
+
 def cell(kind, wall, trim=(150, 150, 148)):
     assert kind in KINDS, kind
     if kind in ("blank", "plain"): kind, trim = "plain", (0, 0, 0)
-    return _cells.setdefault((_block[0], kind, tuple(min(v // 26 * 26 + 13, 250) for v in wall), tuple(min(v // 51 * 51 + 25, 250) for v in trim)), len(_cells))  # close colours share a place
+    return _cells.setdefault((_block[0], kind, near(wall, 26, (0, 6, 13, 22, 34, 52, 80, 115, 160, 210)), near(trim, 51, (0, 13, 34, 80, 160, 210))), len(_cells))  # close colours share a place
 
 
 def sheets():
