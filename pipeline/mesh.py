@@ -300,6 +300,8 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     kind = np.where(shapely.contains_xy(road, *mid.T), 0, np.where(shapely.contains_xy(walk, *mid.T), 1, 2))
     kind[(kind == 2) & (cKDTree(built).query(mid)[0] < (14 if net["region"] in network.DETAILED else 8))] = 4
     if net["region"] in network.DETAILED: kind[(kind > 1) & (cKDTree(built).query(mid)[0] < 14) & (cKDTree(ring_points(road, 2.0)).query(mid)[0] < 10)] = 1  # in the centre the footway reaches the walls
+    isle = [h for p in shapely.get_parts(road) for r in p.interiors for h in (shapely.Polygon(r),) if h.area > 25 and 2 * h.area / h.length > 1.5 and h.buffer(-7).area < .02 * h.area]  # between two carriageways grass grows, not paving: so on every one of 16 medians looked up in photos
+    homes = shapely.STRtree(shapely.points(built)); isle = [h for h in isle if not len(homes.query(h, "contains"))]; i = shapely.STRtree(shapely.points(mid)).query(isle, predicate="contains")[1]; kind[i[np.isin(kind[i], (1, 4))]] = 2; print(f"grass on {len(isle)} medians, {sum(h.area for h in isle):.0f} m2")
     at_, p_ = shapely.STRtree(shapely.points(mid)).query([p for _, p in special], predicate="contains")[::-1]
     land = kind[at_] >= 2; kind[at_[land]] = np.array([k for k, _ in special])[p_[land]]
     y = G(P[:, 0], P[:, 1])
