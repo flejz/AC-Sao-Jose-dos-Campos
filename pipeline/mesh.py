@@ -638,10 +638,10 @@ if __name__ == "__main__":
             TEXTURES[f"{k}.png"] = tex.png(np.asarray(img)); MATERIALS.setdefault(k, (k, .34, .32, .06, 0, 0))
         TEXTURES["farwalls.png"] = tex.png(np.asarray(far_)); MATERIALS["farwalls"] = ("farwalls", .322, .317, .06, 0, 0); print(f"far walls: {len(spots)} sheets on one of {size_}")
         pickle.dump({"lamps": lamps, "pits": n, "box": box_, "road": road}, open(out / "scene.pkl", "wb"))
-    if "city" in models:  # 40 wall sheets to a file: one file with all of them passes 2 GB, and packing it needs several times that
+    if "city" in models:  # 25 to 40 wall sheets to a file: one file with all of them passes 2 GB, and packing it needs several times that
         for key in [k for k in city.parts if k[0].startswith("surveyed_f") and int(k[0][10:]) >= 40]: n_ = f"city{int(key[0][10:]) // 40}"; models.setdefault(n_, Model(n_)).parts[key] = city.parts.pop(key)
-        for key in [k for k in city.parts if k[0].startswith("surveyed_") and k[0][9:].isdigit()]: n_ = f"city{'abcdefghij'[int(key[0][9:]) // 50]}"; models.setdefault(n_, Model(n_)).parts[key] = city.parts.pop(key)
+        for key in [k for k in city.parts if k[0].startswith("surveyed_") and k[0][9:].isdigit()]: n_ = f"city{'abcdefghijklmnopqrst'[int(key[0][9:]) // 25]}"; models.setdefault(n_, Model(n_)).parts[key] = city.parts.pop(key)
     (out / "models").mkdir(exist_ok=True); [f.unlink() for f in (out / "models").glob("city?.kn5") if "city" in models]
     for k in list(models):
-        m = models.pop(k); city = None; raw_ = m.build(); assert len(raw_) < 1.9e9, f"{k}.kn5 would be {len(raw_) / 1e9:.1f} GB: spread its sheets over more files"; (out / "models" / f"{k}.kn5").write_bytes(raw_); print(f"  {k}.kn5 {len(raw_) / 1e6:.1f} MB")
+        m = models.pop(k); city = raw_ = None; raw_ = m.build(); assert len(raw_) < 1.9e9, f"{k}.kn5 would be {len(raw_) / 1e9:.1f} GB: spread its sheets over more files"; (out / "models" / f"{k}.kn5").write_bytes(raw_); print(f"  {k}.kn5 {len(raw_) / 1e6:.1f} MB")
     print(f"{time.time() - t0:.0f} s")
