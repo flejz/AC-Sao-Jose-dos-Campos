@@ -59,9 +59,19 @@ def decal_sheet():
     return img
 
 
+def boards():
+    """Every board there is a picture of: those over the street and the names of viaducts."""
+    return survey.things("boards") + [{"rows": [{"back": "#1d4f9c", "lines": b["lines"]}]} for o in survey.things("bridges") for b in o.get("boards", [])]
+
+
+def board_place(lines):
+    """Where the picture with these words is on the sheet of boards."""
+    Q = boards(); k = next(i for i, q in enumerate(Q) if q["rows"][0]["lines"] == lines); rows = (len(Q) + 1) // 2; u, v = k % 2 / 2, k // 2 / rows; return u + .002, v + .002 / rows, u + .498, v + (1 - .004) / rows
+
+
 def board_sheet():
     """The boards over the street, 512 x 256 each: coloured rows with two lines of words and perhaps an arrow."""
-    Q = survey.things("boards"); img = Image.new("RGB", (1024, 256 * max(1, (len(Q) + 1) // 2)), (60, 60, 60)); d = ImageDraw.Draw(img)
+    Q = boards(); img = Image.new("RGB", (1024, 256 * max(1, (len(Q) + 1) // 2)), (60, 60, 60)); d = ImageDraw.Draw(img)
     for k, q in enumerate(Q):
         x, y, h = k % 2 * 512, k // 2 * 256, 256 // len(q["rows"])
         for i, r in enumerate(q["rows"]):
@@ -156,7 +166,7 @@ def build(kit, L, data, net, G, road, m):
         if not len(q): continue
         q, d, r, y = q[0], d[0], r[0], y[0]; f = np.linspace(0, np.pi / 2, 7)
         if "heading" in o: t = np.radians(o["heading"]); d = np.array([np.sin(t), -np.cos(t)]); r = np.array([-d[1], d[0]]) * (1 if o.get("side") != "left" else -1)  # where its drivers are going: needed on a median, between two directions
-        top = o["bottom"] + .9; a = q - r * (1.6 * (1 - np.cos(f)))[:, None]; out_ = q - r * o["reach"]; c = out_ - d * .09; w, h = o["width"], o["width"] / 2; rows = max(1, (len(Q) + 1) // 2); u, v = k % 2 / 2, k // 2 / rows
+        top = o["bottom"] + .9; a = q - r * (1.6 * (1 - np.cos(f)))[:, None]; out_ = q - r * o["reach"]; c = out_ - d * .09; w, h = o["width"], o["width"] / 2; rows = (len(boards()) + 1) // 2; u, v = k % 2 / 2, k // 2 / rows
         if not o["reach"]: pipe(B, ("steel", "VIS", 1, 400), np.array([[q[0], y - .3, q[1]], [q[0], y + o["bottom"] + h, q[1]]]), .04)  # a small sign on its own post
         else: pipe(B, ("steel", "VIS", 1, 400), np.vstack([[q[0], y - .3, q[1]], np.c_[a[:, 0], y + top - 1.3 + 1.3 * np.sin(f), a[:, 1]], [out_[0] - r[0] * w * .3, y + top, out_[1] - r[1] * w * .3]]), .085)
         side = np.array([-d[1], d[0]]); face(B, ("boards", "VIS", 1, 400), c, y + o["bottom"], y + o["bottom"] + h, side, w / 2, d, (u + .002, v + .002 / rows, u + .498, v + (1 - .004) / rows), 0, False); face(B, ("signbacks", "VIS", 1, 400), c + d * .03, y + o["bottom"], y + o["bottom"] + h, -side, w / 2, -d, (0, 0, 1, 1), 0, False)

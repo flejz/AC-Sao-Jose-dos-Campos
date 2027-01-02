@@ -1,4 +1,8 @@
 {
+ "bridges": [
+  {"name": "Viaduto Raquel Marcondes", "rail": "bars", "boards": [{"x": -439, "z": -1373, "heading": 65, "lines": ["Viaduto", "Raquel Marcondes", "Zona Central"]}], "_photo": "942359593148174"},
+  {"name": "Viaduto Marcilio Fiori", "rail": "painted", "_photo": "964904484156687"}
+ ],
  "gone": [
   {"id": 661300891, "_note": "car park in the photos of 2022"},
   {"id": 656622355, "_note": "no longer there in the newest photos"},
