@@ -534,6 +534,27 @@ slit = box(.9, .06, 1.7, at=({x:.2f}, .25, 8.4)) | mat("dark")
 """, c, e, o, y); k.gable(P.buffer(-.3), y + 6.0, 2.2, "cream", .1)
 
 
+def fatima(k, P):
+    """Nossa Senhora de Fátima on its square in São Dimas: a plain cream gable with a blue cross, a low porch on white posts round it, a curved clear canopy over the door and a round chapel at the back corner."""
+    y0, y = k.base(P); c, e, o, w = max(k.fronts(P, 8), key=lambda f: f[2][1]); deep = float(P.area / w); h = round(float(w) / 2, 2); low = y0 - y - .6  # the front looks south
+    posts = [(x, -1.75) for x in (-h - 1.75, -2.6, 2.6, h + 1.75)] + [(s_ * (h + 1.75), v) for s_ in (-1, 1) for v in np.arange(3.4, deep - 1, 4.6)]
+    wins = [(s_ * h, v) for s_ in (-1, 1) for v in (5.2, 10.4, 15.6)]; arc = [(-7.35 + 5.6 * (1 - np.cos(t)), 2.7 + 1.9 * np.sin(t)) for t in np.linspace(0, np.pi / 2, 9)]
+    k.place(f"""
+body = extrude2d([({-h:.2f}, {low:.2f}), ({h:.2f}, {low:.2f}), ({h:.2f}, 6.7), (0, 8.5), ({-h:.2f}, 6.7)], {-deep:.2f}, 0) | rot(90, 0, 0) | cut([box(.5, 2.3, 1.05, at=(x, v, 4.35)) for (x, v) in {wins}]) | cut(box(2.2, .5, 2.5, at=(0, 0, 1.25))) | mat("ivory")
+foot = box({w + .1:.2f}, {deep + .1:.2f}, {1.0 - low:.2f}, at=(0, {deep / 2:.2f}, {(1.0 + low) / 2:.2f})) | cut(box(2.2, .6, 2.5, at=(0, 0, 1.25))) | mat("slab_dark")
+glass = union([box(.06, 2.3, 1.05, at=(x * .972, v, 4.35)) for (x, v) in {wins}] + [box(.16, 1.5, 2.3, at=(x, v, 1.2)) for (x, v) in {wins}] + [box(2.2, .06, 2.5, at=(0, .2, 1.25))]) | mat("glass")
+bars = union([box(.05, .05, 1.05, at=(x * .985, v, 4.35)) for (x, v) in {[(x, v + d) for x, v in wins for d in (-.6, 0, .6)]}] + [box(.05, 2.3, .05, at=(x * .985, v, 4.35)) for (x, v) in {wins}] + [box(.2, .07, 2.3, at=(x, v, 1.2)) for (x, v) in {wins}]) | mat("white")
+roof = extrude2d([({-h:.2f}, 6.72), (0, 8.52), ({h:.2f}, 6.72), ({h:.2f}, 6.8), (0, 8.6), ({-h:.2f}, 6.8)], {-deep:.2f}, -.15) | rot(90, 0, 0) | mat("grey")
+porch = box({w + 4:.2f}, {deep + 2:.2f}, .22, at=(0, {deep / 2 - 1:.2f}, 3.0)) | cut(box({w - .2:.2f}, {deep + 2:.2f}, 1, at=(0, {deep / 2 + 1.1:.2f}, 3.0))) | mat("white")
+posts = [box(.2, .2, {2.9 - low:.2f}, at=(x, v, {(2.9 + low) / 2:.2f})) for (x, v) in {[(round(float(a), 2), round(float(b), 2)) for a, b in posts]}] + [box(.1, .1, 2.7, at=(x, v, 1.35)) for (x, v) in [(-2.3, -7.2), (2.3, -7.2), (-2.3, -4.4), (2.3, -4.4)]] | mat("white")
+cover = extrude2d({[(round(float(a), 3), round(float(b), 3)) for a, b in arc] + [(round(float(a), 3), round(float(b) - .05, 3)) for a, b in arc[::-1]]}, -2.5, 2.5) | rot(90, 0, 90) | mat("steel")
+ribs = union([extrude2d({[(round(float(a), 3), round(float(b) + .03, 3)) for a, b in arc] + [(round(float(a), 3), round(float(b) - .1, 3)) for a, b in arc[::-1]]}, v, v + .07) for v in [-2.53, -1.27, -.03, 1.2, 2.46]]) | rot(90, 0, 90) | mat("white")
+chapel = cyl(3.1, {4.6 - low:.2f}, segs=32) | move({h - 2.2:.2f}, {deep + .6:.2f}, {(4.6 + low) / 2:.2f}) | mat("ivory")
+ring = cyl(3.3, .3, segs=32) | move({h - 2.2:.2f}, {deep + .6:.2f}, 4.1) | mat("white")
+cross = box(.16, .12, 2.1, at=(0, -.05, 5.9)) | add(box(1.1, .12, .16, at=(0, -.05, 6.35))) | mat("blue")
+""", c, e, o, y)
+
+
 def ues(k, P):
     """Unidade de Especialidades de Saúde: glass and pale green below, a floating skin of orange and yellow triangles above, cut by dark slits."""
     y0, y = k.base(P); k.plain(P.buffer(-.7), y0 - .6, y + 4.2, "mint", False, True); k.bays(P.buffer(-.65), y + .3, y + 3.9, "office", 5, 3.6); k.plain(P, y + 4.0, y + 11.2, "orange", "grey"); k.lid(P.buffer(-.01), y + 4.02, "grey"); skin_ = P.buffer(.06, join_style="mitre"); k.bays(skin_, y + 4.0, y + 11.2, "facets", 7.2, 7.2)
@@ -571,7 +592,7 @@ def torre_verde(floors):
     f.__name__ = "torre_verde"; return f
 
 
-WHAT = {16012152: places.coronel, **{492177052 + i: torre_verde(n) for i, n in enumerate((13, 13, 11, 9, 13, 11, 9))}, 303894211: familia, 1226916882: quiosque, 1623534405: quiosque, 2562217254: quiosque, 4191765401: quiosque_fundos, 658818434: caixa_dagua, 923857193: presbiteriana, 660796997: igreja_listrada, 658959864: ues, 754032847: terminal, 478141203: biblioteca, 217690611: igreja_crista, 265355733: sao_benedito, 217481072: mural, 238085157: mario_covas, 217478039: vale_sul, 217479895: colinas, 338552105: green_tower, 338552107: tulip, 218661752: centervale, 642606579: flor_do_ype, 255230496: matriz, 255230494: mercado, 238081362: city_hall, 217497122: hospital, 487981079: dimas, 217889410: camara, 316616326: pavilhao, **aranha.WHAT}
+WHAT = {16012152: places.coronel, 255240979: fatima, **{492177052 + i: torre_verde(n) for i, n in enumerate((13, 13, 11, 9, 13, 11, 9))}, 303894211: familia, 1226916882: quiosque, 1623534405: quiosque, 2562217254: quiosque, 4191765401: quiosque_fundos, 658818434: caixa_dagua, 923857193: presbiteriana, 660796997: igreja_listrada, 658959864: ues, 754032847: terminal, 478141203: biblioteca, 217690611: igreja_crista, 265355733: sao_benedito, 217481072: mural, 238085157: mario_covas, 217478039: vale_sul, 217479895: colinas, 338552105: green_tower, 338552107: tulip, 218661752: centervale, 642606579: flor_do_ype, 255230496: matriz, 255230494: mercado, 238081362: city_hall, 217497122: hospital, 487981079: dimas, 217889410: camara, 316616326: pavilhao, **aranha.WHAT}
 
 
 def build(info, G, main_pts, B, m, data=None, region=None, road=None, box=None):
