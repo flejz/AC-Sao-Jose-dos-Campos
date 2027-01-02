@@ -2,6 +2,7 @@
 
 Usage: python pipeline/mesh.py D:/ac-sjc/data D:/ac-sjc/build/slice [land|city [X0,Z0,X1,Z1]]     (the two halves can run at the same time; the box builds only that area, for a quick look)
 """
+import io
 import hashlib, inspect, json, pickle, sys, time
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -22,7 +23,8 @@ from surface import Ground, layers, settle
 TILE = 250.0
 KERB = 0.14
 DRAW = {"1GUIA": 350, "1CALCADA": 900, "mark_signs": 700}  # metres at which a surface or material disappears when its part does not say
-NEAR = 450  # metres at which the many wall sheets of a place give way to one small picture of them all
+NEAR = 320  # metres at which the many wall sheets of a place give way to one small picture of them all: from here on a 4K screen shows no more than its 6 pixels a metre
+PAIRED = "surveyed", "farwalls", "shops"  # materials that change over there
 FAR = 1500
 FLAT = {"asphalt", "walk", "grass", "yard", "lot", "water", "court", "plaza", "bike", "pool", "kerb", "zebra", "red"}  # lying on the ground: these throw no shadow
 IDENTITY = (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
@@ -70,7 +72,7 @@ class Model:
         for (mat, prefix, shown, lod), parts in self.parts.items():
             mat = SAME.get(mat, mat)
             lo_, hi_ = lod if isinstance(lod, tuple) else (0, lod or DRAW.get(mat, DRAW.get(prefix, FAR)))
-            split = NEAR in (lo_, hi_) and mat.startswith(("surveyed", "farwalls"))
+            split = NEAR in (lo_, hi_) and mat.startswith(PAIRED)
             if not lo_ and not split: hi_ = 250 if hi_ <= 300 else 800 if hi_ <= 1000 else 1500 if hi_ <= 1600 else hi_
             if hi_ == 800 and not split and mat.startswith(("surveyed", "slab", "walls", "shops", "towers")): hi_ = 1500  # whole buildings share one distance
             if mat.startswith("sig_"): hi_ = 450  # six lamps, each a material of its own
@@ -87,8 +89,8 @@ class Model:
             T[flip] = T[flip][:, ::-1]
             T = T[np.linalg.norm(g, axis=1) > 1e-5]
             mid = V[T].mean(1)
-            size = 1e6 if hi_ >= 30000 else TILE * 4 if mat in FLAT and prefix == "VIS" else TILE * 2 if (hi_ >= 800 or mat.startswith("sig_")) and not lo_ or NEAR in (lo_, hi_) and mat.startswith(("surveyed", "farwalls")) else TILE  # the game measures to the middle of a piece, so every distance grows by the reach of one
-            pair = NEAR in (lo_, hi_) and mat.startswith(("surveyed", "farwalls"))
+            size = 1e6 if hi_ >= 30000 else TILE * 4 if mat in FLAT and prefix == "VIS" else TILE * 2 if (hi_ >= 800 or mat.startswith("sig_")) and not lo_ or NEAR in (lo_, hi_) and mat.startswith(PAIRED) else TILE  # the game measures to the middle of a piece, so every distance grows by the reach of one
+            pair = NEAR in (lo_, hi_) and mat.startswith(PAIRED)
             if 0 < lo_ < 1000: lo_ += size * .7 - (40 if pair else 0)  # a little of both rather than a hole
             if hi_: hi_ += size * .7
             cell = np.floor(mid[:, [0, 2]] / size).astype(int)
@@ -652,7 +654,8 @@ if __name__ == "__main__":
         for m in models.values(): fronts.shopfront.settle(m.parts)
         print(f"walls from photos on {len(fronts.shopfront._sheets)} sheets, {sum(s.height for s in fronts.shopfront._sheets) / 4096:.1f} full ones")
         fronts.shopfront.tidy(); fronts.shopfront._sheets.clear()  # 64 MB each: let go of every sheet as soon as it is packed
-        spots, size_ = far_walls(city.parts, {k: i.size for k, i in sheets.items() if k.startswith("surveyed")}); far_ = Image.new("RGB", size_, (150, 150, 148))
+        shops_ = Image.open(io.BytesIO(TEXTURES["shops.png"]))
+        spots, size_ = far_walls(city.parts, {**{k: i.size for k, i in sheets.items() if k.startswith("surveyed")}, "shops": shops_.size}); far_ = Image.new("RGB", size_, (150, 150, 148)); far_.paste(shops_.convert("RGB").resize(spots["shops"][2:], Image.BOX), spots["shops"][:2])
         for k in list(sheets):
             img = sheets.pop(k)
             if k in spots: img = Image.fromarray(np.asarray(img)); far_.paste(img.convert("RGB").resize(spots[k][2:], Image.BOX), spots[k][:2])

@@ -20,7 +20,7 @@ What costs time, in order of weight:
 
 - Join everything in a block that shares a material into one mesh.
 - Give each block its own facade sheet. A sheet shared across town draws every block that uses it.
-- Beyond 450 m all walls come from one small picture (`far_walls` in `pipeline/mesh.py`): about 20 % fewer pieces and 35 % fewer shadow casters. A tile needs some ten sheets near by and one far away. More or smaller sheets for each block did not help: the count went up.
+- Beyond 320 m (`NEAR` in `pipeline/mesh.py`) all walls and painted shop fronts come from one small picture (`far_walls`), which holds as many pixels a metre as a 4K screen shows there: about 25 % fewer pieces and 40 % fewer shadow casters than without it. A new sheet that does not repeat across a wall belongs in `PAIRED`. A tile needs some ten sheets near by and one far away. More or smaller sheets for each block did not help: the count went up.
 - Three levels of detail for trees and vehicles, with the last one a handful of triangles.
 - Materials with the same picture and nearly the same shade belong in one (`SAME` in `pipeline/mesh.py`).
 - Traffic is light by day: a car is one or two pieces beyond 60 m, six when near. At night its lamps add two more.
