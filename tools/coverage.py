@@ -4,7 +4,7 @@ python -X utf8 tools/coverage.py AREA [X,Z RADIUS]     needs a build of the area
 
 The places of the photos are kept in WORK/drafts/coverage_AREA_....json; delete that file to ask Mapillary again. "seen" means a photo from 2020 or later
 stands within 26 m, looks that way, and no other building is in between. A tree or a bus may still hide the front.
-Landmarks with a model of their own and outlines under 30 m², which the map never builds, are left out.
+Landmarks with a model of their own and outlines under 30 m², which the map never builds, are left out, and so are those in a draft of a helper (WORK/drafts/fronts_TAG.json, facts_TAG.json).
 """
 import json, os, pickle, sys
 from collections import defaultdict
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent; sys.path[:0] = [str(ROOT / "pipel
 import landmarks, mesh, photos, shopfront, survey
 
 WORK = Path(os.environ.get("SJC_WORK", "D:/ac-sjc")); area = sys.argv[1]
-mid = np.array([float(v) for v in sys.argv[2].split(",")]) if len(sys.argv) > 2 else np.array([-1200., -1850.]); reach = float(sys.argv[3]) if len(sys.argv) > 3 else 700.
+mid = np.array([float(v) for v in sys.argv[2].split(",", 1)]) if len(sys.argv) > 2 else np.array([-1200., -1850.]); reach = float(sys.argv[3]) if len(sys.argv) > 3 else 700.
 kept = WORK / f"drafts/coverage_{area}_{mid[0]:.0f}_{mid[1]:.0f}_{reach:.0f}.json"
 if not kept.exists():
     steps = np.arange(-reach, reach + 95, 190); spots = [mid + (x, z) for x in steps for z in steps]; found = {}
@@ -32,7 +32,7 @@ net = pickle.load(open(WORK / f"build/{area}/heights.pkl", "rb")); line = np.vst
 for c in net["chains"]:
     for i, (w, _) in enumerate(c["owner"]): q = c["xz"][:-1][c["seg"] == i]; points.append(q); street += [net["ways"][w]["road"]["name"] or "no name"] * len(q)
 roads = cKDTree(np.vstack(points)); shape = {str(i): shapely.make_valid(shapely.Polygon(q)) for i, t, q in mesh.footprints(WORK / "data", net, line) if "building" in t and i not in landmarks.WHAT}
-ids = list(shape); tree = shapely.STRtree(list(shape.values())); known = shopfront.survey().keys() | {k for k, v in survey.facts("buildings").items() if v.get("facade")}; streets = defaultdict(lambda: [0, 0, []])
+ids = list(shape); tree = shapely.STRtree(list(shape.values())); known = shopfront.survey().keys() | {k for k, v in survey.facts("buildings").items() if v.get("facade")} | {k for f in (WORK / "drafts").glob("f*ts_*.json") if f.name.startswith(("fronts_", "facts_")) for k in json.loads(f.read_text(encoding="utf8"))}; streets = defaultdict(lambda: [0, 0, []])
 for k, g in shape.items():
     if g.geom_type != "Polygon" or g.area < 30 or k in known or np.hypot(*(np.array(g.centroid.coords[0]) - mid)) > reach: continue
     edge = shapely.get_coordinates(shapely.segmentize(g.exterior, 2)); d, n = roads.query(edge); j = d.argmin(); m = edge[j]

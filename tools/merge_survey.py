@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline")); im
 book = Path(__file__).resolve().parent.parent / "survey" / sys.argv[1] / "buildings.json"; S = json.loads(book.read_text(encoding="utf8")); mine = set(); new, bad, had = 0, [], []; KEYS = {"building:levels", "facade", "building:colour", "facade:trim", "sign", "sign:back", "sign:colour", "shop:front", "awning", "wall", "wall:kind", "_photo", "_note"}
 check = "check" in sys.argv
 for g in [a for a in sys.argv[2:] if a != "check"]:
+    if any("walls" in t for t in json.loads(Path(g).read_text(encoding="utf8")).values()): sys.exit(f"{g} holds drawn walls: tools/street_draw.py draw and merge are for those; this tool takes facts")
     for i, t in json.loads(Path(g).read_text(encoding="utf8")).items():
         t = {k: str(v) for k, v in t.items() if v not in (None, "")}; colours = [v for k, v in t.items() if k in ("building:colour", "facade:trim", "sign:back", "sign:colour", "awning", "wall")]
         levels = t.get("building:levels", "")
