@@ -30,7 +30,7 @@
   {"x": -1361, "z": -2121, "reach": 3.2, "bottom": 5.0, "width": 2.6, "rows": [{"back": "#f0f0ec", "ink": "#202022", "lines": ["2ª a 6ª  6 - 20 h", "Sábado  7 - 16 h", "EXCLUSIVA"]}], "_photo": "1021180685482156", "_note": "bus lane; the small red ring with a bus on it is left out"},
   {"x": -1353, "z": -2064, "reach": 3.2, "bottom": 5.2, "width": 2.9, "rows": [{"back": "#0f6a45", "arrow": "^", "lines": ["Zona Sul", "Dutra", "Zona Oeste"]}], "_photo": "1471425337090883"},
   {"x": -1333.5, "z": -1919, "reach": 3.4, "bottom": 5.0, "width": 2.6, "rows": [{"back": "#f0f0ec", "ink": "#202022", "lines": ["2ª a 6ª  6 - 20 h", "Sábado  7 - 16 h", "EXCLUSIVA"]}], "_photo": "2288181668038424", "_note": "bus lane; the small red ring with a bus on it is left out"},
-  {"x": -1091.5, "z": -2192, "reach": 3.4, "bottom": 5.0, "width": 2.4, "rows": [{"back": "#f0f0ec", "ink": "#202022", "lines": ["ÔNIBUS", "PREFERENCIAL"]}], "_photo": "331208395476444", "_note": "the real one shows a blue bus instead of the word"},
+  {"x": -1091.5, "z": -2192, "reach": 3.4, "bottom": 5.0, "width": 2.4, "rows": [{"back": "#f0f0ec", "ink": "#202022", "icon": "bus", "lines": ["PREFERENCIAL"]}], "_photo": "331208395476444"},
   {"x": -1140, "z": -2174.4, "reach": 0, "bottom": 2.3, "width": 1.3, "rows": [{"back": "#4f2a2c", "lines": ["Mercado", "Municipal"]}], "_photo": "979068252714072", "_note": "small sign on a post; the pictogram is left out"}
  ],
  "kiosks": [

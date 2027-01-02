@@ -64,4 +64,4 @@ Where the map gives no number of lanes, the build guesses, and a wrong guess mak
 
 A building that no longer stands, or an outline traced from a satellite picture where photos show none, goes into the list `gone`. Small traced outlines on the pavement are left out by themselves (`buildings.real`).
 
-Kiosks, bus shelters, boards over the street, painted viaducts with their name boards (`bridges`), planters, railings, flagpoles, grass strips and keep-clear boxes stand in `survey/AREA/things.json`, each with its place and `_photo` or `_note`. `pipeline/survey.py` lists the kinds.
+Kiosks, bus shelters, boards over the street, painted viaducts with their name boards (`bridges`), planters, railings, flagpoles, grass strips and keep-clear boxes stand in `survey/AREA/things.json`, each with its place and `_photo` or `_note`. `pipeline/survey.py` lists the kinds. A board row takes `"icon": "bus"` (bus lane, one word) or `"icon": "50"` (speed control, two lines).

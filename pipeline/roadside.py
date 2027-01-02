@@ -75,7 +75,14 @@ def board_sheet():
     for k, q in enumerate(Q):
         x, y, h = k % 2 * 512, k // 2 * 256, 256 // len(q["rows"])
         for i, r in enumerate(q["rows"]):
-            d.rectangle((x, y + i * h, x + 511, y + i * h + h - 1), fill=r["back"], outline=r.get("ink", WHITE), width=5); ink = r.get("ink", WHITE); step = (h - 20) / len(r["lines"]); way = r.get("arrow")
+            d.rectangle((x, y + i * h, x + 511, y + i * h + h - 1), fill=r["back"], outline=r.get("ink", WHITE), width=5); ink = r.get("ink", WHITE); step = (h - 20) / len(r["lines"]); way = r.get("arrow"); icon = r.get("icon")
+            if icon == "bus":  # bus lane: blue bus, one word, arrow to the lane
+                c = x + 256; d.rectangle((c - 52, y + 18, c + 52, y + 122), fill=BLUE); d.rounded_rectangle((c - 32, y + 32, c + 32, y + 100), 9, fill=WHITE); d.rectangle((c - 24, y + 44, c + 24, y + 72), fill=BLUE); [d.ellipse((c + e - 6, y + 80, c + e + 6, y + 92), fill=BLUE) for e in (-20, 20)]; [d.rectangle((c + e - 6, y + 98, c + e + 6, y + 110), fill=WHITE) for e in (-20, 20)]
+                d.text((c, y + 158), r["lines"][0], ink, font(50), anchor="mm"); d.line((c, y + 192, c, y + 216), fill=ink, width=16); d.polygon([(c - 32, y + 212), (c + 32, y + 212), (c, y + 246)], fill=ink); continue
+            if icon:  # speed limit in its ring, words beside it
+                c = (x + 108, y + i * h + h / 2); d.ellipse((c[0] - 84, c[1] - 84, c[0] + 84, c[1] + 84), fill=RED); d.ellipse((c[0] - 66, c[1] - 66, c[0] + 66, c[1] + 66), fill=WHITE); d.text(c, icon, BLACK, font(80), anchor="mm")
+                for j, text in enumerate(r["lines"]): d.text((x + 352, c[1] + 62 * (j - (len(r["lines"]) - 1) / 2)), text, ink, font(44 if len(text) < 12 else 38), anchor="mm")
+                continue
             if way: arrow(d, (x + (446 if way == ">" else 66), y + i * h + h / 2), 50, way, ink)
             for j, text in enumerate(r["lines"]):
                 s = 46; room = 490 - (110 if way else 0)
