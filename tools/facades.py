@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
 import photos
-from photos import ROOT, TILT, WORK, fetch, near, bright
+from photos import ROOT, WORK, fetch, near, bright, project
 import detail, surface, survey
 
 area = sys.argv[1]; only = {int(i) for i in sys.argv[3].split(",")} if sys.argv[2] == "ids" else None
@@ -26,13 +26,6 @@ B = {i: detail.polygon(p) for i, k, t, p in D["osm"] if "building" in t and k ==
 I = near(*at, R + 30); print(len(B), "buildings,", len(I), "photos")
 for i in I:  # put the camera on its street, as positions are up to 15 m off sideways
     a = math.radians(i["computed_compass_angle"]); q = np.array([i["x"], i["z"]]); d, k = street.query(q, k=60); d = d + 40 * (np.abs(T[k] @ (math.sin(a), -math.cos(a))) < .85); k = k[d.argmin()]; r = np.array([-T[k][1], T[k][0]]); off = (q - C[k]) @ r; i["p"] = q + r * (np.clip(off, -2.5, 2.5) - off); i["y"] = float(G(*i["p"][:, None])[0]) + 1.5
-
-
-def project(i, P):
-    """Pixel position (0..1) of world points (x, y, z) in a photo, with the lens bend."""
-    a = math.radians(i["computed_compass_angle"]); up = TILT.get((i.get("creator") or {}).get("username"), 0); f = np.array([math.sin(a), up, -math.cos(a)]); f /= np.linalg.norm(f); s = np.cross(f, [0, 1.0, 0]); s /= np.linalg.norm(s); u = np.cross(s, f)
-    v = P - np.array([i["p"][0], i["y"], i["p"][1]]); z = v @ f; x, y = v @ s / np.maximum(z, .1), -(v @ u) / np.maximum(z, .1); F, k1, k2 = (list(i.get("camera_parameters") or []) + [.8, 0, 0])[:3]; r2 = np.minimum(x * x + y * y, 2.2); g = F * (1 + k1 * r2 + k2 * r2 * r2)
-    return np.c_[x * g + .5, y * g * i["width"] / i["height"] + .5], z
 
 
 found, walls = {}, {}

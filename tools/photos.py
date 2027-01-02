@@ -62,6 +62,15 @@ def near(x, z, r):
 TILT = {"yaf1": .36, "and_eng": .165}
 
 
+def project(i, P):
+    """Where world points (x, y, z) are in a photo, 0 to 1 from the top left corner, and how far ahead. "p" and "y" are the place of the camera, "up" its slope if measured. Most photos here come from a fisheye lens: as an ordinary one its walls land 5 to 25 % off towards the sides."""
+    a = math.radians(i["computed_compass_angle"]); up = i.get("up", TILT.get((i.get("creator") or {}).get("username"), 0)); f = np.array([math.sin(a), up, -math.cos(a)]); f /= np.linalg.norm(f); s = np.cross(f, [0, 1.0, 0]); s /= np.linalg.norm(s); u = np.cross(s, f)
+    v = P - np.array([i["p"][0], i["y"], i["p"][1]]); z = v @ f; x, y = v @ s, -(v @ u); R = np.hypot(x, y); F, k1, k2 = (list(i.get("camera_parameters") or []) + [.8, 0, 0])[:3]
+    if i.get("camera_type") == "fisheye": t = np.minimum(np.arctan2(R, z), 1.5); g = F * t * (1 + k1 * t ** 2 + k2 * t ** 4) / np.maximum(R, 1e-9)
+    else: n = np.maximum(z, .1); t = np.minimum((R / n) ** 2, 2.2); g = F * (1 + k1 * t + k2 * t * t) / n
+    return np.c_[x * g + .5, y * g * i["width"] / i["height"] + .5], z
+
+
 def view(i):
     f = (i.get("camera_parameters") or [.8])[0]; w, h = i["width"], i["height"]
     return {"photo": i["id"], "x": round(i["x"], 1), "z": round(i["z"], 1), "heading": round(i["computed_compass_angle"], 1), "pitch": TILT.get((i.get("creator") or {}).get("username"), 0), "fov": round(math.degrees(2 * math.atan(h / 2 / (f * max(w, h)))), 1),

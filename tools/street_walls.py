@@ -12,7 +12,7 @@ import numpy as np,shapely
 from PIL import Image,ImageDraw,ImageFont
 ROOT=Path(__file__).resolve().parent.parent; WORK=Path(os.environ.get('SJC_WORK','D:/ac-sjc')); DRAFTS=WORK/'drafts'
 sys.path[:0]=[str(ROOT/'pipeline'),str(ROOT/'tools')]
-from photos import TILT,fetch
+from photos import fetch,project
 do,tag,part,*rest=sys.argv[1:]; rows,good,line,area=pickle.load(open(DRAFTS/f'walk_{tag}_{part}.pkl','rb')); line=shapely.LineString(line); F=ImageFont.truetype('arialbd',14)
 for i in good:
     if (i.get('creator') or {}).get('username')=='and_eng':  # sits about 15 m too far back and its compass is up to 15 degrees off: the direction of the street is better. The vanishing point was seen at .47 of the width and .70 of the height
@@ -23,8 +23,6 @@ for i in good:
 def at(s): p=np.array(line.interpolate(s).coords[0]); q=np.array(line.interpolate(s-6).coords[0]); r=np.array(line.interpolate(s+6).coords[0]); u=(r-q)/np.hypot(*(r-q)); return p,u
 
 
-def project(i,P):
-    a=math.radians(i['computed_compass_angle']); up=i.get('up',TILT.get((i.get('creator') or {}).get('username'),0)); f=np.array([math.sin(a),up,-math.cos(a)]); f/=np.linalg.norm(f); s=np.cross(f,[0,1.,0]); s/=np.linalg.norm(s); u=np.cross(s,f); v=P-np.array([i['p'][0],i['y'],i['p'][1]]); z=v@f; x,y=v@s/np.maximum(z,.1),-(v@u)/np.maximum(z,.1); K,k1,k2=(list(i.get('camera_parameters') or [])+[.8,0,0])[:3]; r2=np.minimum(x*x+y*y,2.2); g=K*(1+k1*r2+k2*r2*r2); return np.c_[x*g+.5,y*g*i['width']/i['height']+.5],z
 def cams(A,E,y0,n,ext=2):
     out=[]; L=np.hypot(*(E-A)); m=(A+E)/2; nn=np.array([(E-A)[1],-(E-A)[0]])/L
     for i in good:

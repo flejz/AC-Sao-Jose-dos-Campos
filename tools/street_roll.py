@@ -27,7 +27,7 @@ ss=np.arange(0,line.length+.01,1/K);
 def frame(s): p,u=at(float(s)); return p,u
 step=np.arange(0,line.length+1,1.); fr=[frame(min(s,line.length)) for s in step]; Pp=np.array([f[0] for f in fr]); Uu=np.array([f[1] for f in fr])
 def P_(s,off,sg): p=np.c_[np.interp(s,step,Pp[:,0]),np.interp(s,step,Pp[:,1])]; u=np.c_[np.interp(s,step,Uu[:,0]),np.interp(s,step,Uu[:,1])]; return p+sg*off*np.c_[-u[:,1],u[:,0]]
-VP={'yaf1':[.47,.915]}  # where the far end of the street stands in the pictures of this dashcam, as parts of width and height
+VP={'yaf1':[.455,.915]}  # where the far end of the street stands in the pictures of this dashcam, as parts of width and height
 def aim(i,st):  # compass and tilt that put the far end of the street on the vanishing point seen in the photos of this drive
     from scipy.optimize import fsolve
     vx,vy=VP.get(i['sequence'][:6],VP['yaf1']); far=np.array([[i['p'][0]+math.sin(st)*900,i['y'],i['p'][1]-math.cos(st)*900]])
@@ -36,7 +36,7 @@ def aim(i,st):  # compass and tilt that put the far end of the street on the van
 AIM={}; SHS={q.split('=')[0]:[tuple(map(float,x.split(':'))) for x in q.split('=')[1].split(',')] for q in os.environ.get('SHS','').split(';') if q}
 def DR(k,s): v=SHS.get(k,SHS.get('all',[(0,0)])); return float(np.interp(s,[a for a,_ in v],[b for _,b in v]))  # SHS='seq=s:metres,s:metres;...' moves the cameras that many metres towards larger s
 SH=dict((a,float(b)) for a,b in (q.split(':') for q in os.environ.get('SH','').split(',') if q)); BASE=SH.get('all',0)
-good=[i for i in good if line.distance(shapely.Point(i['x'],i['z']))<12]  # the walk snaps photos of parallel streets on to this one
+good=[i for i in good if line.distance(shapely.Point(i['x'],i['z']))<24]  # the walk snaps photos of parallel streets on to this one
 for i in good:  # the windscreen camera of yaf1 looks 5.6 degrees right of the way it drives (vanishing point at .45,.72 of the picture); its compass jumps by up to 40 degrees, the street does not. SH=SEQUENCE:METRES moves the photos of one drive on, in the way it drives
     if i['fw'] is None: continue
     dd=1 if i['fw'] else -1; m=DR(i['sequence'][:6],i['s']); i['s']=float(i['s']+m); i['bad']=not 0<=i['s']<=line.length; i['s']=float(np.clip(i['s'],0,line.length)); c,u=at(i['s']); u=u*dd; i['p']=c+np.array([-u[1],u[0]])*1.
