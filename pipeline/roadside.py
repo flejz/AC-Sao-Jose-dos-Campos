@@ -7,7 +7,7 @@ import shapely
 from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
-import detail, props, survey
+import detail, parks, props, survey
 from buildings import Batch, from_box
 from facades import font
 from lanes import length
@@ -197,7 +197,7 @@ def build(kit, L, data, net, G, road, m):
         for o in survey.things(kind):
             t = np.radians(o.get("heading", 0)); q = np.array([[o["x"], o["z"]]], float); props.scatter(kit, script, q, np.array([[np.sin(t), -np.cos(t)]]), G(*q.T) + .1, lod)
     at_ = lambda f: np.array([p.mean(0) for _, k, t, p in D["osm"] if f(t)]).reshape(-1, 2); north = lambda q: np.tile([0., 1.], (len(q), 1)); put = lambda s, q, lod: props.scatter(kit, s, q, north(q), G(*q.T) + .1, lod) if len(q) else 0
-    q = at_(lambda t: t.get("amenity") == "fountain"); room = shapely.distance(shapely.points(q), road) if len(q) else q; count["fountains"] = put(FOUNTAIN, q[room > 7.5], 400) if len(q) else 0; count["obelisks"] = put(OBELISK, at_(lambda t: t.get("historic") == "monument"), 500); count["busts"] = put(BUST, at_(lambda t: t.get("artwork_type") in ("statue", "bust")), 200)
+    q = at_(lambda t: t.get("amenity") == "fountain"); own = [detail.polygon(p) for i, _, _, p in D["osm"] if i == parks.ARANHA]; q = q[[not any(P.contains(shapely.Point(v)) for P in own) for v in q]] if len(q) else q; room = shapely.distance(shapely.points(q), road) if len(q) else q; count["fountains"] = put(FOUNTAIN, q[room > 7.5], 400) if len(q) else 0; count["obelisks"] = put(OBELISK, at_(lambda t: t.get("historic") == "monument"), 500); count["busts"] = put(BUST, at_(lambda t: t.get("artwork_type") in ("statue", "bust")), 200)
     if area == "centro": q = np.array([[-1201., -1549.]]); props.scatter(kit, LETTERS, q, np.array([[-.95, .31]]), G(*q.T) + .1, 400)
     q, d, r, y = beside(at_(lambda t: t.get("amenity") == "taxi"), 1.4, 30); q, ok = props.fits(road, q, r, 2.7, 1.2); count["taxi ranks"] = props.scatter(kit, RANK, q[ok], r[ok], G(*q[ok].T) + .14, 250) if ok.any() else 0
     lamps = walls = 0

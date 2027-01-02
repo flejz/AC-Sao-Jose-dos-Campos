@@ -14,7 +14,7 @@ from rasterio.transform import from_origin
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates, maximum_filter, uniform_filter
 from scipy.spatial import cKDTree
 
-import detail, kn5, mesh, network, survey, treefile
+import detail, kn5, mesh, network, parks, survey, treefile
 from surface import Ground, settle
 
 SHIFT = 1.7, -2.3  # metres the height map has to move east and south to fit the mapped buildings
@@ -62,7 +62,7 @@ def obstacles(data, net, scene, road, feet):
     """Places where no trunk may stand, as (what, shapes)."""
     D = detail.load(str(data), net["region"]); stops = [p.mean(0) for _, k, t, p in D["osm"] if k == "node" and t.get("highway") == "bus_stop"] if D else []; side = lambda d: np.array([-d[1], d[0]])
     ends = [shapely.LineString([c - side(d) * (w + 2.5), c + side(d) * (w + 2.5)]).buffer(1.8) for c, d, w in detail.crossings(str(data), net["region"], net)]
-    return {"road": list(shapely.get_parts(road.buffer(.7))), "building": [f.buffer(.5) for f in feet], "bike lane or car park": [q.buffer(.3) for k, q in detail.areas(str(data), net["region"]) if k in (detail.BIKE, detail.LOT)], "crossing": ends,
+    return {"park": parks.blocks(str(data), D["osm"], road, feet) if D else [], "path or pond": [q for k, q in detail.areas(str(data), net["region"]) if k in (detail.WATER, detail.SAND) or k == detail.WALK and q.buffer(-1.6).is_empty], "road": list(shapely.get_parts(road.buffer(.7))), "building": [f.buffer(.5) for f in feet], "bike lane or car park": [q.buffer(.3) for k, q in detail.areas(str(data), net["region"]) if k in (detail.BIKE, detail.LOT)], "crossing": ends,
             "stop": list(shapely.buffer(shapely.points(np.array(stops).reshape(-1, 2)), 2.6)), "pole": list(shapely.buffer(shapely.points(np.array([l[0] for l in scene["lamps"]])), .8))}
 
 

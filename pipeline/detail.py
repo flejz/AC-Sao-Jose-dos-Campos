@@ -13,7 +13,7 @@ import network
 
 FOOTWAY = 2.3   # metres of footway left on each side when a street's width is worked out from the walls beside it
 PARKING = 2.2   # metres of a row of parked cars
-PLAZA, BIKE, GREEN, LOT, WALK, WATER, POOL = 8, 9, 2, 5, 1, 6, 10  # kinds of ground, see mesh.ground_mesh
+PLAZA, BIKE, GREEN, LOT, WALK, WATER, POOL, SAND = 8, 9, 2, 5, 1, 6, 10, 12  # kinds of ground, see mesh.ground_mesh
 
 
 @lru_cache(None)
@@ -117,24 +117,41 @@ def street_widths(ways, ch, data, area):
     return n + m
 
 
+PATH = 1.3  # metres from the middle of a garden path to its edge
+RED = {370811334, 370811335, 370811336, 370811342}  # paths of red tiles, by photo: the garden of Parque Vicentina Aranha
+EARTH = ("sand", "dirt", "ground", "earth", "fine_gravel", "compacted")
+
+
+def waters(data, D):
+    """Ponds and lakes as (kind, polygon): single outlines, and those of several outlines with their islands from ponds.json."""
+    out = [(WATER, polygon(p)) for _, k, t, p in D if k == "way" and t.get("natural") == "water" and len(p) > 3]; f = Path(data) / "ponds.json"
+    for e in json.loads(f.read_text(encoding="utf8"))["elements"] if f.exists() else []:
+        ring = lambda role: [polygon(np.c_[network.project([q["lon"] for q in m["geometry"]], [q["lat"] for q in m["geometry"]])]) for m in e["members"] if m["role"] == role]
+        out.append((WATER, shapely.union_all(ring("outer")).difference(shapely.union_all(ring("inner")))))
+    return out
+
+
 def areas(data, area):
     """Squares, pedestrian streets, bike paths, garden paths, service roads and green areas as (kind of ground, polygon); later ones lie on top."""
     D = load(data, area)
     if not D: return []
     out = defaultdict(list); closed = lambda p: len(p) > 3 and np.allclose(p[0], p[-1])
-    for _, kind, t, p in D["osm"]:
+    out["water"] = waters(data, D["osm"])
+    for i, kind, t, p in D["osm"]:
+        if kind == "node" and t.get("leisure") == "playground": out["sand"].append((SAND, shapely.Point(p[0]).buffer(8)))
         if kind != "way" or len(p) < 2: continue
         h = t.get("highway")
         if closed(p) and (t.get("landuse") in ("village_green", "grass", "meadow", "recreation_ground", "flowerbed") or t.get("leisure") in ("garden", "park") or t.get("natural") in ("wood", "scrub", "grassland", "heath")): out["green"].append((GREEN, polygon(p)))
         if t.get("leisure") == "park" and t.get("name") == "Praça Afonso Pena" and closed(p): P = polygon(p); out["plaza"].append((PLAZA, P.difference(P.buffer(-5.5))))  # stone paving around the garden
-        if closed(p) and (t.get("natural") == "water" or t.get("leisure") == "swimming_pool"): out["water"].append((WATER if "natural" in t else POOL, polygon(p)))
+        if closed(p) and t.get("leisure") == "swimming_pool": out["water"].append((POOL, polygon(p)))
         if h == "pedestrian" or t.get("place") == "square": out["plaza"].append((WALK, polygon(p) if closed(p) else LineString(p).buffer(5.2, cap_style="flat")))  # plain paving; the striped stone is only seen around Praça Afonso Pena
         elif h == "service": out["lot"].append((LOT, LineString(p).buffer(1.6 if t.get("service") == "driveway" else 2.4, cap_style="flat")))
         elif h == "cycleway": out["bike"].append((BIKE, LineString(p).buffer(1.35, cap_style="flat")))
-        elif h in ("footway", "path", "steps") and t.get("footway") not in ("sidewalk", "crossing") and t.get("surface") not in ("sand", "dirt", "ground", "grass"): out["path"].append((WALK, polygon(p) if t.get("area") == "yes" else LineString(p).buffer(1.1, cap_style="flat")))
-        elif t.get("leisure") == "playground" and closed(p): out["path"].append((7, polygon(p)))
+        elif h in ("footway", "path", "steps") and t.get("footway") not in ("sidewalk", "crossing") and t.get("surface") != "grass" and t.get("bridge") != "yes": g = polygon(p) if t.get("area") == "yes" else LineString(p).buffer(PATH if t.get("surface") in EARTH else PATH - .2, cap_style="round"); out["sand" if t.get("surface") in EARTH else "bike" if i in RED else "path"].append((SAND if t.get("surface") in EARTH else BIKE if i in RED else WALK, g))
+        elif t.get("leisure") == "playground" and closed(p): out["sand" if t.get("surface") == "sand" else "path"].append((SAND if t.get("surface") == "sand" else 7, polygon(p)))
     if B := bays(data, area): P = shapely.union_all([LineString(p).buffer(2.4, cap_style="flat") for p in B]).buffer(6).buffer(-5.5); out["lot"].append((LOT, P))  # the ground between the bays of a bus terminal is paved too
-    return [(k, q) for s in ("green", "water", "plaza", "lot", "path", "bike") for k, P in out[s] for q in shapely.get_parts(P) if q.area > 6]
+    out["sand"] = [(SAND, shapely.union_all([P for _, P in out["sand"]]).difference(shapely.union_all([P for s in ("water", "plaza", "lot", "path", "bike") for _, P in out[s]])))] if out["sand"] else []
+    return [(k, q) for s in ("green", "water", "plaza", "lot", "path", "bike", "sand") for k, P in out[s] for q in shapely.get_parts(P) if q.area > 6]
 
 
 def bays(data, area):

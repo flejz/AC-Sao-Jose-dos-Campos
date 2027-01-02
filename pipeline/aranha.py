@@ -21,7 +21,7 @@ def pavilion(name, floors, body, foot, trim="white", tall=4.0, every=3.1, porch=
         k.place(f"""
 body = extrude2d({line()}, {y0 - y - .6:.2f}, {top:.2f}) | cut([{",".join(cut)}]) | mat("{body}")
 foot = extrude2d({line(.1)}, {y0 - y - .6:.2f}, .75) | mat("{foot}")
-glass = union([{",".join(glass)}]) | mat("slate")
+glass = union([{",".join(glass)}]) | mat("glass")
 {many}
 {belts}
 """, c, e, o, y)
@@ -47,18 +47,18 @@ def chapel(k, P):
     k.place(f"""
 body = extrude2d({line()}, {y0 - y - .6:.2f}, 6.0) | cut([{",".join(cut)}]) | mat("cream")
 foot = extrude2d({line(.1)}, {y0 - y - .6:.2f}, .7) | mat("stone")
-glass = union([{",".join(glass)}]) | mat("slate")
+glass = union([{",".join(glass)}]) | mat("glass")
 trim = union([{",".join(trim)}]) | mat("ivory")
 eaves = extrude2d({line(.35)}, 5.85, 6.05) | mat("ivory")
 gable = extrude2d([(-{w / 2:.2f}, 0), ({w / 2:.2f}, 0), ({w / 2:.2f}, 1.2), (1.9, 4.6), (-1.9, 4.6), (-{w / 2:.2f}, 1.2)], -.25, .25) | rot(90, 0, 0) | move(0, .2, 5.6) | mat("cream")
 coping = [box({w / 2 - 1.4:.2f}, .7, .2, at=(s * {w / 4 + .8:.2f}, .2, 8.65), rot=(0, s * {np.degrees(np.arctan2(3.4, w / 2 - 1.9)):.1f}, 0)) for s in [-1, 1]] | mat("ivory")
 sides = [box(1.5, .1, .2, at=(s * {w / 3:.2f}, -.05, 1.9)) for s in [-1, 1]] | mat("ivory")
-panes = [cyl(.5, .06, segs=16, axis="y") | move(s * {w / 3:.2f}, -.03, 3.4) for s in [-1, 1]] | add([box(1.0, .06, 1.4, at=(s * {w / 3:.2f}, -.03, 2.7)) for s in [-1, 1]]) | mat("slate")
+panes = [cyl(.5, .06, segs=16, axis="y") | move(s * {w / 3:.2f}, -.03, 3.4) for s in [-1, 1]] | add([box(1.0, .06, 1.4, at=(s * {w / 3:.2f}, -.03, 2.7)) for s in [-1, 1]]) | mat("glass")
 tower = box(3.8, 3.8, 16.2, at=(0, 1.0, 7.5)) | cut(box(2.2, 5, 2.4, at=(0, 1, 13.6))) | cut(box(5, 2.2, 2.4, at=(0, 1, 13.6))) | bevel(vertical, .15) | mat("cream")
 slats = [box(.5, 3.4, 2.4, at=(x, 1, 13.6)) for x in [-.62, 0, .62]] | add([box(3.4, .5, 2.4, at=(0, 1 + x, 13.6)) for x in [-.62, 0, .62]]) | mat("dark")
 portal = box(3.0, .8, 4.3, at=(0, -1.1, 2.1)) | cut(box(1.7, 1.2, 2.9, at=(0, -1.3, 1.4))) | cut(cyl(.85, 1.2, segs=20, axis="y"), at=(0, -1.3, 2.85)) | add(extrude2d([(-1.75, 0), (1.75, 0), (0, 1.3)], -.45, .45) | rot(90, 0, 0) | move(0, -1.1, 4.2)) | mat("ivory")
 door = box(1.7, .1, 3.6, at=(0, -.96, 1.8)) | mat("timber")
-slit = box(.8, .1, 1.5, at=(0, -.93, 9.6)) | mat("slate")
+slit = box(.8, .1, 1.5, at=(0, -.93, 9.6)) | mat("glass")
 rings = box(4.2, 4.2, .3, at=(0, 1, 11.6)) | add(box(4.5, 4.5, .35, at=(0, 1, 15.5))) | add(box(4.1, 4.1, .2, at=(0, 1, 8.4))) | mat("ivory")
 spire = loft([(15.6, [(-2.15, -1.15), (2.15, -1.15), (2.15, 3.15), (-2.15, 3.15)]), (17.0, [(-1.35, -.35), (1.35, -.35), (1.35, 2.35), (-1.35, 2.35)]), (23.6, [(-.05, .95), (.05, .95), (.05, 1.05), (-.05, 1.05)])]) | mat("moss")
 cross = box(.08, .08, 1.3, at=(0, 1, 24.1)) | add(box(.6, .08, .08, at=(0, 1, 24.3))) | mat("dark")

@@ -4,7 +4,7 @@ import shapely
 from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
-import aranha, detail, grounds, network, places, solids, stations
+import aranha, detail, grounds, network, parks, places, solids, stations
 from scipy.spatial import Delaunay
 
 from buildings import at, cap, from_box, wall
@@ -12,7 +12,7 @@ from facades import font, png, sign_sheet, window, worn, write
 
 N, C = 8, 256  # cells per side of the painted sheet, pixels per cell
 COLOURS = dict(white=(238, 238, 234), cream=(240, 226, 190), ochre=(228, 178, 98), peach=(222, 176, 140), blue=(24, 112, 200), navy=(34, 60, 92), dark=(48, 48, 50), red=(200, 34, 40), grey=(176, 178, 180), lightblue=(176, 204, 226), slate=(70, 84, 128), yellow=(238, 204, 110),
-               orange=(226, 120, 40), green=(34, 92, 66), steel=(200, 204, 208), brick=(150, 84, 62), stone=(206, 190, 160), glass=(40, 58, 74), clay=(178, 92, 60), gold=(250, 206, 40), apricot=(218, 152, 96), paleblue=(186, 210, 232), teal=(70, 160, 158), lime=(178, 196, 66), mint=(176, 208, 156), timber=(126, 92, 54), olive=(172, 158, 92), oxblood=(104, 42, 36), ivory=(232, 226, 204), rose=(168, 134, 126), slab_dark=(92, 92, 96), blue_deep=(36, 66, 138), moss=(112, 126, 108), moss_dark=(30, 58, 56))
+               orange=(226, 120, 40), green=(34, 92, 66), steel=(200, 204, 208), brick=(150, 84, 62), stone=(206, 190, 160), glass=(40, 58, 74), clay=(178, 92, 60), gold=(250, 206, 40), apricot=(218, 152, 96), paleblue=(186, 210, 232), teal=(70, 160, 158), lime=(178, 196, 66), mint=(176, 208, 156), timber=(126, 92, 54), olive=(172, 158, 92), oxblood=(104, 42, 36), ivory=(232, 226, 204), rose=(168, 134, 126), slab_dark=(92, 92, 96), blue_deep=(36, 66, 138), moss=(112, 126, 108), moss_dark=(30, 58, 56), leaf=(106, 154, 76))
 CELLS = {k: i for i, k in enumerate(("tower_stripe", "tower_glass", "deck", "arch", "gate", "church", "door", "city_hall", "hotel", "bands", "mall_glass", "round", "office", "shopfront", "belfry", "ward", "mural", "facets", "coronel_sign", "coronel_wall", "coronel_door", "coronel_hatch", "coronel_canopy", "prices", "green_glass"))}
 ORDER = list(COLOURS)
 assert len(CELLS) + len(ORDER) <= N * N, "the painted sheet is full"  # cells fill it from the first corner, colours from the last
@@ -71,7 +71,7 @@ def sheet():
 
 SIGNS = {"ues": ("UNIDADE DE ESPECIALIDADES DE SAÚDE", (240, 170, 60), (255, 250, 235)), "terminal": ("TERMINAL CENTRAL", (30, 104, 78), (236, 240, 236)), "library": ("BIBLIOTECA PÚBLICA CASSIANO RICARDO", (240, 226, 190), (90, 60, 30)), "crista": ("IGREJA CRISTÃ EVANGÉLICA", (150, 84, 62), (250, 246, 240)), "carol": ("ÓTICAS CAROL", (39, 64, 143), (255, 255, 255)), "vale": ("VALE SUL SHOPPING", (238, 238, 234), (200, 34, 40)), "renner": ("RENNER", (200, 34, 40), (255, 255, 255)), "rchlo": ("RCHLO", (40, 40, 42), (255, 255, 255)), "cinema": ("CINÉPOLIS", (30, 60, 140), (255, 255, 255)), "colinas": ("COLINAS SHOPPING", (238, 238, 234), (60, 66, 70)), "green": ("GREEN TOWER", (40, 58, 74), (240, 240, 240)),
          "tulip": ("GOLDEN TULIP", (40, 48, 90), (250, 220, 120)), "center": ("CENTERVALE SHOPPING", (190, 194, 198), (60, 60, 64)), "ype": ("PADARIA FLOR DO YPÊ", (24, 112, 200), (255, 255, 255)), "posto": ("AUTO POSTO FLOR DE YPÊ", (24, 84, 170), (250, 206, 40)), "mercado": ("MERCADO MUNICIPAL", (218, 152, 96), (80, 44, 20)), "hosp": ("HOSPITAL MUNICIPAL", (236, 234, 226), (30, 90, 120)),
-         "hall": ("PREFEITURA MUNICIPAL", (240, 236, 224), (40, 60, 90)), "camara": ("CÂMARA MUNICIPAL", (220, 218, 210), (40, 50, 60)), "dimas": ("CATEDRAL SÃO DIMAS", (232, 214, 172), (90, 70, 40)), "pav": ("PAVILHÃO DE EXPOSIÇÕES", (150, 84, 62), (245, 240, 230)), "c": ("C", (190, 194, 198), (200, 34, 40))}
+         "hall": ("PREFEITURA MUNICIPAL", (240, 236, 224), (40, 60, 90)), "camara": ("CÂMARA MUNICIPAL", (220, 218, 210), (40, 50, 60)), "dimas": ("CATEDRAL SÃO DIMAS", (232, 214, 172), (90, 70, 40)), "pav": ("PAVILHÃO DE EXPOSIÇÕES", (150, 84, 62), (245, 240, 230)), "objetivo": ("OBJETIVO", (238, 238, 234), (40, 76, 170)), "c": ("C", (190, 194, 198), (200, 34, 40))}
 
 SIGNS.update(stations.SIGNS)
 
@@ -608,6 +608,7 @@ def build(info, G, main_pts, B, m, data=None, region=None, road=None, box=None):
         if box and not (box[0] < mid.x < box[2] and box[1] < mid.y < box[3]): continue
         places.cemetery(k, P, [q[0] for _, n, s, q in D if n == "node" and s.get("barrier") == "gate" and P.distance(shapely.Point(q[0])) < 4], [b for b, *_ in info if b.intersects(P)], road, np.random.default_rng(7))
     k.barriers = grounds.build(k, D, road, info, box) if D else []
+    if D: parks.build(k, data, [e for e in D if not box or box[0] < np.mean(e[3], 0)[0] < box[2] and box[1] < np.mean(e[3], 0)[1] < box[3]], road, info)
     B.flush(); print(f"landmarks: {', '.join(done)}; missing: {[f.__name__ for n, f in WHAT.items() if f.__name__ not in done]}")
     return {"marks": sheet(), "mark_signs": img}, k.barriers
 

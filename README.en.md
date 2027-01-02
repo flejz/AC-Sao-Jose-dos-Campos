@@ -96,7 +96,7 @@ Other buildings: [Overture Maps Foundation](https://overturemaps.org), from Goog
 
 Building heights: [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/) (CC BY 4.0), 2023, corrected against mapped floor counts.
 
-Landmarks and street furniture were modelled by eye from street photos; no street photo is part of the map. [Mapillary](https://www.mapillary.com) (CC BY-SA 4.0): and_eng, asturksever, marceloreis, marciosampaio, nathancruz77, pingflood, thierryajeaniphone, viniciuscsf, yaf1. Wikimedia Commons: Ajmcbarreto, Carlos de Paula, Monimach, Photograph by Mike Peel (www.mikepeel.net)., Themium, Vrsooo.
+Landmarks and street furniture were modelled by eye from street photos; no street photo is part of the map. [Mapillary](https://www.mapillary.com) (CC BY-SA 4.0): and_eng, asturksever, marceloreis, marciosampaio, nathancruz77, pingflood, thierryajeaniphone, viniciuscsf, yaf1. Wikimedia Commons: Ajmcbarreto, basiliovideo, Camila Santana, Carlos de Paula, Cecilia Heinen, Elias muller, Jaqueline Arashida, Monimach, Parque Vicentina Aranha, Paulo José Silva Ferraz, Paulo Roberto de Souza, PauloMSimoes, Photograph by Mike Peel (www.mikepeel.net)., Rogermatarazzo, Samuel Yamin, Themium, Vrsooo, Wilson Neves de Miranda.
 
 Surfaces: photo scans from [ambientCG](https://ambientcg.com) (CC0).
 

@@ -12,11 +12,15 @@ import numpy as np
 
 import network
 
+def ask(q):
+    raw = urllib.request.urlopen(urllib.request.Request("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data": q}).encode(), {"User-Agent": "map-research/1.0"}), timeout=120).read(); assert json.loads(raw)["elements"], "empty answer"
+    return raw
+
+
 if __name__ == "__main__":
     out, area = Path(sys.argv[1]), sys.argv[2]; s, w, n, e = network.REGIONS[area]; f = out / f"detail_{area}.json"
     q = f'[out:json][timeout:90][bbox:{s},{w},{n},{e}];(node[~"."~"."];way;relation[type=multipolygon];);out tags geom;'
-    raw = urllib.request.urlopen(urllib.request.Request("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data": q}).encode(), {"User-Agent": "osm-track-builder/1.0"}), timeout=120).read()
-    osm = json.loads(raw)["elements"]; assert osm, "empty answer"
+    osm = json.loads(ask(q))["elements"]; (out / "ponds.json").write_bytes(ask(f"[out:json][timeout:60];relation[natural=water][water=pond]({s},{w},{n},{e});out geom;"))  # "tags geom" above leaves out the members of relations
     token = Path(sys.argv[3]).read_text(encoding="utf-8-sig").strip(); seen = {}
 
     def cell(b):

@@ -18,7 +18,7 @@ from textures import noise
 PHOTOS = Path(os.environ.get("SJC_WORK", "D:/ac-sjc")) / "tex"
 KEPT = PHOTOS.parent / "build/kept"  # finished facade pictures of earlier builds
 SPAN = 60.0  # metres covered by the large stain maps of the ground
-GROUND = {"asphalt": 5, "lot": 6, "walk": 3, "grass": 6, "yard": 6, "plaza": 6, "bike": 6}  # material: metres per texture repeat in the plain model
+GROUND = {"asphalt": 5, "lot": 6, "walk": 3, "grass": 6, "yard": 6, "plaza": 6, "bike": 6, "sand": 6}  # material: metres per texture repeat in the plain model
 
 
 def photo(name, kind="Color", size=1024):
@@ -87,16 +87,16 @@ def ground():
     fresh = tone(old, (84, 84, 86), .75); worn = tone(old, (126, 124, 121)); y, x = np.mgrid[0:1024, 0:1024]
     slabs = tone(slab, (168, 162, 152)); joint = (x % 128 < 3) | (y % 128 < 3); slabs = slabs * (1 + .1 * (np.random.default_rng(3).random((8, 8)) - .5).repeat(128, 0).repeat(128, 1))[..., None]; slabs[joint] *= .55
     dry = tone(grass, (148, 136, 84)); green = tone(grass, (104, 118, 62)); red = tone(soil, (158, 112, 84))
-    T = {"d_worn": worn, "d_fresh": fresh, "d_cement": tone(cement, (150, 147, 140), 1.4), "d_soil": red, "d_slabs": slabs, "d_green": green, "d_dry": dry, "d_mosaic": stone, "d_red": tone(old, (150, 74, 58), .8)}
+    T = {"d_worn": worn, "d_fresh": fresh, "d_cement": tone(cement, (150, 147, 140), 1.4), "d_soil": red, "d_sand": tone(soil, (196, 172, 136), .8), "d_slabs": slabs, "d_green": green, "d_dry": dry, "d_mosaic": stone, "d_red": tone(old, (150, 74, 58), .8)}
     T |= {"n_asphalt": photo("Asphalt031", "NormalDX"), "n_grass": photo("Grass004", "NormalDX"), "n_soil": photo("Ground111", "NormalDX"), "n_walk": photo("Concrete047A", "NormalDX")}
     road = stains(98, 11, 61); cracks = np.abs(noise(2048, [(9, 1), (3, .35)], 62)); road *= 1 - .3 * np.clip(1 - cracks / .035, 0, 1) * (noise(2048, [(90, 1)], 63) > .3)
     T |= {"m_road": np.dstack([road] * 3), "m_walk": np.dstack([stains(112, 14, 64)] * 3), "m_land": stains(122, 18, 65)[..., None] * (1.02, 1, .92)}
     out = {f"{k}.dds": dds(v) for k, v in T.items()}
-    for k, c in (("asphalt", (.16, .015, 0)), ("lot", (.3, .2, 0)), ("walk", (.3, 0, .012)), ("grass", (.35, .04, .1)), ("yard", (.05, .015, .02)), ("plaza", (.12, .02, 0)), ("bike", (.1, 0, 0))):
+    for k, c in (("asphalt", (.16, .015, 0)), ("lot", (.3, .2, 0)), ("walk", (.3, 0, .012)), ("grass", (.35, .04, .1)), ("yard", (.05, .015, .02)), ("plaza", (.12, .02, 0)), ("bike", (.1, 0, 0)), ("sand", (.12, .1, .02))):
         a = share(1024, *c); out[f"k_{k}.dds"] = dds(a[..., :3], np.maximum(a[..., 3], 1))
     layers = {"asphalt": ("m_road", "d_worn d_fresh d_cement d_soil", "n_asphalt", .25, .03), "lot": ("m_road", "d_worn d_fresh d_cement d_soil", "n_asphalt", .2, .03), "walk": ("m_walk", "d_slabs d_cement d_soil d_green", "n_walk", .08, .02),
               "grass": ("m_land", "d_green d_dry d_soil d_fresh", "n_grass", .02, .01), "yard": ("m_land", "d_cement d_soil d_dry d_green", "n_soil", .04, .01)}
-    layers |= {"plaza": ("m_walk", "d_mosaic d_cement d_soil d_green", "n_walk", .1, .02), "bike": ("m_road", "d_red d_red d_cement d_soil", "n_asphalt", .15, .02)}
+    layers |= {"plaza": ("m_walk", "d_mosaic d_cement d_soil d_green", "n_walk", .1, .02), "bike": ("m_road", "d_red d_red d_cement d_soil", "n_asphalt", .15, .02), "sand": ("m_land", "d_sand d_sand d_sand d_dry", "n_soil", .02, .01)}
     layers["grass"] = ("m_land", "d_green d_dry d_soil d_dry", "n_grass", .02, .01)
     mats = {}
     for k, (big, four, rel, shine, fres) in layers.items():
