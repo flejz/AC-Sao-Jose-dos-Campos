@@ -2812,11 +2812,11 @@
   "_photo": "2202670269884627"
  },
  "659226284": {
-  "building:levels": "1",
-  "facade": "blank",
-  "building:colour": "#8c3c30",
-  "shop:front": "none",
-  "_photo": "686416686011240"
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e8cc68",
+  "shop:front": "shutter",
+  "_photo": "1309816939516791"
  },
  "659226292": {
   "building:levels": "1",
