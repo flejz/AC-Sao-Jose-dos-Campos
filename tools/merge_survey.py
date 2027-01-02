@@ -15,6 +15,7 @@ for g in [a for a in sys.argv[2:] if a != "check"]:
         if why: bad.append(f"{Path(g).name} {i}: missing or wrong: {'; '.join(why)}")
         elif int(i) in landmarks.WHAT or i in S: had.append(i)
         else: S[i] = t; new += 1; mine.add(i)
+        if not why and t["facade"] == "blank" and levels.isdigit() and int(levels) > 4: print(f"LOOK AGAIN: {i} has {levels} storeys and a blank wall; towers have windows or bands")
 traced = {str(i): p.mean(0) for i, _, _, p in detail.traced(os.environ.get("SJC_WORK", "D:/ac-sjc") + "/data")}
 for i in S.keys() & traced: S[i]["_at"] = [round(float(c), 1) for c in traced[i]]  # its number can change with a later download, its place does not
 place = {**{str(i): p.mean(0) for i, k, _, p in detail.load(os.environ.get("SJC_WORK", "D:/ac-sjc") + "/data", sys.argv[1])["osm"] if k == "way"}, **traced}; fronts = book.with_name("fronts.json"); F = json.loads(fronts.read_text(encoding="utf8")) if fronts.exists() else {}; bare = lambda s: re.sub(r"\W", "", s).lower(); seen = collections.defaultdict(list)
