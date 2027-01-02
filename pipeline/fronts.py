@@ -43,7 +43,7 @@ assert near((236, 232, 224), 26, (0, 6, 13, 22)) == (234, 228, 221) and len(set(
 def cell(kind, wall, trim=(150, 150, 148)):
     assert kind in KINDS, kind
     if kind in ("blank", "plain"): kind, trim = "plain", (0, 0, 0)
-    return _cells.setdefault((_block[0], kind, near(wall, 26, (0, 6, 13, 22, 34, 52, 80, 115, 160, 210)), near(trim, 51, (0, 13, 34, 80, 160, 210))), len(_cells))  # close colours share a place
+    return _cells.setdefault((_block[0], kind, near(wall, 32, (0, 8, 18, 32, 52, 85, 130, 200)), near(trim, 84, (0, 40, 130))), len(_cells))  # close colours share a place
 
 
 def sheets():
