@@ -37,7 +37,7 @@ def tower(B, at, y, d, H, arm, sides):
 
 def build(D, G, road, box, m):
     """Every line of the area. D: map objects as (number, kind, tags, points)."""
-    B = buildings.Batch(m); x0, z0, x1, z1 = box; up, n, skipped, spans = {}, 0, 0, 0; real = {tuple(np.round(p[0])) for _, k, t, p in D if k == "node" and t.get("power") == "tower"}
+    B = buildings.Batch(m); x0, z0, x1, z1 = box; up, n, moved, spans, stuck = {}, 0, 0, 0, []; real = {tuple(np.round(p[0])) for _, k, t, p in D if k == "node" and t.get("power") == "tower"}
     for i, k, t, p in D:
         if k != "way" or t.get("power") != "line": continue
         p = np.asarray(p, float); big = int((t.get("voltage") or "0").split(";")[0]) > 150000; sides = 2 if t.get("cables") == "6" else 1; last = None
@@ -48,15 +48,18 @@ def build(D, G, road, box, m):
             if key not in up:
                 y = float(G(q[:1], q[1:])[0]); H, arm = (40.0, 5.2) if big else (29.0, 3.3)
                 if key in real or 0 < j < len(p) - 1:
-                    b = H * .11; legs = [q + d * s * b + np.array([-d[1], d[0]]) * e * b for s in (1, -1) for e in (1, -1)]
-                    if on and any(road.intersects(shapely.Point(v).buffer(.5)) for v in legs): legs = []; skipped += 1
+                    b = H * .11; legs = lambda q: [q + d * s * b + np.array([-d[1], d[0]]) * e * b for s in (1, -1) for e in (1, -1)]; clear = lambda q: not road.intersects(shapely.MultiPoint(legs(q)).convex_hull.buffer(.6))
+                    if on and not clear(q):  # the map is some metres off: step aside to the nearest place beside the road
+                        near = next((w for r in np.arange(1, 14) for a in np.arange(0, 2 * np.pi, .26) if clear(w := q + r * np.array([np.cos(a), np.sin(a)]))), None); moved += 1
+                        if near is None: stuck.append(tuple(q.round()))
+                        else: q = near; y = float(G(q[:1], q[1:])[0])
                     up[key] = tower(B, q, y, d, H, arm, sides); n += 1
                     if on:
-                        for v in legs: buildings.from_box(B, v, d, .3, .3, y - 1, y + .35, 300, "slab", "1WALL")
+                        for v in legs(q): buildings.from_box(B, v, d, .3, .3, y - 1, y + .35, 300, "slab", "1WALL")
                 else: r = np.array([-d[1], d[0]]); up[key] = [np.array([*(q + r * e), 0])[[0, 2, 1]] + [0, y + 11, 0] for e in ((3, -3, 1.5, -1.5, .5, -.5) if sides == 2 else (3, 0, -3))] + [np.array([q[0], y + 13, q[1]])]  # the frame of a substation
             if last is not None:
                 a, c = np.array(up[last]), np.array(up[key]); k_ = min(len(a), len(c)); r = np.array([-d[1], 0, d[0]]); o = lambda v: np.r_[np.array(sorted(range(len(v) - 1), key=lambda w: (v[w] @ r - v[-1] @ r > 0, v[w][1])))[:k_ - 1], len(v) - 1].astype(int)
                 a, c = a[o(a)], c[o(c)]; L = float(np.linalg.norm(c[-1] - a[-1])); f = np.linspace(0, 1, 13)[:, None]; spans += 1
                 for s, e in zip(a, c): w = s + (e - s) * f - np.array([0, L * .11, 0]) * f * (1 - f); bar(B, w[:-1], w[1:], .07, 800)
             last = key
-    B.flush(); print(f"power line towers: {n}, spans: {spans}, without feet as they stand by a road: {skipped}"); return n
+    B.flush(); print(f"power line towers: {n}, spans: {spans}, moved off a road: {moved}, still on one: {stuck}"); return n
