@@ -4,6 +4,7 @@ python -X utf8 tools/coverage.py AREA [X,Z RADIUS]     needs a build of the area
 
 The places of the photos are kept in WORK/drafts/coverage_AREA_....json; delete that file to ask Mapillary again. "seen" means a photo from 2020 or later
 stands within 26 m, looks that way, and no other building is in between. A tree or a bus may still hide the front.
+Landmarks with a model of their own and outlines under 30 m², which the map never builds, are left out.
 """
 import json, os, pickle, sys
 from collections import defaultdict
@@ -15,7 +16,7 @@ import shapely
 from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parent.parent; sys.path[:0] = [str(ROOT / "pipeline"), str(ROOT / "tools")]
-import mesh, photos, shopfront, survey
+import landmarks, mesh, photos, shopfront, survey
 
 WORK = Path(os.environ.get("SJC_WORK", "D:/ac-sjc")); area = sys.argv[1]
 mid = np.array([float(v) for v in sys.argv[2].split(",")]) if len(sys.argv) > 2 else np.array([-1200., -1850.]); reach = float(sys.argv[3]) if len(sys.argv) > 3 else 700.
@@ -30,10 +31,10 @@ shots = [i for i in json.loads(kept.read_text()) if i[4] > 1577836800000]; at = 
 net = pickle.load(open(WORK / f"build/{area}/heights.pkl", "rb")); line = np.vstack([c["xz"] for c in net["chains"]]); street, points = [], []
 for c in net["chains"]:
     for i, (w, _) in enumerate(c["owner"]): q = c["xz"][:-1][c["seg"] == i]; points.append(q); street += [net["ways"][w]["road"]["name"] or "no name"] * len(q)
-roads = cKDTree(np.vstack(points)); shape = {str(i): shapely.make_valid(shapely.Polygon(q)) for i, t, q in mesh.footprints(WORK / "data", net, line) if "building" in t}
+roads = cKDTree(np.vstack(points)); shape = {str(i): shapely.make_valid(shapely.Polygon(q)) for i, t, q in mesh.footprints(WORK / "data", net, line) if "building" in t and i not in landmarks.WHAT}
 ids = list(shape); tree = shapely.STRtree(list(shape.values())); known = shopfront.survey().keys() | {k for k, v in survey.facts("buildings").items() if v.get("facade")}; streets = defaultdict(lambda: [0, 0, []])
 for k, g in shape.items():
-    if g.geom_type != "Polygon" or k in known or np.hypot(*(np.array(g.centroid.coords[0]) - mid)) > reach: continue
+    if g.geom_type != "Polygon" or g.area < 30 or k in known or np.hypot(*(np.array(g.centroid.coords[0]) - mid)) > reach: continue
     edge = shapely.get_coordinates(shapely.segmentize(g.exterior, 2)); d, n = roads.query(edge); j = d.argmin(); m = edge[j]
     if d[j] > 14: continue  # not along a street
     seen = False
