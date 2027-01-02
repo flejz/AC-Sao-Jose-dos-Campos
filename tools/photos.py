@@ -3,9 +3,10 @@
 Usage: tools/photos.py pick AREA X,Z[;X,Z...]     nearest good forward-facing photo to each point, added to survey/AREA/views.json
        tools/photos.py get AREA                   download the photos of views.json (kept outside the repository)
        tools/photos.py around AREA X,Z [RADIUS]   contact sheet of everything photographed near a point, to survey a building or a street
+       tools/photos.py along AREA "STREET@.2,.5" ...  numbers of photos looking along the named streets, for render.sh
 Photos are CC BY-SA 4.0 from Mapillary: facts are read from them, they are never put in the map. The token is read from a file and only sent to Mapillary.
 """
-import hashlib, io, json, math, os, sys, urllib.parse, urllib.request
+import hashlib, io, json, math, os, pickle, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -85,6 +86,20 @@ if __name__ == "__main__":
         def found(n): x, z = map(float, network.project(*api(n, fields="geometry")["geometry"]["coordinates"])); return next((view(i) for i in near(x, z, 60) if i["id"] == n), None)
         views = [v for v in ThreadPoolExecutor(4).map(found, rest[1:]) if v]; Path(rest[0]).write_text(json.dumps(views)); print(len(views), "of", len(rest) - 1, "photos can be used:", *[v["photo"] for v in views])
     if do in ("pick", "get", "of"): print(len(list(ThreadPoolExecutor(4).map(fetch, [v["photo"] for v in views]))), "photos ready")
+    if do == "along":  # one daylight photo per place on each street, "NAME@.2,.5,.8", looking along it; numbers on one line for render.sh
+        net = pickle.load(open(WORK / "build" / area / "heights.pkl", "rb")); ids = []
+        for spec in rest:
+            name, _, at = spec.partition("@"); P, D = [], []
+            for c in net["chains"]:
+                k = np.flatnonzero(np.array([net["ways"][w]["road"]["name"] == name for w, _ in c["owner"]])[c["seg"]]); P.append(c["xz"][k]); D.append(np.diff(c["xz"], axis=0)[k])
+            P, D = np.vstack(P), np.vstack(D)
+            if not len(P): print("no street called", name, "- like it:", *sorted({w["road"]["name"] for w in net["ways"] if w["road"]["name"] and name.split()[-1].lower() in w["road"]["name"].lower()}), sep=" | ", file=sys.stderr); continue
+            o = np.argsort(P @ np.linalg.svd(P - P.mean(0), full_matrices=False)[2][0])
+            for f in map(float, (at or ".5").split(",")):
+                x, z = P[o[int(f * (len(o) - 1))]]
+                def good(i): a, k = math.radians(i["computed_compass_angle"]), np.hypot(*(P - (i["x"], i["z"])).T).argmin(); d = D[k] / np.hypot(*D[k]); return 8.5 < (i["captured_at"] / 3.6e6 - 3) % 24 < 16.5 and np.hypot(*(P[k] - (i["x"], i["z"]))) < 9 and abs(d @ (math.sin(a), -math.cos(a))) > .95
+                c = sorted(filter(good, near(x, z, 60)), key=lambda i: math.hypot(i["x"] - x, i["z"] - z) - 15 * (i["captured_at"] > 1.6e12)); print(spec, f, c[0]["id"] if c else "no photo", file=sys.stderr); ids += [c[0]["id"]] if c else []
+        print(*dict.fromkeys(ids))
     if do == "around":
         x, z = map(float, rest[0].split(",")); c = sorted(near(x, z, float(rest[1]) if len(rest) > 1 else 35), key=lambda i: -i["captured_at"]); pick = []
         for i in c:  # different places or directions only
