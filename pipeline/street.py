@@ -5,7 +5,7 @@ import numpy as np
 import shapely
 from scipy.spatial import cKDTree
 
-import survey
+import shopfront, survey
 from buildings import SHOP_H, Batch, at, from_box, wall
 from facades import FENCES, PAINT, sign_sheet
 from lanes import length, right, tangent
@@ -294,7 +294,12 @@ def fences(road, walk, info, lots, G, m, drawn=()):
     if len(drawn): ok &= shapely.distance(shapely.points(mid), shapely.union_all(list(drawn))) > 3
     ray = shapely.linestrings(np.stack([mid, mid + n * 13], 1)); i, k = tree.query(ray, predicate="intersects"); F = np.array([x[0] for x in info], object)
     dist = shapely.distance(shapely.points(mid[i]), F[k]); o = np.lexsort((dist, i)); i, k, dist = i[o], k[o], dist[o]; first = np.r_[True, i[1:] != i[:-1]] if len(i) else np.zeros(0, bool); i, k, dist = i[first], k[first], dist[first]
-    high = np.array([x[2] for x in info]); shut = ~np.array([x[4] for x in info]); size = shapely.area(F); use = ok[i] & (dist > .2) & (size[k] < 6000) & shut[k]; i, k = i[use], k[use]
+    high = np.array([x[2] for x in info]); shut = ~np.array([x[4] for x in info]); size = shapely.area(F); use = ok[i] & (dist > .2) & (size[k] < 6000) & shut[k]
+    # a house right at the footway has no room for a wall: its gate or garage door sits on the house itself
+    own = np.array([str(x[3]) in shopfront.survey() for x in info]); at_ = np.flatnonzero(ok[i] & (dist <= .2) & shut[k] & ~own[k] & (high[k] < 9) & (size[k] < 900) & (L[i] > 2.6)); ends = [shapely.distance(shapely.points(e[i[at_]] + n[i[at_]] * .05), F[k[at_]]) for e in (a, b)]
+    flat_ = (np.maximum(*ends) < .4) & (np.abs(ends[0] - ends[1]) < .25); at_ = at_[flat_]; da, dc = ends[0][flat_], ends[1][flat_]; _, one = np.unique(k[at_], return_index=True); gi, gk, da, dc = i[at_[one]], k[at_[one]], da[one], dc[one]
+    use &= np.bincount(k[use], L[i[use]], len(info))[k] > 7  # a single piece on an open forecourt is no wall
+    i, k = i[use], k[use]
     seed = np.array([info[x][3] for x in k]) % 9973; tall = high[k] > 13; turn = np.r_[0, np.cumsum(k[1:] == k[:-1])] if len(k) else k; per = np.zeros(len(k), int)
     for x in range(1, len(k)): per[x] = per[x - 1] + 1 if k[x] == k[x - 1] else 0
     style = seed % 8; kind = np.where(seed % 10 < 4, 0, np.where(seed % 10 < 8, 1, 3))
@@ -308,6 +313,9 @@ def fences(road, walk, info, lots, G, m, drawn=()):
     H = np.where(tall, 2.7, 2.2 + (seed % 5) * .1); q = lambda P, y: np.c_[P[:, 0], y, P[:, 1]]; f = lambda x, z: np.c_[np.broadcast_to(x, len(i)), np.broadcast_to(z, len(i))]; nn = np.c_[-N[:, 0], np.zeros(len(i)), -N[:, 1]]
     uv = [f(u + e, v + 1 / FENCES[1] - 2 * e), f(u + w / FENCES[0] - e, v + 1 / FENCES[1] - 2 * e), f(u + w / FENCES[0] - e, v + 2 * e), f(u + e, v + 2 * e)]
     B.add(("fences", "1WALL", 1, 250), q(A, y0 - .3), q(C, y1 - .3), q(C, y1 + H), q(A, y0 + H), uv, nn); B.add(("fences", "VIS", 1, 250), q(A, y0 - .3), q(C, y1 - .3), q(C, y1 + H), q(A, y0 + H), uv, -nn)
+    if len(gi):
+        z = np.array([info[x][3] for x in gk]) % 8; N = n[gi]; w = np.minimum(1, L[gi] / 6); A, C = a[gi] + N * da[:, None], b[gi] + N * dc[:, None]; y0, y1 = G(*A.T), G(*C.T); u, v = z / FENCES[0], 2 / FENCES[1]; f = lambda x, y: np.c_[np.broadcast_to(x, len(gi)), np.broadcast_to(y, len(gi))]
+        B.add(("fences", "VIS", 1, 250), q(A, y0), q(C, y1), q(C, y1 + 2.3), q(A, y0 + 2.3), [f(u + e, v + 1 / FENCES[1] - 2 * e), f(u + w / FENCES[0] - e, v + 1 / FENCES[1] - 2 * e), f(u + w / FENCES[0] - e, v + 2 * e), f(u + e, v + 2 * e)], -np.c_[N[:, 0], 0 * w, N[:, 1]]); print(f"gates on houses at the footway: {len(gi)}")
     # railings on a low wall around the car parks, open every ninth piece for the entrances
     A, C = [np.zeros((0, 2))], [np.zeros((0, 2))]
     for p in lots:
