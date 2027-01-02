@@ -20,7 +20,7 @@ description: Use when a street, shop or block of the São José dos Campos map s
 - `facade`: `panel` flat cladding over the shop, `windows` separate windows, `bands` long window strips, `grid` concrete frame, `glass`, `blank` bare wall.
 - `building:colour`: the wall in sunlight. Photos taken against the light are darker than the wall really is.
 - `facade:trim`: window frames, slabs or stripes.
-- `facade:bare`: compass directions of end walls without windows, such as `"41 221"`; towers often have two.
+- `facade:bare`: compass directions of end walls without windows, such as `"41 221"`; towers often have two. `python -X utf8 tools/towers.py centro NAME` shows every tower without facts whole, from two sides, with the direction each seen wall looks to.
 - `"building": "roof", "brand": "Shell"`: the canopy of a fuel station that the map shows as a house. Brands: `pipeline/stations.py`. Where the map has nothing, or canopy and shop as one house: `canopies` in `things.json`.
 - `shop:front`: `glass`, `shutter`, `open`, or `none` for houses and offices without a shop.
 - `awning`: only when there is one.
