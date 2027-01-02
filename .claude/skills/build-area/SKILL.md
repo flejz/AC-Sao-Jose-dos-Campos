@@ -20,4 +20,6 @@ Do not edit `pipeline/` or `survey/` while a build runs: its parts would read di
 
 Somebody says a street is blocked: `tools/check_road_clear.py` finds what stands on the asphalt. Draw the whole street as well (`tools/look.sh`, one place every 80 m, both ways): an empty plot or a missing wall is no obstacle, yet looks like a fault.
 
+A bridge with a hump, or a street that climbs to cross a big road: look at a photo from the big road. If it runs between walls or banks, it is dug in and the streets above are level. Add it to `cuts` in `survey/AREA/things.json` (x, z, depth every 60 to 120 m); walls and banks follow. Try road changes in a copy first, in seconds instead of a full build: put `network.pkl` in another folder, then `heights.py`, `lanes.py`, `sweep_points.py`, `mesh.py DATA FOLDER land` and `sweep.py` on that folder.
+
 Facts about one street or building belong in `survey/AREA/*.json` with the photo they come from, never in the Python code.

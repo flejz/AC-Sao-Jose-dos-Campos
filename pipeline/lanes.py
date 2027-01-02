@@ -10,7 +10,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from network import width
-from surface import Ground, layers, settle
+from surface import Ground, check_edges, layers, settle
 
 SPACING, CELL = 4.0, 25.0
 CYCLE = ((0, 46, 90), (52, 84, 90))  # green from, green to, period: main axis, cross axis
@@ -40,7 +40,7 @@ def offsets(r, forward):
 class Graph:
     def __init__(self, net):
         print(f"{settle(net)} road segments moved between bridge and ground")
-        self.net, self.ground, self.lanes, self.turns = net, Ground(net), [], []
+        self.net, self.ground, self.lanes, self.turns = net, Ground(net), [], []; check_edges(net, self.ground)
         self._sections()
         self._connect()
         self._turnarounds()

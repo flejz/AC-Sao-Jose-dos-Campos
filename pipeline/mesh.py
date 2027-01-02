@@ -275,6 +275,12 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
         for f in (-0.32, 0, 0.32):
             rails.append((c["xz"] + R * (f * w)[:, None])[lay])
     rails = thin(np.vstack(rails + [t[:, :2] for t in turns]), 1.4)
+    for c in net["chains"]:  # where a street meets the rim of a cut, asphalt joins asphalt and hides the edge of the road below: give it points of its own, and a wall foot beside them
+        on = (np.r_[layers(net, c), 0] == 0) & (c["cut"] > 1)
+        if on.any():
+            p = c["xz"][on]; R = right(tangent(c["xz"]))[on]; w = np.array([width(net["ways"][k]["road"]) for k, _ in c["owner"]])[np.r_[c["seg"], c["seg"][-1]]][on] / 2
+            q = np.vstack([p + R * (sg * (w + e))[:, None] for sg in (-1, 1) for e in (0, .6)]); q = q[shapely.contains_xy(road.buffer(-.3), *q.T)]; G(*q.T); steps = [G(*(q + d).T) for d in ([2, 0], [-2, 0], [0, 2], [0, -2])]
+            edge = np.vstack([edge, q[np.ptp(steps, axis=0) > 2]]) if len(q) else edge
     near_edge = cKDTree(edge)
     shapely.prepare(road); shapely.prepare(walk)
     side = [np.vstack([c[:-1], c[1:]]).reshape(2, -1, 2).mean(0) for p in shapely.get_parts(road) for r in (p.exterior, *p.interiors) for c in (shapely.get_coordinates(r.segmentize(2.5)),)]; side = cKDTree(np.vstack(side))  # middle of every kerb edge: a point inside the circle over an edge would bend the kerb towards it
@@ -289,7 +295,7 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     grid = grid[~shapely.contains_xy(road, *grid.T)]
     shore = shore[(near_edge.query(shore)[0] > 1.5) & (side.query(shore)[0] > 1.3) & ~shapely.contains_xy(road, *shore.T)]; grid = grid[cKDTree(shore).query(grid)[0] > 2]
     P = np.vstack([edge, rails, grid, shore])
-    T = Delaunay(P).simplices
+    D = Delaunay(P); T = D.simplices
     mid = P[T].mean(1)
     kind = np.where(shapely.contains_xy(road, *mid.T), 0, np.where(shapely.contains_xy(walk, *mid.T), 1, 2))
     kind[(kind == 2) & (cKDTree(built).query(mid)[0] < (14 if net["region"] in network.DETAILED else 8))] = 4
@@ -297,12 +303,18 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     at_, p_ = shapely.STRtree(shapely.points(mid)).query([p for _, p in special], predicate="contains")[::-1]
     land = kind[at_] >= 2; kind[at_[land]] = np.array([k for k, _ in special])[p_[land]]
     y = G(P[:, 0], P[:, 1])
-    gap = G.edge.copy()
+    gap, near_cut = G.edge.copy(), G.deep.copy()
     deck = under(P, decks, 1.05)
     low = (deck < np.inf) & (gap > 0.05) & (y > deck - 0.6)  # land may not rise through a bridge
     y[low] = deck[low] - 0.6
+    a, b, c = (np.c_[P, y][T[:, k]] for k in range(3)); f = np.cross(b - a, c - a); dug = near_cut[T].any(1)
+    steep = np.hypot(*f[:, :2].T) / np.maximum(np.abs(f[:, 2]), 1e-9); kind[(kind > 0) & (kind != 3) & dug & (steep > .3)] = 2  # no paving on a bank
+    wall = dug & (steep > 1.4) & (np.ptp(y[T], axis=1) > 1)  # too steep for grass: a concrete wall holds the land beside a cut
+    near_ = D.neighbors
+    for _ in range(3): wall |= dug & (steep > .9) & ((wall[near_] & (near_ >= 0)).sum(1) > 1)  # no teeth of grass in it
     floor = under(mid, tunnels, 0.3)
     kind[(kind > 0) & (floor < np.inf) & (y[T].mean(1) - np.where(floor < np.inf, floor, 0) < COVER)] = 3
+    kind[wall & (kind != 3)] = 11
     owner = np.array([c["rank"] >= 2 for c in net["chains"]])[G.chain[G.tree.query(P)[1]]]
     lift = ~low * KERB * owner * np.clip((14 - gap) / 9, 0, 1)
     V = np.c_[P[:, 0], y, P[:, 1]]
@@ -315,7 +327,9 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     up = V + np.c_[np.zeros(len(P)), lift, np.zeros(len(P))]
     m.add(("asphalt", "1ROAD", 1, 0), V, n, P / 5, T[kind == 0])
     m.add(("walk", "1CALCADA", 1, 0), up, n, P / 3, T[kind == 1])
-    ok = (kind > 0) & (kind != 3); tris = shapely.polygons(P[T[ok]]); tree_ = shapely.STRtree(tris)
+    ok = (kind > 0) & (kind != 3) & (kind != 11); tris = shapely.polygons(P[T[ok]]); tree_ = shapely.STRtree(tris)
+    q = up[T[kind == 11]]; f = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]); f *= np.where(f[:, 1:2] < 0, -1, 1); f /= np.maximum(np.linalg.norm(f, axis=1), 1e-9)[:, None]; s = np.c_[-f[:, 2], f[:, 0]]; s /= np.maximum(np.hypot(*s.T), 1e-9)[:, None]
+    if len(q): m.add(("concrete", "1WALL", 1, 0), q.reshape(-1, 3), np.repeat(f, 3, 0), np.c_[(q[:, :, [0, 2]] * s[:, None]).sum(2).ravel() / 3, -q[:, :, 1].ravel() / 3], np.arange(len(q) * 3).reshape(-1, 3)); print(f"walls beside cuts: {np.linalg.norm(np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]), axis=1).sum() / 2:.0f} m2")
     for mat, p in strips: drape(mat, p.difference(road), tris, tree_, up, T[ok], n, m)
     reach = near_edge.query(mid)[0] < 45  # land farther than this from a road is only looked at, which spares the physics engine
     for k, mat, surface in ((2, "grass", "1GRASS"), (4, "yard", "1CALCADA"), (5, "lot", "1CALCADA"), (6, "water", "1GRASS"), (7, "court", "1CALCADA"), (8, "plaza", "1CALCADA"), (9, "bike", "1CALCADA")):
@@ -390,14 +404,14 @@ def bridges(net, G, road, deck, m):
         strip(m, ("concrete", "VIS", 1, 0), at(w + .35, -1.1), at(-w - .35, -1.1), s)
         others = shapely.union_all([o for r, o in enumerate(outlines) if r != q and runs[r][0] is not c] or [Polygon()])
         for sg in (-1, 1):
-            strip(m, ("concrete", "VIS", 1, 0), *((at(sg * (w + .35), -1.1), at(sg * (w + .35), .9))[::sg]), s)
+            strip(m, ("concrete", "VIS", 1, 0), *((at(sg * (w + .35), -1.1), at(sg * (w + .35), 0))[::sg]), s)
             line = p + R * (sg * (w - .1))[:, None]
             free = ~(shapely.contains_xy(others, *line.T) | (shapely.contains_xy(road, *line.T) & (np.abs(G(line[:, 0], line[:, 1]) - y) < 1.5)))
             ok = free[:-1] & free[1:]
             for lo, hi in _runs(ok):
                 sl = slice(lo, hi + 1)
                 A, B, C, D = (at(sg * (w + o), h)[sl] for o, h in ((0, 0), (0, .9), (.35, .9), (.35, 0)))
-                strip(m, ("concrete", "1WALL", 1, 0), *((A, B)[::-sg]), s[sl]); strip(m, ("concrete", "VIS", 1, 0), *((B, C)[::-sg]), s[sl])
+                strip(m, ("concrete", "1WALL", 1, 0), *((A, B)[::-sg]), s[sl]); strip(m, ("concrete", "VIS", 1, 0), *((B, C)[::-sg]), s[sl]); strip(m, ("concrete", "VIS", 1, 0), *((C, D)[::-sg]), s[sl])
         for t in np.arange(12, s[-1] - 8, 24):  # columns, where they do not stand on a road
             i = int(np.searchsorted(s, t))
             g = float(G(p[i, 0], p[i, 1])[0])

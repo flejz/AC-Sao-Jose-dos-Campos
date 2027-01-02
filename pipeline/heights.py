@@ -18,7 +18,7 @@ from scipy.ndimage import binary_dilation, gaussian_filter, gaussian_filter1d, m
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
 
-import network
+import network, survey
 
 TIE = 1.5  # how firmly overlapping roads share one height; at 6 some streets float 10 m above the ground
 LEVEL = 0.8  # metres; overlapping roads further apart than this are on different levels
@@ -58,6 +58,22 @@ class Terrain:
         return map_coordinates(self.grid, [(np.asarray(z) - self.z0) / self.cell, (np.asarray(x) - self.x0) / self.cell], order=1, mode="nearest")
 
 
+def dig(net):
+    """Depth of every road point below the land, for roads that run in a cut (survey: cuts). Slip roads that join such a road go down with it."""
+    for c in net["chains"]:
+        c["cut"] = np.zeros(len(c["xz"]))
+    for o in survey.things("cuts"):
+        path = np.array(o["path"], float); line = shapely.LineString(path[:, :2]); at = np.r_[0, np.cumsum(np.hypot(*np.diff(path[:, :2], axis=0).T))]
+        named = [c for c in net["chains"] if any(net["ways"][w]["road"]["name"] == o["road"] for w, _ in c["owner"])]
+        assert named, f"cut: no road called {o['road']}"
+        nodes = {k for c in named for k in c["nodes"]}
+        for c in net["chains"]:
+            own = any(c is k for k in named)
+            if own or (net["ways"][c["owner"][0][0]]["road"]["link"] and nodes & set(c["nodes"])):
+                p = shapely.points(c["xz"]); far = shapely.distance(line, p)
+                c["cut"] = np.maximum(c["cut"], np.interp(shapely.line_locate_point(line, p), at, path[:, 2]) * np.clip((70 - far) / 20 if own else (40 - far) / 20, 0, 1))
+
+
 def crossings(net):
     """Places where chains cross without sharing a node: (upper chain, index, lower chain, index)."""
     ch, ways = net["chains"], net["ways"]
@@ -87,7 +103,7 @@ def solve(net, terrain):
     start = np.cumsum([0] + [len(c["xz"]) for c in ch])
     n = start[-1]
     xz = np.vstack([c["xz"] for c in ch])
-    ground = terrain(xz[:, 0], xz[:, 1])
+    cut = np.concatenate([c["cut"] for c in ch]); ground = terrain(xz[:, 0], xz[:, 1]) - cut
     free = np.zeros(n, bool)  # on bridges and in tunnels the terrain says nothing about the road
     stiff = np.ones(n)
     for c, s in zip(ch, start):
@@ -133,7 +149,9 @@ def solve(net, terrain):
     ids = np.flatnonzero(beside)
     chain = np.repeat(np.arange(len(ch)), [len(c["xz"]) for c in ch])[ids]
     side = cKDTree(xz[ids]).query_pairs(22, output_type="ndarray")
-    side = side[chain[side[:, 0]] != chain[side[:, 1]]]; merge = np.empty((0, 2), int)
+    side = side[chain[side[:, 0]] != chain[side[:, 1]]]; deep = cut[ids] > 1; has = [set(c["nodes"]) for c in ch]
+    side = side[(deep[side[:, 0]] == deep[side[:, 1]]) | np.array([bool(has[a] & has[b]) for a, b in chain[side]], bool)]  # a street on the rim of a cut stays up there
+    merge = np.empty((0, 2), int)
     if len(side):
         gap = np.hypot(*(xz[ids[side[:, 0]]] - xz[ids[side[:, 1]]]).T)
         w = (0.12 * (1 - gap / 23) + 0.8 * np.clip(1 - gap / 12, 0, 1))[:, None]
@@ -188,22 +206,29 @@ def clear_ramps(net):
     C = np.repeat(np.arange(len(ch)), [len(c["seg"]) for c in ch]); W = np.concatenate([[half[c["owner"][j][0]] for j in c["seg"]] for c in ch])
     a, b = cKDTree(P).query_pairs(12, output_type="ndarray").T
     a, b = np.where(Y[a] > Y[b], a, b), np.where(Y[a] > Y[b], b, a)  # a is the higher one
-    d = P[a] - P[b]; side = d[:, 1] * D[a, 0] - d[:, 0] * D[a, 1]; dy = Y[a] - Y[b]; over = W[a] + W[b] + .5 - np.abs(side)
-    ok = (C[a] != C[b]) & (np.abs((D[a] * D[b]).sum(1)) > .94) & (np.abs((d * D[a]).sum(1)) < 2) & (dy > .5) & (dy < 5) & (over > .3)
+    d = P[a] - P[b]; side = d[:, 1] * D[a, 0] - d[:, 0] * D[a, 1]; dy = Y[a] - Y[b]; deep = np.concatenate([c["cut"][:-1] for c in ch])[b] > 1; over = W[a] + W[b] + np.where(deep, 1.0, .5) - np.abs(side)  # room for a wall
+    ok = (C[a] != C[b]) & (np.abs((D[a] * D[b]).sum(1)) > .94) & (np.abs((d * D[a]).sum(1)) < 2) & (dy > .5) & ((dy < 5) | deep) & (over > .3)
     uses, moved = Counter(k for c in ch for k in set(c["nodes"])), []
     for k in np.unique(C[a[ok]]):
         c, on = ch[k], ok & (C[a] == k)
         at = a[on] - np.searchsorted(C, k)
         if len(np.unique(at)) < 10:  # roads that merely meet or cross
             continue
-        push = np.zeros(len(c["xz"])); np.maximum.at(push, at, over[on])
+        rim = deep[on].mean() > .5; push = np.zeros(len(c["xz"])); np.maximum.at(push, at, over[on])
         s = np.r_[0, np.cumsum(np.hypot(*np.diff(c["xz"], axis=0).T))]
         push = gaussian_filter1d(maximum_filter1d(push, 9), 3)
         for i, node in zip(c["at"], c["nodes"]):
-            if uses[node] > 1:  # junctions stay where they are
+            if uses[node] > 1 and not rim:  # junctions stay where they are
                 push *= np.clip(np.abs(s - s[i]) / 20, 0, 1)
         t = np.gradient(c["xz"], axis=0); t /= np.hypot(*t.T)[:, None]
-        c["xz"] = c["xz"] + np.c_[-t[:, 1], t[:, 0]] * (push * np.sign(np.median(side[on])))[:, None]
+        by = np.c_[-t[:, 1], t[:, 0]] * (push * np.sign(np.median(side[on])))[:, None]; c["xz"] = c["xz"] + by
+        for i, node in zip(c["at"], c["nodes"]):  # above a cut there is no room to keep a junction: the streets that meet there come along
+            if rim and uses[node] > 1 and push[i] > .01:
+                net["pos"][node] = tuple(c["xz"][i])
+                for o in ch:
+                    if o is not c and node in o["nodes"]:
+                        k_ = o["at"][list(o["nodes"]).index(node)]; u = np.r_[0, np.cumsum(np.hypot(*np.diff(o["xz"], axis=0).T))]
+                        o["xz"] = o["xz"] + by[i] * np.clip(1 - np.abs(u - u[k_]) / 30, 0, 1)[:, None]
         for i, node in zip(c["at"], c["nodes"]):
             if uses[node] == 1:
                 net["pos"][node] = tuple(c["xz"][i])
@@ -218,6 +243,7 @@ if __name__ == "__main__":
     lo, hi = xz.min(0) - 600, xz.max(0) + 600
     import heights  # pickle must name the module, not __main__
     terrain = heights.Terrain(data, (*lo, *hi))
+    dig(net)
     info = solve(net, terrain)
     check(net, info)
     clear_ramps(net)
