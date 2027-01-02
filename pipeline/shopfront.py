@@ -359,6 +359,17 @@ def faces(spec, d, L, n):
     return out
 
 
+def around(w, long, L, rest):
+    """A guess for the other street wall of a corner building, L metres long, from its drawn wall w, `long` metres: the same paint and ledges, windows like those upstairs, shutters if the survey says so. Never a sign."""
+    full = lambda i: i["at"][0] == 0 and (i["at"][2] is None or i["at"][2] >= long - .15); items = [{**i, "at": [0, i["at"][1], None, i["at"][3]]} for i in w["items"] if i["k"] in ("panel", "canopy") and full(i)]
+    see = [i for i in w["items"] if i["k"] in ("glass", "windows") and i["at"][1] is not None and i["at"][1] > 3.3]; roll = next((i for i in w["items"] if i["k"] == "shutter"), None)
+    for y0, y1, frame in sorted({(round(i["at"][1], 1), i["at"][3], i.get("frame", "#8a8c8c")) for i in see if i["k"] == "glass" and i["at"][3] and .5 < i["at"][3] - i["at"][1] < 2})[:1]:
+        k = max(1, int(L / 4)); items += [{"k": "glass", "at": [round((j + .5) * L / k - .8, 2), y0, round((j + .5) * L / k + .8, 2), y1], "panes": [2, 1], "frame": frame, "out": -.14} for j in range(k)]
+    if rest == "shutter":
+        k = max(1, int(L / 5)); items += [{"k": "shutter", "at": [round((j + .5) * L / k - 1.4, 2), 0, round((j + .5) * L / k + 1.4, 2), 2.8], "c": (roll or {}).get("c", "#a8aaac"), "out": -.18} for j in range(k)]
+    return {"to": None, "h": w["h"], "paint": w["paint"], "items": items}
+
+
 if __name__ == "__main__":  # draw the walls of one building flat: shopfront.py ID LENGTH OUT.png
     import sys
     for i, w in enumerate(survey()[sys.argv[1]]["walls"]): picture(w, float(sys.argv[2]), w["h"])[0].save(sys.argv[3].replace(".png", f"_{i}.png"))

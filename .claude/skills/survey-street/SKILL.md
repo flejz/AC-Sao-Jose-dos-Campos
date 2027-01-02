@@ -42,6 +42,8 @@ Main streets need more than colours and a sign. Draw those walls one by one, a w
 
 Two checks against a sign on the wrong building: house numbers follow the metres (find the sum or difference of number and metres on two sure buildings, then test the others with it), and one neighbour you are sure of shows how far the photos of that street are off.
 
+A corner building needs a picture on both streets. `python -X utf8 tools/corners.py centro 40` lists the walls still missing, longest first, with the best photo of each. Until one is drawn, the build continues the paint, ledges and upper windows of the drawn wall round the corner.
+
 When two walls of a building look nearly the same way, the longer one is taken: add `len` to name the other. `python -X utf8 tools/street_draw.py walls centro ID ID` lists the walls as they get built; the strip of step 2 measures them before the road trims them. An item that reaches an edge is given as `N` (to the edge); 0 at the right or top is refused. Glass has beige blinds by default; showrooms want `curtain=0`.
 
 Rules: never make up a shop name; a sign nobody can read shows its colours and plain bars. Photos are only read, their pixels never go into the map. Logos are a public-domain file in `assets/logos` (add its source to `SOURCES.md`) or a drawing in `pipeline/logos.py`. For one building, `tools/front.py` is quicker.
