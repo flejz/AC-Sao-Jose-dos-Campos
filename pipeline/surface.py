@@ -73,7 +73,7 @@ class Ground:
         for k, c in enumerate(net["chains"]):
             on = np.flatnonzero(layers(net, c) == 0)
             w = np.array([width(net["ways"][w]["road"]) / 2 for w, _ in c["owner"]])[c["seg"]]
-            A.append(c["xz"][on]); B.append(c["xz"][on + 1]); ya.append(c["y"][on]); yb.append(c["y"][on + 1]); half.append(w[on]); cut.append(c["cut"][on]); chain.append(np.full(len(on), k))
+            A.append(c["xz"][on]); B.append(c["xz"][on + 1]); ya.append(c["y"][on]); yb.append(c["y"][on + 1]); half.append(w[on]); cut.append(c.get("cut", np.zeros(len(c["xz"])))[on]); chain.append(np.full(len(on), k))
         self.A, self.B, self.ya, self.yb, self.half, self.chain, self.cut = (np.concatenate(v) for v in (A, B, ya, yb, half, chain, cut))
         self.dir = self.B - self.A; self.dir /= np.maximum(np.hypot(*self.dir.T), 1e-9)[:, None]
         self.tree = cKDTree((self.A + self.B) / 2)
