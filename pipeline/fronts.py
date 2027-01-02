@@ -98,7 +98,7 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
             if hole: recess(a, b, lo + f * s, lo + (f + 1) * s, u0, u0 + part / 2, v0, v1, n[r], name, hole, hide)
 
     spec = shopfront.survey().get(str(number)); drawn = shopfront.faces(spec, d, L, n) if spec else {}
-    if spec: top = base + spec.get("top", top - base); t = {k: v for k, v in t.items() if k not in ("sign", "awning")}; shop = spec.get("rest", "none"); kind = kind if top - base > 12 else "blank"; toward = toward | np.isin(np.arange(len(L)), list(drawn))
+    if spec: top = base + spec.get("top", top - base); lv = max(lv, int((top - base) / 3)); t = {k: v for k, v in t.items() if k not in ("sign", "awning")}; shop = spec.get("rest", "none"); kind = kind if top - base > 12 else "blank"; toward = toward | np.isin(np.arange(len(L)), list(drawn))
     for i, w in drawn.items():
         one = np.arange(len(L)) == i
         try: shopfront.build(B, {**w, "h": min(w["h"], top - base)}, A[i], C[i], n[i][[0, 2]], base, hide, number + i)
@@ -106,7 +106,7 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
         if w.get("part"): continue
         wall(B, ("slab", pre, 0, hide), A[one], C[one], base, base + w["h"], 0, 1, 1, 0, n[one])
         if top - base > w["h"] + .5: side(one, cell(t["facade"], body, trim), base + w["h"], top, UP, HOLES.get(t["facade"]))
-    rear = quiet(max(spec["walls"], key=lambda w: w["h"] * w.get("len", 8))["paint"]) if spec else None; rear = tuple(int(rear[i:i + 2], 16) for i in (1, 3, 5)) if rear else body  # walls no photo shows: a calm shade of the front
+    rear = quiet(max(spec["walls"], key=lambda w: w["h"] * w.get("len", 8))["paint"]) if spec and max(w["h"] for w in spec["walls"]) > .5 * (top - base) else None; rear = tuple(int(rear[i:i + 2], 16) for i in (1, 3, 5)) if rear else body  # walls no photo shows: a calm shade of the front, unless only the shop under a tower was drawn
     back = ~toward; toward = toward & ~np.isin(np.arange(len(L)), [i for i, w in drawn.items() if not w.get("part")]); plain = cell("plain", rear); wall(B, ("slab", pre, 1, hide), A, C, y0, base + .02, 0, L / 4, 1, .8, n)
     side(back, cell(kind if lv > 3 and kind != "panel" else "windows" if lv > 3 else "blank", rear, trim), base, top, UP)  # tall buildings have windows on every side
     open_ = toward & (L > 2.5) if shop != "none" else np.zeros(len(L), bool)

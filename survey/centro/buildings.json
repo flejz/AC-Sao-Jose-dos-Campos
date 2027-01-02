@@ -67469,5 +67469,13 @@
    -66.9,
    -1550.6
   ]
+ },
+ "684814739": {
+  "building:levels": "15",
+  "facade": "windows",
+  "building:colour": "#ece8e0",
+  "facade:trim": "#b5623c",
+  "shop:front": "none",
+  "_photo": "491330572345057"
  }
 }
