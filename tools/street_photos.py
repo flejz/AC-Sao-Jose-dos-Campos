@@ -47,7 +47,7 @@ I=list({i['id']:i for i in I}.values()); good=[]
 for i in I:
     a=math.radians(i['computed_compass_angle']); h=np.array([math.sin(a),-math.cos(a)]); q=np.array([i['x'],i['z']]); d,k=street.query(q,k=60); d=d+40*(np.abs(T[k]@h)<.85); k=k[d.argmin()]; r=np.array([-T[k][1],T[k][0]]); off=(q-C[k])@r; i['p']=q+r*(np.clip(off,-2.5,2.5)-off); i['y']=float(Gd(*i['p'][:,None])[0])+1.5
     s=line.project(shapely.Point(i['p'])); dd=line.distance(shapely.Point(i['p'])); t=np.array(line.interpolate(min(s+2,line.length)).coords[0])-np.array(line.interpolate(max(s-2,0)).coords[0]); t/=max(np.hypot(*t),.1)
-    if dd>5: continue
+    if dd>5 or line.distance(shapely.Point(i['x'],i['z']))>12: continue  # moved onto the street above, a drive along the next street would pass as well
     i['s']=s; i['fw']=None if abs(t@h)<.8 else bool(t@h>0); good.append(i)
 new=[i['s'] for i in good if i['captured_at']>=1.6e12]; old=len(good); good=[i for i in good if i['captured_at']>=1.6e12 or not new or min(abs(i['s']-s) for s in new)>25]; print(f"{sum(i['captured_at']<1.6e12 for i in good)} photos from before September 2020 where there are none newer: shops may have changed")
 def project(i,P):
