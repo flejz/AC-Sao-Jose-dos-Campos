@@ -115,6 +115,11 @@ class Model:
         return kn5.dumps(skin.skin({"version": 5, "extra": None, "textures": [(1, i, everything[i]) for i in sorted(images)], "materials": materials, "root": root}))
 
 
+def coarse(t):
+    """Triangles that still show from 450 m: not the sides of window openings and sign boxes, a hand deep."""
+    return np.min([np.linalg.norm(t[:, k] - t[:, k - 1], axis=1) for k in range(3)], 0) > .25
+
+
 def far_walls(parts, heights):
     """Walls far away: every sheet of walls a sixteenth of its size on one picture, so that a whole tile is drawn in one go. heights: pixels of every sheet, as (width, height). Returns where each sheet lies on the picture, and its size."""
     place, x, y, row = {}, 0, 0, 0
@@ -127,7 +132,7 @@ def far_walls(parts, heights):
         mat, prefix, shown, lod = key; lo, hi = lod if isinstance(lod, tuple) else (0, lod or FAR)
         if lo or hi <= 300: continue
         x, y, w, h = place[mat]; v = parts.pop(key); parts[mat, prefix, shown, (0, NEAR)] += v
-        parts["farwalls", "VIS", 1, (NEAR, FAR)] += [(a, n, (np.clip(uv, 0, 1) * (w, h) + (x, y)) / (4096, tall), t) for a, n, uv, t in v]
+        parts["farwalls", "VIS", 1, (NEAR, FAR)] += [(a, n, (np.clip(uv, 0, 1) * (w, h) + (x, y)) / (4096, tall), t[coarse(a[t])]) for a, n, uv, t in v]
     return place, (4096, tall)
 
 
@@ -635,7 +640,8 @@ if __name__ == "__main__":
         pickle.dump({"lamps": lamps, "pits": n, "box": box_, "road": road}, open(out / "scene.pkl", "wb"))
     if "city" in models:  # 40 wall sheets to a file: one file with all of them passes 2 GB, and packing it needs several times that
         for key in [k for k in city.parts if k[0].startswith("surveyed_f") and int(k[0][10:]) >= 40]: n_ = f"city{int(key[0][10:]) // 40}"; models.setdefault(n_, Model(n_)).parts[key] = city.parts.pop(key)
+        for key in [k for k in city.parts if k[0].startswith("surveyed_") and k[0][9:].isdigit()]: n_ = f"city{'abcdefghij'[int(key[0][9:]) // 50]}"; models.setdefault(n_, Model(n_)).parts[key] = city.parts.pop(key)
     (out / "models").mkdir(exist_ok=True); [f.unlink() for f in (out / "models").glob("city?.kn5") if "city" in models]
     for k in list(models):
-        m = models.pop(k); city = None; raw_ = m.build(); (out / "models" / f"{k}.kn5").write_bytes(raw_); print(f"  {k}.kn5 {len(raw_) / 1e6:.1f} MB")
+        m = models.pop(k); city = None; raw_ = m.build(); assert len(raw_) < 1.9e9, f"{k}.kn5 would be {len(raw_) / 1e9:.1f} GB: spread its sheets over more files"; (out / "models" / f"{k}.kn5").write_bytes(raw_); print(f"  {k}.kn5 {len(raw_) / 1e6:.1f} MB")
     print(f"{time.time() - t0:.0f} s")
