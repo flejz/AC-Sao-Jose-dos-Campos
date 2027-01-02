@@ -25,6 +25,8 @@ description: Use when a street, shop or block of the São José dos Campos map s
 - `wall`, `wall:kind`: colour and kind (`wall`, `railing`, `hedge`) of the front wall along the footway, for houses that stand behind one. Every home without a shop gets such a wall with a gate by itself (`street.fences`); these facts make it look right. When only the wall can be seen, still give storeys from the roof behind it, and `blank`.
 - `_photo`: the photo number from `facades_NAME.json`. Required.
 
+A street of houses goes quickest with `python -X utf8 tools/street_roll.py TAG PIECE` after the walk of `tools/street_photos.py` (below): one long straightened picture of each side with the building numbers under it. A house set back from the street appears shifted there (up to 8 m for 10 m of set-back), so match by the order of the plots and by house numbers.
+
 A corner nobody can make out: `python -X utf8 tools/walk.py NAME X,Z 40` shows it from every photo that sees it.
 
 ## Shops people drive past slowly
