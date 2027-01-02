@@ -21,7 +21,7 @@ from surface import Ground, layers, settle
 
 TILE = 250.0
 KERB = 0.14
-DRAW = {"1GUIA": 350, "1CALCADA": 900, "marks": 3000, "mark_signs": 700}  # metres at which a surface or material disappears when its part does not say
+DRAW = {"1GUIA": 350, "1CALCADA": 900, "mark_signs": 700}  # metres at which a surface or material disappears when its part does not say
 NEAR = 450  # metres at which the many wall sheets of a place give way to one small picture of them all
 FAR = 1500
 FLAT = {"asphalt", "walk", "grass", "yard", "lot", "water", "court", "plaza", "bike", "pool", "kerb", "zebra", "red"}  # lying on the ground: these throw no shadow
@@ -32,6 +32,8 @@ MATERIALS = {"asphalt": ("asphalt", .32, .32, .06, 0, 0), "walk": ("walk", .3, .
              "shed": ("shed", .32, .32, .05, 0, 0), "pole": ("pole", .3, .3, .02, 0, 0), "solid": ("white", .3, .3, 0, 0, 0), "sign_pole": ("metal", .24, .24, .1, 0, 0), "black": ("black", .3, .3, .1, 0, 0), "paint": ("paint", .32, .32, .08, 0, 0), "red": ("red", .32, .32, .03, 0, 1),
              **{k: (k, .34, .32, .06, 0, 0) for k in ("walls", "towers", "shops", "names", "green")}, "fences": ("fences", .34, .32, .02, 1, 0), "cars": ("cars", .34, .34, .25, 1, 0), "wear": ("wear", .3, .3, .02, 2, 1), "arrows": ("arrows", .34, .34, .1, 2, 1), "wires": ("wires", .3, .3, 0, 2, 0),
              **{f"sig_{c}_{p}": (f"sig_{c}", .12, .1, .1, 0, 0) for c in "ryg" for p in "ab"}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b", "palm", "ipe")}, "trees": ("tree_a", .36, .3, 0, 1, 0), "spray": ("tree_a", .36, .3, 0, 1, 0), "bloom": ("ipe", .36, .3, 0, 1, 0), "frond": ("palm", .36, .3, 0, 1, 0), "bark": ("pole", .3, .3, .02, 0, 0)}
+
+SAME = {"signbacks": "metal", "sign_pole": "metal"}  # one picture, one shade: together they are one piece instead of three
 
 
 class Model:
@@ -60,12 +62,13 @@ class Model:
                           {"type": 1, "name": name, "active": 1, "matrix": (dz, 0, -dx, 0, 0, 1, 0, 0, dx, 0, dz, 0, x, y, z, 1), "children": []})
 
     def build(self):
-        mats = sorted({k[0] for k in self.parts} | ({"solid"} if any(k[1] == "1WALL" and k[2] for k in self.parts) else set()))
+        mats = sorted({SAME.get(k[0], k[0]) for k in self.parts} | ({"solid"} if any(k[1] == "1WALL" and k[2] for k in self.parts) else set()))
         order = {m: i for i, m in enumerate(mats)}
         root = {"type": 1, "name": self.name, "active": 1, "matrix": IDENTITY, "children": list(self.nodes)}
         serial = 0
         packed = defaultdict(list)  # every piece costs the processor a drawing call, several with shadows and mirrors: few view distances mean few pieces
         for (mat, prefix, shown, lod), parts in self.parts.items():
+            mat = SAME.get(mat, mat)
             lo_, hi_ = lod if isinstance(lod, tuple) else (0, lod or DRAW.get(mat, DRAW.get(prefix, FAR)))
             split = NEAR in (lo_, hi_) and mat.startswith(("surveyed", "farwalls"))
             if not lo_ and not split: hi_ = 250 if hi_ <= 300 else 800 if hi_ <= 1000 else 1500 if hi_ <= 1600 else hi_
@@ -102,7 +105,7 @@ class Model:
                     tan /= np.linalg.norm(tan, axis=1)[:, None]
                     out = np.hstack([v, nn, U[use], tan]).astype("<f4")
                     top = MATERIALS[mat][5] or mat.startswith("tree")
-                    root["children"].append({"type": 2, "name": f"{prefix}_{mat}_{serial}", "active": 1, "flags": (0 if MATERIALS[mat][5] or MATERIALS[mat][4] == 2 or mat in FLAT or mat.startswith(("names", "places", "sig_", "mark_signs", "farwalls")) else 1, int(shown), int(MATERIALS[mat][4] == 2)), "vertices": out.tobytes(), "indices": idx.ravel().astype("<u2").tobytes(),
+                    root["children"].append({"type": 2, "name": f"{prefix}_{mat}_{serial}", "active": 1, "flags": (0 if MATERIALS[mat][5] or MATERIALS[mat][4] == 2 or mat in FLAT or mat.startswith(("names", "places", "sig_", "mark_signs", "farwalls", "ac")) else 1, int(shown), int(MATERIALS[mat][4] == 2)), "vertices": out.tobytes(), "indices": idx.ravel().astype("<u2").tobytes(),
                                              "material": order[mat], "layer": 0, "lod_in": float(lo_), "lod_out": float(hi_), "sphere": (*map(float, c), float(np.linalg.norm(v - c, axis=1).max())), "renderable": int(shown), "children": []})
                     serial += 1
         images = {MATERIALS[m][0] + ".png" for m in mats}
