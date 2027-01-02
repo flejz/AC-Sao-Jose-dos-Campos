@@ -14,16 +14,19 @@ What costs time, in order of weight:
 
 ## Measure
 
-`python tools/weight.py D:/ac-sjc/build/centro -1230,-2010 -1130,-1350 -836,-1900 -1943,484`, before and after: one run weighs all the places. Frame rate itself can only be measured in the game: see `photograph-in-game`.
+`python tools/weight.py D:/ac-sjc/build/centro/models -1230,-2010 -1130,-1350 -836,-1900 -1943,484`, before and after: one run weighs all the places. Frame rate itself can only be measured in the game: see `photograph-in-game`.
 
 ## What worked
 
 - Join everything in a block that shares a material into one mesh.
 - Give each block its own facade sheet. A sheet shared across town draws every block that uses it.
+- Beyond 450 m all walls come from one small picture (`far_walls` in `pipeline/mesh.py`): about 20 % fewer pieces and 35 % fewer shadow casters. A tile needs some ten sheets near by and one far away. More or smaller sheets for each block did not help: the count went up.
 - Three levels of detail for trees and vehicles, with the last one a handful of triangles.
 - Hide small things beyond the distance where they are a few pixels tall.
 
 ## Memory while building
+
+No model file may pass 2 GB; the build stops before it writes one. Spread its sheets over more files there (`city1`, `citya` and so on).
 
 The centre needs about 13 GB free. If a build dies without a message, memory ran out: close programs, or put `SJC_JOBS=1` in front of the build command (about 8 GB). Free large pictures as soon as they are packed.
 
