@@ -31527,5 +31527,4055 @@
    -643.8,
    -842.1
   ]
+ },
+ "656622418": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#cfa39c",
+  "facade:trim": "#d8ae6a",
+  "shop:front": "none",
+  "_photo": "1152653465482682"
+ },
+ "656622421": {
+  "building:levels": "11",
+  "facade": "bands",
+  "building:colour": "#efece8",
+  "facade:trim": "#7a2a32",
+  "shop:front": "none",
+  "_photo": "495146942166216",
+  "wall": "#e4e2dc",
+  "wall:kind": "railing"
+ },
+ "2694411081": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c9c5bc",
+  "facade:trim": "#7a3a2c",
+  "shop:front": "none",
+  "_photo": "656512605662676",
+  "wall": "#c2beb5",
+  "wall:kind": "wall",
+  "_at": [
+   -1921.4,
+   -290.1
+  ]
+ },
+ "659590468": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cdb592",
+  "facade:trim": "#7a5238",
+  "shop:front": "none",
+  "_photo": "1947186615463298",
+  "wall": "#4c4f4c",
+  "wall:kind": "railing"
+ },
+ "659590467": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8f8b84",
+  "facade:trim": "#5c5a57",
+  "shop:front": "shutter",
+  "_photo": "1015482372388059"
+ },
+ "659590461": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#eef0ea",
+  "facade:trim": "#4f8a80",
+  "shop:front": "none",
+  "_photo": "487400732892931",
+  "wall": "#8fa09c",
+  "wall:kind": "railing"
+ },
+ "659590462": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8a5040",
+  "facade:trim": "#6b4630",
+  "shop:front": "none",
+  "_photo": "4938868119539558"
+ },
+ "659590470": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#d9d3c8",
+  "facade:trim": "#4a4a4a",
+  "shop:front": "none",
+  "_photo": "712339463277436",
+  "wall": "#dcdad4",
+  "wall:kind": "railing"
+ },
+ "2352752701": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#d6cfc4",
+  "facade:trim": "#2f4f9a",
+  "shop:front": "none",
+  "_photo": "501679314959483",
+  "wall": "#c9c6be",
+  "wall:kind": "railing",
+  "_at": [
+   -1885.9,
+   -409.7
+  ]
+ },
+ "656622414": {
+  "building:levels": "13",
+  "facade": "windows",
+  "building:colour": "#e2cdb8",
+  "facade:trim": "#b08a6c",
+  "shop:front": "none",
+  "_photo": "735936560906723",
+  "wall": "#d8d2c6",
+  "wall:kind": "railing"
+ },
+ "659590471": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#edebe4",
+  "shop:front": "none",
+  "_photo": "2200597290078391",
+  "wall": "#eceae2",
+  "wall:kind": "wall"
+ },
+ "659590487": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#ece6d8",
+  "facade:trim": "#b5562f",
+  "shop:front": "none",
+  "_photo": "655579892162949"
+ },
+ "594007178": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a9a69f",
+  "facade:trim": "#55585a",
+  "shop:front": "none",
+  "_photo": "339297368166050",
+  "wall": "#5c5e5e",
+  "wall:kind": "railing",
+  "_at": [
+   -1823.5,
+   -544.5
+  ]
+ },
+ "503294057": {
+  "building:levels": "15",
+  "facade": "bands",
+  "building:colour": "#c8704a",
+  "facade:trim": "#e6d6c2",
+  "shop:front": "none",
+  "_photo": "639974257303849"
+ },
+ "656622354": {
+  "building:levels": "11",
+  "facade": "windows",
+  "building:colour": "#e6dfcd",
+  "facade:trim": "#6b5a48",
+  "shop:front": "none",
+  "_photo": "2481659208636649"
+ },
+ "659590410": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#c9c8c4",
+  "facade:trim": "#2f3134",
+  "shop:front": "none",
+  "_photo": "316071830396581"
+ },
+ "656622286": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b9b5ac",
+  "facade:trim": "#8f8d88",
+  "shop:front": "none",
+  "_photo": "704921104011904",
+  "wall": "#a9aaa6",
+  "wall:kind": "railing"
+ },
+ "3423465186": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#eeece8",
+  "facade:trim": "#4a3a34",
+  "shop:front": "none",
+  "_photo": "487400732892931",
+  "wall": "#eeede9",
+  "wall:kind": "wall",
+  "_at": [
+   -1854.6,
+   -350.0
+  ]
+ },
+ "656622429": {
+  "building:levels": "10",
+  "facade": "windows",
+  "building:colour": "#e6cba8",
+  "facade:trim": "#f2ebdd",
+  "shop:front": "none",
+  "_photo": "712339463277436",
+  "wall": "#d9d6ce",
+  "wall:kind": "railing"
+ },
+ "659590460": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8a6a56",
+  "facade:trim": "#3f3a36",
+  "shop:front": "none",
+  "_photo": "381720036722156",
+  "wall": "#8a6a56",
+  "wall:kind": "wall"
+ },
+ "656622412": {
+  "building:levels": "10",
+  "facade": "windows",
+  "building:colour": "#ece4c4",
+  "facade:trim": "#e2c4a4",
+  "shop:front": "none",
+  "_photo": "655579892162949"
+ },
+ "656622411": {
+  "building:levels": "11",
+  "facade": "windows",
+  "building:colour": "#ece9e0",
+  "facade:trim": "#d6c49c",
+  "shop:front": "none",
+  "_photo": "144261471409001",
+  "wall": "#4a4c4c",
+  "wall:kind": "railing"
+ },
+ "656622410": {
+  "building:levels": "11",
+  "facade": "windows",
+  "building:colour": "#f1f0ec",
+  "facade:trim": "#d8d4c8",
+  "shop:front": "none",
+  "_photo": "785776406158773",
+  "wall": "#3c5230",
+  "wall:kind": "hedge"
+ },
+ "368688853": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#c4c0b8",
+  "facade:trim": "#4a4c50",
+  "shop:front": "none",
+  "_photo": "1068695013677972"
+ },
+ "659450655": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#8f4a48",
+  "facade:trim": "#b9b2a8",
+  "shop:front": "open",
+  "_photo": "125019906747147"
+ },
+ "659450669": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a5a39c",
+  "facade:trim": "#6d4a3e",
+  "shop:front": "none",
+  "_photo": "382785159913768",
+  "wall": "#bdbab2",
+  "wall:kind": "railing"
+ },
+ "659450668": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a3a7a5",
+  "facade:trim": "#2f8f78",
+  "shop:front": "none",
+  "_photo": "942514773073829",
+  "wall": "#d6d8d6",
+  "wall:kind": "railing"
+ },
+ "659450662": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#ece9e2",
+  "facade:trim": "#3a4a5c",
+  "shop:front": "none",
+  "_photo": "975713133049098",
+  "wall": "#dcd4c2",
+  "wall:kind": "wall"
+ },
+ "659450664": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b9b3a6",
+  "facade:trim": "#6b4a3c",
+  "shop:front": "none",
+  "_photo": "153024407085962",
+  "wall": "#8a8780",
+  "wall:kind": "railing"
+ },
+ "659450665": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c9c6be",
+  "facade:trim": "#7a4a38",
+  "shop:front": "none",
+  "_photo": "1376459952871372",
+  "wall": "#d2d0c8",
+  "wall:kind": "wall"
+ },
+ "659450666": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#eeebe4",
+  "facade:trim": "#6a6560",
+  "shop:front": "none",
+  "_photo": "340679814636692",
+  "wall": "#dad7ce",
+  "wall:kind": "railing"
+ },
+ "656622393": {
+  "building:levels": "10",
+  "facade": "grid",
+  "building:colour": "#c8714c",
+  "facade:trim": "#d6cdbb",
+  "shop:front": "none",
+  "_photo": "153277377058287",
+  "wall": "#3f8a5c",
+  "wall:kind": "railing"
+ },
+ "656622392": {
+  "building:levels": "10",
+  "facade": "grid",
+  "building:colour": "#c8714c",
+  "facade:trim": "#d6cdbb",
+  "shop:front": "none",
+  "_photo": "643757660259209",
+  "wall": "#3c4a40",
+  "wall:kind": "railing"
+ },
+ "659450657": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8d8d4",
+  "shop:front": "none",
+  "_photo": "1148584705894631",
+  "wall": "#d9d9d5",
+  "wall:kind": "wall"
+ },
+ "340052453": {
+  "building:levels": "10",
+  "facade": "windows",
+  "building:colour": "#efe9df",
+  "facade:trim": "#d9c7c0",
+  "shop:front": "none",
+  "_photo": "1068695013677972",
+  "wall": "#d8d2c4",
+  "wall:kind": "railing"
+ },
+ "659450622": {
+  "building:levels": "2",
+  "facade": "glass",
+  "building:colour": "#c9d0cc",
+  "facade:trim": "#4a4f52",
+  "shop:front": "glass",
+  "_photo": "3136699899926908"
+ },
+ "340052457": {
+  "building:levels": "20",
+  "facade": "windows",
+  "building:colour": "#ebe3cf",
+  "facade:trim": "#d2ac5e",
+  "shop:front": "none",
+  "_photo": "942514773073829",
+  "wall": "#a84a34",
+  "wall:kind": "railing"
+ },
+ "340052458": {
+  "building:levels": "19",
+  "facade": "windows",
+  "building:colour": "#ebe4cc",
+  "facade:trim": "#d8b45a",
+  "shop:front": "none",
+  "_photo": "903787790576997",
+  "wall": "#d9bf7c",
+  "wall:kind": "wall"
+ },
+ "2942656018": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cdbd98",
+  "facade:trim": "#7a5a44",
+  "shop:front": "none",
+  "_photo": "356646779802213",
+  "wall": "#5a5048",
+  "wall:kind": "railing",
+  "_at": [
+   -1802.0,
+   252.0
+  ]
+ },
+ "820307964": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#ece0b8",
+  "facade:trim": "#b5643c",
+  "shop:front": "none",
+  "_photo": "356646779802213",
+  "wall": "#ecdfae",
+  "wall:kind": "wall"
+ },
+ "820307962": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b9b5aa",
+  "facade:trim": "#5a4a44",
+  "shop:front": "none",
+  "_photo": "673517920442043",
+  "wall": "#dcdad2",
+  "wall:kind": "railing"
+ },
+ "820307954": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8c69a",
+  "facade:trim": "#7a5236",
+  "shop:front": "none",
+  "_photo": "634378727656587",
+  "wall": "#d6c9a4",
+  "wall:kind": "wall"
+ },
+ "820307956": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e8b42c",
+  "facade:trim": "#b0405a",
+  "shop:front": "shutter",
+  "_photo": "303289845232061"
+ },
+ "820307967": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#eceae2",
+  "facade:trim": "#a8402f",
+  "shop:front": "none",
+  "_photo": "682905029398661",
+  "wall": "#e6e4de",
+  "wall:kind": "railing"
+ },
+ "661300813": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#4a2a30",
+  "facade:trim": "#a84a3a",
+  "shop:front": "shutter",
+  "_photo": "998573657436608"
+ },
+ "638773440": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e6e5e1",
+  "facade:trim": "#4a4e58",
+  "shop:front": "none",
+  "_photo": "143887458118179",
+  "wall": "#e6e5e1",
+  "wall:kind": "wall"
+ },
+ "638773445": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#dddcd6",
+  "facade:trim": "#b4b3ac",
+  "shop:front": "none",
+  "_photo": "371316267927008",
+  "wall": "#8a8a86",
+  "wall:kind": "railing"
+ },
+ "638773444": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#a05440",
+  "facade:trim": "#ece4da",
+  "shop:front": "none",
+  "_photo": "1160503961421091",
+  "wall": "#c9a23c",
+  "wall:kind": "wall"
+ },
+ "638773443": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b9ab90",
+  "facade:trim": "#6b4a3a",
+  "shop:front": "none",
+  "_photo": "109887818208917",
+  "wall": "#b5a888",
+  "wall:kind": "wall"
+ },
+ "638773348": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8f7460",
+  "facade:trim": "#6a4436",
+  "shop:front": "none",
+  "_photo": "492999075797502",
+  "wall": "#a08a74",
+  "wall:kind": "wall"
+ },
+ "638773393": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dfe3df",
+  "facade:trim": "#6a6e70",
+  "shop:front": "none",
+  "_photo": "529834291804805",
+  "wall": "#dcdedd",
+  "wall:kind": "wall"
+ },
+ "638773395": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#aab4c6",
+  "facade:trim": "#8e98ac",
+  "shop:front": "none",
+  "_photo": "921329608539390"
+ },
+ "638773398": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b4bba8",
+  "facade:trim": "#5f6a58",
+  "shop:front": "none",
+  "_photo": "2081840161990869",
+  "wall": "#a9b09e",
+  "wall:kind": "wall"
+ },
+ "638773400": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#7e858d",
+  "facade:trim": "#4a4f56",
+  "shop:front": "shutter",
+  "_photo": "1010678346473460"
+ },
+ "638773402": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#9a8272",
+  "facade:trim": "#5f4438",
+  "shop:front": "none",
+  "_photo": "3038409909756901",
+  "wall": "#8f8176",
+  "wall:kind": "wall"
+ },
+ "638773403": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ddd3c4",
+  "facade:trim": "#8a5644",
+  "shop:front": "none",
+  "_photo": "504928817649479",
+  "wall": "#e9e7e2",
+  "wall:kind": "railing"
+ },
+ "638773404": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#93694f",
+  "facade:trim": "#ece8e0",
+  "shop:front": "none",
+  "_photo": "311535480963970",
+  "wall": "#e9e7e2",
+  "wall:kind": "railing"
+ },
+ "660020904": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#cfc4b0",
+  "facade:trim": "#5f625f",
+  "shop:front": "glass",
+  "_photo": "631641214580817"
+ },
+ "638773455": {
+  "building:levels": "2",
+  "facade": "grid",
+  "building:colour": "#9fa09a",
+  "facade:trim": "#5f6a6a",
+  "shop:front": "glass",
+  "_photo": "382423813721924"
+ },
+ "638773459": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8d7f70",
+  "facade:trim": "#54443c",
+  "shop:front": "none",
+  "_photo": "352697740066094",
+  "wall": "#5c5a56",
+  "wall:kind": "railing"
+ },
+ "638773458": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e3dfd2",
+  "facade:trim": "#b5b0a4",
+  "shop:front": "none",
+  "_photo": "352697740066094",
+  "wall": "#e6e4dc",
+  "wall:kind": "railing"
+ },
+ "638773457": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ddd0b4",
+  "facade:trim": "#8aa096",
+  "shop:front": "none",
+  "_photo": "1160503961421091",
+  "wall": "#6a5a4a",
+  "wall:kind": "railing"
+ },
+ "660020887": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#8b8d8e",
+  "facade:trim": "#e4e2dc",
+  "shop:front": "none",
+  "_photo": "109887818208917"
+ },
+ "660020884": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cfd3bc",
+  "facade:trim": "#b5b0a0",
+  "shop:front": "none",
+  "_photo": "492999075797502",
+  "wall": "#c4cbb0",
+  "wall:kind": "railing"
+ },
+ "660020886": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#bdb19c",
+  "facade:trim": "#7a5f4e",
+  "shop:front": "none",
+  "_photo": "3182105498780064"
+ },
+ "638773461": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#b9b8b2",
+  "facade:trim": "#8f908c",
+  "shop:front": "none",
+  "_photo": "1238105609930059"
+ },
+ "638773463": {
+  "building:levels": "3",
+  "facade": "bands",
+  "building:colour": "#e9e3d6",
+  "facade:trim": "#6f4a38",
+  "shop:front": "none",
+  "_photo": "364069462063215",
+  "wall": "#cfc8b8",
+  "wall:kind": "wall"
+ },
+ "660021083": {
+  "building:levels": "12",
+  "facade": "bands",
+  "building:colour": "#dcd6cd",
+  "facade:trim": "#4a4a4c",
+  "shop:front": "none",
+  "_photo": "2975883779389168",
+  "wall": "#6a665e",
+  "wall:kind": "railing"
+ },
+ "660021082": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c99a24",
+  "facade:trim": "#6a4a7a",
+  "shop:front": "none",
+  "_photo": "2975883779389168",
+  "wall": "#c99a24",
+  "wall:kind": "wall"
+ },
+ "314747890": {
+  "building:levels": "12",
+  "facade": "windows",
+  "building:colour": "#e3d2a8",
+  "facade:trim": "#b59c70",
+  "shop:front": "none",
+  "_photo": "283618640575505",
+  "wall": "#d8d4c8",
+  "wall:kind": "railing"
+ },
+ "3430580588": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#aaa8a0",
+  "facade:trim": "#6a6660",
+  "shop:front": "none",
+  "_photo": "486290296482969",
+  "_at": [
+   -1969.6,
+   1.7
+  ]
+ },
+ "660020995": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#6f6c6a",
+  "facade:trim": "#9a3438",
+  "shop:front": "glass",
+  "_photo": "1875693395973904"
+ },
+ "639112577": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#94918b",
+  "facade:trim": "#6a5a50",
+  "shop:front": "none",
+  "_photo": "1079744159423962"
+ },
+ "639112640": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4e0d6",
+  "facade:trim": "#8a5a4a",
+  "shop:front": "none",
+  "_photo": "4774028342709886",
+  "wall": "#5fae9c",
+  "wall:kind": "wall"
+ },
+ "660020994": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#7cc4b0",
+  "facade:trim": "#5a8f84",
+  "shop:front": "glass",
+  "_photo": "543916846847335"
+ },
+ "303709426": {
+  "building:levels": "11",
+  "facade": "windows",
+  "building:colour": "#e9e7df",
+  "facade:trim": "#2f5fa6",
+  "shop:front": "none",
+  "_photo": "487371639836279",
+  "wall": "#e4ecec",
+  "wall:kind": "railing"
+ },
+ "660021102": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e9e4d6",
+  "facade:trim": "#b5553c",
+  "shop:front": "none",
+  "_photo": "2975883779389168",
+  "wall": "#dcdad2",
+  "wall:kind": "railing"
+ },
+ "660020929": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d3c9b0",
+  "facade:trim": "#8f8672",
+  "shop:front": "none",
+  "_photo": "501884058127507",
+  "wall": "#c9c6bd",
+  "wall:kind": "wall"
+ },
+ "454043667": {
+  "building:levels": "7",
+  "facade": "windows",
+  "building:colour": "#dedcd5",
+  "facade:trim": "#6fae9c",
+  "shop:front": "none",
+  "_photo": "2207744362713853",
+  "wall": "#a5a29b",
+  "wall:kind": "wall"
+ },
+ "639112648": {
+  "building:levels": "10",
+  "facade": "windows",
+  "building:colour": "#d8ceb8",
+  "facade:trim": "#b3a58c",
+  "shop:front": "none",
+  "_photo": "643730996894743",
+  "wall": "#e8e6df",
+  "wall:kind": "railing"
+ },
+ "1613871083": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d0cdc6",
+  "facade:trim": "#2f5f9a",
+  "shop:front": "none",
+  "_photo": "330583965709444",
+  "_at": [
+   -2156.8,
+   257.5
+  ]
+ },
+ "660021126": {
+  "building:levels": "12",
+  "facade": "bands",
+  "building:colour": "#b89c86",
+  "facade:trim": "#e8dfc4",
+  "shop:front": "none",
+  "_photo": "714939259663150",
+  "wall": "#6a665e",
+  "wall:kind": "railing"
+ },
+ "660021130": {
+  "building:levels": "12",
+  "facade": "grid",
+  "building:colour": "#e4e3df",
+  "facade:trim": "#a3a59e",
+  "shop:front": "none",
+  "_photo": "2854685438154644",
+  "wall": "#3f4240",
+  "wall:kind": "railing"
+ },
+ "660021046": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8a7460",
+  "facade:trim": "#5a4636",
+  "shop:front": "none",
+  "_photo": "3306949866191517",
+  "wall": "#d9d7d2",
+  "wall:kind": "railing"
+ },
+ "638773407": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#3a9bc8",
+  "facade:trim": "#f0eeea",
+  "shop:front": "none",
+  "_photo": "714939259663150",
+  "wall": "#2f93c4",
+  "wall:kind": "wall"
+ },
+ "638773409": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#a8392e",
+  "facade:trim": "#8fb488",
+  "shop:front": "none",
+  "_photo": "353978716646332",
+  "wall": "#d8b84a",
+  "wall:kind": "wall"
+ },
+ "778702949": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#77726e",
+  "facade:trim": "#3a3230",
+  "shop:front": "glass",
+  "_photo": "5150135085010020"
+ },
+ "638773448": {
+  "building:levels": "12",
+  "facade": "windows",
+  "building:colour": "#ece4d0",
+  "facade:trim": "#a39a86",
+  "shop:front": "none",
+  "_photo": "5150135085010020",
+  "wall": "#cfcac0",
+  "wall:kind": "wall"
+ },
+ "403293704": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ece3cf",
+  "facade:trim": "#f4f1ea",
+  "shop:front": "none",
+  "_photo": "672478583873036",
+  "wall": "#e9e2d4",
+  "wall:kind": "wall",
+  "_at": [
+   -2076.6,
+   317.9
+  ]
+ },
+ "638773375": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#6b5d54",
+  "facade:trim": "#b5583c",
+  "shop:front": "none",
+  "_photo": "118883800722669",
+  "wall": "#4a4440",
+  "wall:kind": "wall"
+ },
+ "638773379": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cfc4b0",
+  "facade:trim": "#8f8676",
+  "shop:front": "none",
+  "_photo": "1160903717986159",
+  "wall": "#35332f",
+  "wall:kind": "railing"
+ },
+ "638773382": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#ddd3c0",
+  "facade:trim": "#c0482f",
+  "shop:front": "glass",
+  "_photo": "684113529303931"
+ },
+ "638773385": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e2dccb",
+  "facade:trim": "#2f2f33",
+  "shop:front": "none",
+  "_photo": "663684238173630",
+  "wall": "#e8e0c8",
+  "wall:kind": "wall"
+ },
+ "638773387": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#a39c92",
+  "facade:trim": "#c07a3a",
+  "shop:front": "glass",
+  "_photo": "1321101748396481"
+ },
+ "638773388": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#8d857a",
+  "facade:trim": "#4a4440",
+  "shop:front": "none",
+  "_photo": "742785199971547",
+  "wall": "#35353a",
+  "wall:kind": "railing"
+ },
+ "638773390": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cfd2ce",
+  "facade:trim": "#8a8f8c",
+  "shop:front": "shutter",
+  "_photo": "294071369463203"
+ },
+ "693950882": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#d9d3c8",
+  "facade:trim": "#5a5048",
+  "shop:front": "none",
+  "_photo": "266766042299867"
+ },
+ "26107119": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b8b0a2",
+  "facade:trim": "#4a4644",
+  "shop:front": "none",
+  "_photo": "1401707566937218",
+  "_at": [
+   -2452.3,
+   -456.2
+  ]
+ },
+ "659590383": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#c8262c",
+  "facade:trim": "#4f9a55",
+  "shop:front": "glass",
+  "_photo": "294861019480796"
+ },
+ "691044336": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cbbfa6",
+  "facade:trim": "#9a5a44",
+  "shop:front": "none",
+  "_photo": "276734154593546",
+  "wall": "#bfb49c",
+  "wall:kind": "wall"
+ },
+ "690895315": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cfc8ba",
+  "facade:trim": "#b5502f",
+  "shop:front": "none",
+  "_photo": "385973806592640",
+  "wall": "#a9adac",
+  "wall:kind": "railing"
+ },
+ "694713190": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b8a98c",
+  "facade:trim": "#a05038",
+  "shop:front": "none",
+  "_photo": "1094649051108793",
+  "wall": "#a89c86",
+  "wall:kind": "wall"
+ },
+ "694713187": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cfcac0",
+  "facade:trim": "#8a8680",
+  "shop:front": "none",
+  "_photo": "161805169534476",
+  "wall": "#e4e2dc",
+  "wall:kind": "railing"
+ },
+ "694713186": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c4b698",
+  "facade:trim": "#7a3f30",
+  "shop:front": "none",
+  "_photo": "328218642662029",
+  "wall": "#a08a6c",
+  "wall:kind": "wall"
+ },
+ "694713185": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#8d8680",
+  "facade:trim": "#6a4a40",
+  "shop:front": "none",
+  "_photo": "638978813835300",
+  "wall": "#4a4644",
+  "wall:kind": "railing"
+ },
+ "694713184": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dcd8ce",
+  "facade:trim": "#a4583c",
+  "shop:front": "none",
+  "_photo": "1276138456207203",
+  "wall": "#a9a8a2",
+  "wall:kind": "railing"
+ },
+ "694713182": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e9e6dc",
+  "facade:trim": "#8a8f8c",
+  "shop:front": "none",
+  "_photo": "516052983463381",
+  "wall": "#e0d3b4",
+  "wall:kind": "wall"
+ },
+ "303709424": {
+  "building:levels": "10",
+  "facade": "windows",
+  "building:colour": "#cfc4ae",
+  "facade:trim": "#a89c86",
+  "shop:front": "none",
+  "_photo": "570027391150121",
+  "wall": "#d8d0b8",
+  "wall:kind": "railing"
+ },
+ "660021131": {
+  "building:levels": "20",
+  "facade": "windows",
+  "building:colour": "#dcdad4",
+  "facade:trim": "#a8a59e",
+  "shop:front": "none",
+  "_photo": "372084427843863",
+  "wall": "#d8d2c2",
+  "wall:kind": "wall"
+ },
+ "303709421": {
+  "building:levels": "15",
+  "facade": "windows",
+  "building:colour": "#cdbfa8",
+  "facade:trim": "#e8e0cc",
+  "shop:front": "none",
+  "_photo": "168015885581879",
+  "wall": "#b0484a",
+  "wall:kind": "railing"
+ },
+ "660020945": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#4a4b50",
+  "facade:trim": "#e8e6e0",
+  "shop:front": "open",
+  "_photo": "168015885581879"
+ },
+ "303709423": {
+  "building:levels": "11",
+  "facade": "bands",
+  "building:colour": "#ede4cc",
+  "facade:trim": "#d9b88c",
+  "shop:front": "none",
+  "_photo": "1407636702999445",
+  "wall": "#c8c0aa",
+  "wall:kind": "railing"
+ },
+ "303709433": {
+  "building:levels": "7",
+  "facade": "windows",
+  "building:colour": "#ece8df",
+  "facade:trim": "#a8583a",
+  "shop:front": "none",
+  "_photo": "516663323379123",
+  "wall": "#a0563a",
+  "wall:kind": "wall"
+ },
+ "303709434": {
+  "building:levels": "7",
+  "facade": "windows",
+  "building:colour": "#ece8df",
+  "facade:trim": "#a8583a",
+  "shop:front": "none",
+  "_photo": "353839993289430",
+  "wall": "#a0563a",
+  "wall:kind": "wall"
+ },
+ "660021111": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#cfc6b4",
+  "facade:trim": "#6a4a3a",
+  "shop:front": "glass",
+  "_photo": "664970311418609"
+ },
+ "639112571": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a4382c",
+  "facade:trim": "#a05a40",
+  "shop:front": "none",
+  "_photo": "168015885581879"
+ },
+ "639112572": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e6e2da",
+  "facade:trim": "#a05a40",
+  "shop:front": "none",
+  "_photo": "168015885581879",
+  "wall": "#8d9092",
+  "wall:kind": "railing"
+ },
+ "639112574": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#4a3f66",
+  "facade:trim": "#3f9a94",
+  "shop:front": "none",
+  "_photo": "337345801665290"
+ },
+ "639112651": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#7d8280",
+  "facade:trim": "#5f6462",
+  "shop:front": "none",
+  "_photo": "644940880059325",
+  "wall": "#d9d6ce",
+  "wall:kind": "wall"
+ },
+ "307819095": {
+  "building:levels": "13",
+  "facade": "windows",
+  "building:colour": "#b9b4a8",
+  "facade:trim": "#3f9a8c",
+  "shop:front": "none",
+  "_photo": "785300059097342",
+  "wall": "#3f5a34",
+  "wall:kind": "hedge"
+ },
+ "656622419": {
+  "building:levels": "16",
+  "facade": "windows",
+  "building:colour": "#cfc4b0",
+  "facade:trim": "#8a5444",
+  "shop:front": "none",
+  "_photo": "521607932666862",
+  "wall": "#9a948a",
+  "wall:kind": "wall"
+ },
+ "493779581": {
+  "building:levels": "16",
+  "facade": "grid",
+  "building:colour": "#d8d3c4",
+  "facade:trim": "#4a5048",
+  "shop:front": "none",
+  "_photo": "674447533680775",
+  "wall": "#b8b4a8",
+  "wall:kind": "railing"
+ },
+ "303709427": {
+  "building:levels": "18",
+  "facade": "windows",
+  "building:colour": "#d9d2a6",
+  "facade:trim": "#f0eee6",
+  "shop:front": "none",
+  "_photo": "1359088924606445",
+  "wall": "#b8b09a",
+  "wall:kind": "wall"
+ },
+ "660021073": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#eceae4",
+  "facade:trim": "#4a6a7a",
+  "shop:front": "glass",
+  "_photo": "667760877680977",
+  "wall": "#c9ccc8",
+  "wall:kind": "railing"
+ },
+ "660020957": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#6a4a44",
+  "facade:trim": "#dcd8d0",
+  "shop:front": "none",
+  "_photo": "3201612180076644"
+ },
+ "660020955": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#d9d8d2",
+  "facade:trim": "#2f3134",
+  "shop:front": "glass",
+  "_photo": "310022844528504"
+ },
+ "660020954": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#c9c9c6",
+  "facade:trim": "#3a3836",
+  "shop:front": "glass",
+  "_photo": "638862243887254"
+ },
+ "307256407": {
+  "building:levels": "8",
+  "facade": "grid",
+  "building:colour": "#eeeae0",
+  "facade:trim": "#8f9a98",
+  "shop:front": "none",
+  "_photo": "3154244984825446",
+  "wall": "#9fb4bc",
+  "wall:kind": "railing"
+ },
+ "689473250": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#8d8a86",
+  "facade:trim": "#d9d8d4",
+  "shop:front": "glass",
+  "_photo": "170217005332320"
+ },
+ "689473259": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#7a5a48",
+  "facade:trim": "#c8583a",
+  "shop:front": "glass",
+  "_photo": "1451452378585372"
+ },
+ "689473260": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dcdad4",
+  "facade:trim": "#b5653e",
+  "shop:front": "none",
+  "_photo": "114276427857461",
+  "wall": "#e8e8e4",
+  "wall:kind": "railing"
+ },
+ "689473261": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#4a443e",
+  "facade:trim": "#8a6a50",
+  "shop:front": "glass",
+  "_photo": "808971237163645"
+ },
+ "689479953": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#c9b486",
+  "facade:trim": "#6a6660",
+  "shop:front": "none",
+  "_photo": "1135577700318139",
+  "wall": "#c9c9c6",
+  "wall:kind": "railing"
+ },
+ "689479950": {
+  "building:levels": "4",
+  "facade": "windows",
+  "building:colour": "#e3d5ae",
+  "facade:trim": "#8a3f36",
+  "shop:front": "none",
+  "_photo": "279087054338833",
+  "wall": "#b04a3c",
+  "wall:kind": "wall"
+ },
+ "689479951": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#cdbcae",
+  "facade:trim": "#6a6460",
+  "shop:front": "none",
+  "_photo": "644332573494492",
+  "wall": "#5a5a5c",
+  "wall:kind": "railing"
+ },
+ "690554477": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e6dedb",
+  "facade:trim": "#8a8480",
+  "shop:front": "glass",
+  "_photo": "1087151062208080"
+ },
+ "2320531060": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#8f8c8a",
+  "facade:trim": "#3a3836",
+  "shop:front": "glass",
+  "_photo": "482468063368704",
+  "_at": [
+   -1979.8,
+   -857.5
+  ]
+ },
+ "689687905": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e9e9e4",
+  "facade:trim": "#2f9a90",
+  "shop:front": "none",
+  "_photo": "384300193042193"
+ },
+ "681784556": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcd9d2",
+  "facade:trim": "#6a6660",
+  "shop:front": "none",
+  "_photo": "127318436526282",
+  "wall": "#3a4a35",
+  "wall:kind": "hedge"
+ },
+ "681787275": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8a8884",
+  "facade:trim": "#5a5a58",
+  "shop:front": "none",
+  "_photo": "710674610097590",
+  "wall": "#33402f",
+  "wall:kind": "hedge"
+ },
+ "681787276": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#6f7472",
+  "facade:trim": "#1f9a82",
+  "shop:front": "none",
+  "_photo": "683550299730179"
+ },
+ "681787277": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#7f8f76",
+  "facade:trim": "#5f6a58",
+  "shop:front": "none",
+  "_photo": "381069287167491"
+ },
+ "682163057": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c9784e",
+  "facade:trim": "#8a8580",
+  "shop:front": "none",
+  "_photo": "979448399424686",
+  "wall": "#8a8580",
+  "wall:kind": "wall"
+ },
+ "820307970": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#a8a292",
+  "facade:trim": "#8f897a",
+  "shop:front": "none",
+  "_photo": "986153662289883"
+ },
+ "820307961": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e4e2de",
+  "facade:trim": "#c02638",
+  "shop:front": "none",
+  "_photo": "820441015566601",
+  "wall": "#e4e2de",
+  "wall:kind": "wall"
+ },
+ "820307958": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b5b2ac",
+  "facade:trim": "#8f8f8c",
+  "shop:front": "none",
+  "_photo": "667155067960782",
+  "wall": "#8f8f8c",
+  "wall:kind": "railing"
+ },
+ "682163049": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#4f5052",
+  "facade:trim": "#3a3a3c",
+  "shop:front": "none",
+  "_photo": "714578763038944",
+  "wall": "#5a5a5c",
+  "wall:kind": "wall"
+ },
+ "682163051": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e9dcae",
+  "facade:trim": "#b5582f",
+  "shop:front": "none",
+  "_photo": "1004993633703091"
+ },
+ "682163052": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8d0bc",
+  "facade:trim": "#b03a34",
+  "shop:front": "none",
+  "_photo": "472369801209476",
+  "wall": "#ece8dc",
+  "wall:kind": "railing"
+ },
+ "682163053": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dd9a4e",
+  "facade:trim": "#a85a3a",
+  "shop:front": "none",
+  "_photo": "979448399424686",
+  "wall": "#e6e2d8",
+  "wall:kind": "railing"
+ },
+ "682163054": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e8dcb8",
+  "facade:trim": "#c8285a",
+  "shop:front": "none",
+  "_photo": "654012525650920",
+  "wall": "#e6e2d8",
+  "wall:kind": "railing"
+ },
+ "820307976": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#8d8a86",
+  "facade:trim": "#5a5a5c",
+  "shop:front": "none",
+  "_photo": "167677002254284",
+  "wall": "#5a5a5a",
+  "wall:kind": "railing"
+ },
+ "661300818": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#4a5a78",
+  "facade:trim": "#7a4a3a",
+  "shop:front": "shutter",
+  "_photo": "1661974830815223"
+ },
+ "691044335": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cfcabf",
+  "facade:trim": "#8a8478",
+  "shop:front": "none",
+  "_photo": "112437381385276",
+  "wall": "#cdc8be",
+  "wall:kind": "wall"
+ },
+ "691044329": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b9b4a8",
+  "facade:trim": "#8a5a48",
+  "shop:front": "none",
+  "_photo": "103189732289334",
+  "wall": "#bfbaae",
+  "wall:kind": "wall"
+ },
+ "690892435": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ece6dc",
+  "facade:trim": "#9a3a3a",
+  "shop:front": "none",
+  "_photo": "649996836278492",
+  "wall": "#d9d4c8",
+  "wall:kind": "wall"
+ },
+ "690892434": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cfcac0",
+  "facade:trim": "#4f5258",
+  "shop:front": "none",
+  "_photo": "353097033354612"
+ },
+ "690895321": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e9e7e1",
+  "facade:trim": "#8f8d88",
+  "shop:front": "none",
+  "_photo": "640284170385596",
+  "wall": "#eceae4",
+  "wall:kind": "wall"
+ },
+ "690895303": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#b9bab8",
+  "facade:trim": "#e2e0da",
+  "shop:front": "none",
+  "_photo": "385780716257634",
+  "wall": "#c9c8c2",
+  "wall:kind": "wall"
+ },
+ "693740412": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cf8f5e",
+  "facade:trim": "#a04a30",
+  "shop:front": "none",
+  "_photo": "499060995131402",
+  "wall": "#6a7074",
+  "wall:kind": "railing"
+ },
+ "820308006": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8cdb4",
+  "facade:trim": "#b5502c",
+  "shop:front": "none",
+  "_photo": "135040625687201",
+  "wall": "#d9d5c8",
+  "wall:kind": "railing"
+ },
+ "820308007": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#8fa6b0",
+  "facade:trim": "#b5502c",
+  "shop:front": "none",
+  "_photo": "388661325931339",
+  "wall": "#8a8f8a",
+  "wall:kind": "railing"
+ },
+ "639112672": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e6dfcc",
+  "facade:trim": "#8a8880",
+  "shop:front": "none",
+  "_photo": "1340204283190331",
+  "wall": "#dcdad4",
+  "wall:kind": "railing"
+ },
+ "639112662": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#9a4436",
+  "facade:trim": "#6a5a50",
+  "shop:front": "none",
+  "_photo": "334333438648347",
+  "wall": "#b5b2aa",
+  "wall:kind": "wall"
+ },
+ "639112664": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b5a890",
+  "facade:trim": "#7a6a58",
+  "shop:front": "none",
+  "_photo": "374792584184072",
+  "wall": "#c9c6bc",
+  "wall:kind": "railing"
+ },
+ "694713191": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#6a5a50",
+  "facade:trim": "#4a3a34",
+  "shop:front": "none",
+  "_photo": "673793367379046",
+  "wall": "#b8703a",
+  "wall:kind": "wall"
+ },
+ "694713195": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c8beac",
+  "facade:trim": "#b5583c",
+  "shop:front": "none",
+  "_photo": "920787908595128",
+  "wall": "#b9bab6",
+  "wall:kind": "railing"
+ },
+ "691235491": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b8b4aa",
+  "facade:trim": "#8f8b82",
+  "shop:front": "none",
+  "_photo": "4953382338038187",
+  "wall": "#c0bcb2",
+  "wall:kind": "wall"
+ },
+ "691235488": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#7a4a48",
+  "facade:trim": "#4a3a38",
+  "shop:front": "none",
+  "_photo": "378506244106435",
+  "wall": "#b9b9b6",
+  "wall:kind": "railing"
+ },
+ "659450658": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cfccc2",
+  "facade:trim": "#a08a78",
+  "shop:front": "none",
+  "_photo": "704189927266828",
+  "wall": "#b9bcb8",
+  "wall:kind": "railing"
+ },
+ "659450653": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#cdb68c",
+  "facade:trim": "#5a5048",
+  "shop:front": "none",
+  "_photo": "3245749452321273",
+  "wall": "#c4ab80",
+  "wall:kind": "wall"
+ },
+ "659450677": {
+  "building:levels": "15",
+  "facade": "windows",
+  "building:colour": "#e6e4de",
+  "facade:trim": "#2f6fc0",
+  "shop:front": "none",
+  "_photo": "2337186876444097",
+  "wall": "#e8e8e4",
+  "wall:kind": "railing"
+ },
+ "659450646": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#dcdad4",
+  "facade:trim": "#a9c4ba",
+  "shop:front": "none",
+  "_photo": "818211486242158"
+ },
+ "659450647": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e4e4de",
+  "facade:trim": "#a9c9bc",
+  "shop:front": "glass",
+  "_photo": "818211486242158"
+ },
+ "659450641": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e0ddd2",
+  "facade:trim": "#a0583f",
+  "shop:front": "none",
+  "_photo": "962766111317175",
+  "wall": "#8f8d88",
+  "wall:kind": "wall"
+ },
+ "690895311": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a9a7a0",
+  "facade:trim": "#5f6062",
+  "shop:front": "none",
+  "_photo": "682512292799008",
+  "wall": "#5f6062",
+  "wall:kind": "wall"
+ },
+ "690895310": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ece8de",
+  "facade:trim": "#8a4a34",
+  "shop:front": "none",
+  "_photo": "662816945050747",
+  "wall": "#4a4644",
+  "wall:kind": "railing"
+ },
+ "690895309": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ead9a8",
+  "facade:trim": "#a8452f",
+  "shop:front": "none",
+  "_photo": "1092818741288836",
+  "wall": "#cdbb94",
+  "wall:kind": "wall"
+ },
+ "690895308": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8c294",
+  "facade:trim": "#8a6a50",
+  "shop:front": "none",
+  "_photo": "1055678305012215",
+  "wall": "#d8c294",
+  "wall:kind": "wall"
+ },
+ "690894221": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#efede6",
+  "facade:trim": "#7a4a36",
+  "shop:front": "none",
+  "_photo": "2982562742007544",
+  "wall": "#a9aaa4",
+  "wall:kind": "railing"
+ },
+ "690894219": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ebe7dc",
+  "facade:trim": "#7a3a2c",
+  "shop:front": "none",
+  "_photo": "118879823888264",
+  "wall": "#6a5a44",
+  "wall:kind": "wall"
+ },
+ "820308002": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b9aa98",
+  "facade:trim": "#a8583a",
+  "shop:front": "none",
+  "_photo": "174340714922048",
+  "wall": "#c4c0b6",
+  "wall:kind": "wall"
+ },
+ "820308005": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cfcac0",
+  "facade:trim": "#6a5a50",
+  "shop:front": "none",
+  "_photo": "678428733609493"
+ },
+ "820308012": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c4c8cc",
+  "facade:trim": "#e9e9e6",
+  "shop:front": "none",
+  "_photo": "507279800783665",
+  "wall": "#c9c4b8",
+  "wall:kind": "wall"
+ },
+ "690190831": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#26262a",
+  "facade:trim": "#cfc6b0",
+  "shop:front": "glass",
+  "_photo": "260244136168831"
+ },
+ "690190836": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ece8dc",
+  "facade:trim": "#a8523a",
+  "shop:front": "none",
+  "_photo": "473634614394691",
+  "wall": "#b5ada4",
+  "wall:kind": "wall"
+ },
+ "690499449": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b5b0a2",
+  "facade:trim": "#6a6660",
+  "shop:front": "none",
+  "_photo": "696910925060558",
+  "wall": "#b0a998",
+  "wall:kind": "wall"
+ },
+ "681785325": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a89a84",
+  "facade:trim": "#6a5a4a",
+  "shop:front": "none",
+  "_photo": "128412113069270",
+  "wall": "#6a6660",
+  "wall:kind": "railing"
+ },
+ "642606483": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#d8d2cc",
+  "facade:trim": "#2a2a2c",
+  "shop:front": "none",
+  "_photo": "937681893604808"
+ },
+ "681785313": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e6e4e0",
+  "facade:trim": "#e0622a",
+  "shop:front": "none",
+  "_photo": "1166376554133853"
+ },
+ "642606482": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e6e4e0",
+  "facade:trim": "#e0622a",
+  "shop:front": "glass",
+  "_photo": "498569458414138"
+ },
+ "642606478": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cfc8ba",
+  "facade:trim": "#6a4a3a",
+  "shop:front": "none",
+  "_photo": "491300319165286",
+  "wall": "#b9bab4",
+  "wall:kind": "railing"
+ },
+ "820303491": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d8cfb8",
+  "facade:trim": "#8a4a34",
+  "shop:front": "none",
+  "_photo": "1675664152825664",
+  "wall": "#8f908c",
+  "wall:kind": "railing"
+ },
+ "642606477": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#2f9a68",
+  "facade:trim": "#dcd8ca",
+  "shop:front": "none",
+  "_photo": "492406465599636",
+  "wall": "#b0aca0",
+  "wall:kind": "railing"
+ },
+ "820303490": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#8f8a80",
+  "facade:trim": "#a8523a",
+  "shop:front": "none",
+  "_photo": "1657078817959820",
+  "wall": "#4a4a4a",
+  "wall:kind": "railing"
+ },
+ "820303488": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cfcabd",
+  "facade:trim": "#6a4a3a",
+  "shop:front": "none",
+  "_photo": "158374746547843",
+  "wall": "#b9bab8",
+  "wall:kind": "railing"
+ },
+ "820303486": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cbb9a4",
+  "facade:trim": "#a85a3c",
+  "shop:front": "none",
+  "_photo": "1415261915588842",
+  "wall": "#cfc0a4",
+  "wall:kind": "wall"
+ },
+ "682035164": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b9b6ae",
+  "facade:trim": "#8a8680",
+  "shop:front": "none",
+  "_photo": "144870577998842",
+  "wall": "#e6e6e2",
+  "wall:kind": "railing"
+ },
+ "682035163": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a8a59c",
+  "facade:trim": "#8a7a5a",
+  "shop:front": "none",
+  "_photo": "664951054753208",
+  "wall": "#dcdcd8",
+  "wall:kind": "railing"
+ },
+ "682035162": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#c9a878",
+  "facade:trim": "#6a5238",
+  "shop:front": "none",
+  "_photo": "664951054753208",
+  "wall": "#7a6a5a",
+  "wall:kind": "railing"
+ },
+ "682035161": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cfc6b4",
+  "facade:trim": "#8a3f2c",
+  "shop:front": "none",
+  "_photo": "1009055489968765",
+  "wall": "#d9d6ce",
+  "wall:kind": "railing"
+ },
+ "682035160": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#c9b896",
+  "facade:trim": "#8a3f2c",
+  "shop:front": "none",
+  "_photo": "729581831756996",
+  "wall": "#dcd9d0",
+  "wall:kind": "railing"
+ },
+ "682035159": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cbb98e",
+  "facade:trim": "#8a4a34",
+  "shop:front": "none",
+  "_photo": "5658433364185859",
+  "wall": "#cbb98e",
+  "wall:kind": "wall"
+ },
+ "682035158": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b9ae98",
+  "facade:trim": "#6a4a3a",
+  "shop:front": "none",
+  "_photo": "696392128398321",
+  "wall": "#5f625f",
+  "wall:kind": "railing"
+ },
+ "682035157": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#a89c88",
+  "facade:trim": "#7a4a38",
+  "shop:front": "none",
+  "_photo": "358403342669707",
+  "wall": "#d9d9d4",
+  "wall:kind": "railing"
+ },
+ "820303498": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e0cf94",
+  "facade:trim": "#8a4a34",
+  "shop:front": "none",
+  "_photo": "477491247256857",
+  "wall": "#8a8c8a",
+  "wall:kind": "railing"
+ },
+ "820303497": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e08a6a",
+  "facade:trim": "#8a4a34",
+  "shop:front": "none",
+  "_photo": "1657078817959820",
+  "wall": "#6a3a24",
+  "wall:kind": "railing"
+ },
+ "820303496": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#d9b04a",
+  "facade:trim": "#8a4a34",
+  "shop:front": "none",
+  "_photo": "697308178107137",
+  "wall": "#5a5a58",
+  "wall:kind": "railing"
+ },
+ "820303494": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b9bfb0",
+  "facade:trim": "#6a4a3a",
+  "shop:front": "none",
+  "_photo": "158374746547843",
+  "wall": "#7a7a78",
+  "wall:kind": "railing"
+ },
+ "820303493": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cdbd96",
+  "facade:trim": "#6a4a3a",
+  "shop:front": "none",
+  "_photo": "489706492602158"
+ },
+ "661300809": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#6a625c",
+  "facade:trim": "#4a4542",
+  "shop:front": "none",
+  "_photo": "1058380921558642"
+ },
+ "661300811": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#d9d4d0",
+  "facade:trim": "#2f4f9a",
+  "shop:front": "glass",
+  "_photo": "3019179288347004"
+ },
+ "661300816": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d8d8d4",
+  "facade:trim": "#8a8a88",
+  "shop:front": "none",
+  "_photo": "381434330086248"
+ },
+ "661300815": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#a83a2c",
+  "facade:trim": "#4a3a34",
+  "shop:front": "glass",
+  "_photo": "381434330086248"
+ },
+ "820307957": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e6e6e2",
+  "facade:trim": "#3a3a3c",
+  "shop:front": "glass",
+  "_photo": "1320710865072460"
+ },
+ "661273429": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dcd6cc",
+  "facade:trim": "#d08a4a",
+  "shop:front": "none",
+  "_photo": "136181368948786"
+ },
+ "661273427": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#77756f",
+  "facade:trim": "#5a5a58",
+  "shop:front": "none",
+  "_photo": "2794493237522372"
+ },
+ "608073445": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a9a49c",
+  "facade:trim": "#6a3f36",
+  "shop:front": "none",
+  "_photo": "390410332894896",
+  "wall": "#6a3f36",
+  "wall:kind": "railing",
+  "_at": [
+   -1789.2,
+   -684.7
+  ]
+ },
+ "182633446": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a9b0a4",
+  "facade:trim": "#d5d6d0",
+  "shop:front": "none",
+  "_photo": "656528645462058",
+  "wall": "#a9b0a4",
+  "wall:kind": "wall",
+  "_at": [
+   -1801.8,
+   -670.6
+  ]
+ },
+ "656622349": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#d5d2ca",
+  "facade:trim": "#6a4a3c",
+  "shop:front": "none",
+  "_photo": "1147009616134498",
+  "wall": "#5a3a34",
+  "wall:kind": "railing"
+ },
+ "656622348": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#7a4a38",
+  "facade:trim": "#a8343a",
+  "shop:front": "none",
+  "_photo": "453811739863344"
+ },
+ "656622325": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8cfa4",
+  "facade:trim": "#b9b290",
+  "shop:front": "none",
+  "_photo": "5329671200384981",
+  "wall": "#cfcfc4",
+  "wall:kind": "railing"
+ },
+ "656622347": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#ddd6bc",
+  "facade:trim": "#8a8a86",
+  "shop:front": "none",
+  "_photo": "1070003803547010"
+ },
+ "661273459": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#6a6a6e",
+  "facade:trim": "#55565a",
+  "shop:front": "none",
+  "_photo": "1006813160188842"
+ },
+ "656622343": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#dfe2e0",
+  "facade:trim": "#2f8a5a",
+  "shop:front": "glass",
+  "_photo": "503438434765759"
+ },
+ "3779390802": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#55605c",
+  "facade:trim": "#3f4a48",
+  "shop:front": "none",
+  "_photo": "151122857361335",
+  "wall": "#5f6a66",
+  "wall:kind": "railing",
+  "_at": [
+   -1520.9,
+   -751.7
+  ]
+ },
+ "690500592": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#9a4a40",
+  "facade:trim": "#d08a5a",
+  "shop:front": "none",
+  "_photo": "173801081637937",
+  "wall": "#c98a66",
+  "wall:kind": "wall"
+ },
+ "690549239": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d9d3c6",
+  "facade:trim": "#8a5a48",
+  "shop:front": "none",
+  "_photo": "154049050339940",
+  "wall": "#d9d3c6",
+  "wall:kind": "wall"
+ },
+ "3775411190": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e6e8e8",
+  "facade:trim": "#2f5fa0",
+  "shop:front": "none",
+  "_photo": "4819915554771735",
+  "_at": [
+   -2215.9,
+   -690.8
+  ]
+ },
+ "659450672": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#8f8a78",
+  "facade:trim": "#6a6658",
+  "shop:front": "none",
+  "_photo": "342248227665217"
+ },
+ "659450637": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#625f59",
+  "facade:trim": "#4a4844",
+  "shop:front": "none",
+  "_photo": "287955323423243"
+ },
+ "659450635": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e9e8e3",
+  "facade:trim": "#d8622c",
+  "shop:front": "none",
+  "_photo": "386818926116432"
+ },
+ "659450638": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#6a6a66",
+  "facade:trim": "#b59a5a",
+  "shop:front": "none",
+  "_photo": "674469310640816"
+ },
+ "659450629": {
+  "building:levels": "3",
+  "facade": "windows",
+  "building:colour": "#cf7f42",
+  "facade:trim": "#e2c9a4",
+  "shop:front": "none",
+  "_photo": "914497895886692",
+  "wall": "#8a857c",
+  "wall:kind": "wall"
+ },
+ "659450630": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#aaa69c",
+  "facade:trim": "#6a3f34",
+  "shop:front": "none",
+  "_photo": "718125309598001",
+  "wall": "#aaa69c",
+  "wall:kind": "wall"
+ },
+ "659450633": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b9b4a8",
+  "facade:trim": "#8a4a38",
+  "shop:front": "none",
+  "_photo": "389899592471096",
+  "wall": "#3a3a3c",
+  "wall:kind": "railing"
+ },
+ "659450631": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c9b9a2",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "123437176924401",
+  "wall": "#4a4040",
+  "wall:kind": "railing"
+ },
+ "2865898280": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e4e2dc",
+  "facade:trim": "#4a3a38",
+  "shop:front": "none",
+  "_photo": "330324239050658",
+  "_at": [
+   -2085.8,
+   -311.1
+  ]
+ },
+ "659450620": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#d0d3d6",
+  "facade:trim": "#6a6e74",
+  "shop:front": "glass",
+  "_photo": "661970431786149"
+ },
+ "659450617": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#a8a49c",
+  "facade:trim": "#8a5a44",
+  "shop:front": "none",
+  "_photo": "1016688062252723"
+ },
+ "2221636021": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e4e0d6",
+  "facade:trim": "#8a5a44",
+  "shop:front": "none",
+  "_photo": "172450281784145",
+  "wall": "#e6e6e2",
+  "wall:kind": "railing",
+  "_at": [
+   -2000.1,
+   -453.8
+  ]
+ },
+ "659450690": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#cdd1d6",
+  "facade:trim": "#5a6068",
+  "shop:front": "glass",
+  "_photo": "661970431786149"
+ },
+ "659450689": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#cdd1d6",
+  "facade:trim": "#5a6068",
+  "shop:front": "glass",
+  "_photo": "385991262866064"
+ },
+ "659450688": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#cdd1d6",
+  "facade:trim": "#5a6068",
+  "shop:front": "glass",
+  "_photo": "384171093108541"
+ },
+ "690189605": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8f8f8a",
+  "facade:trim": "#6a6a66",
+  "shop:front": "none",
+  "_photo": "750698169610763",
+  "wall": "#85857f",
+  "wall:kind": "wall"
+ },
+ "690190828": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#928e86",
+  "facade:trim": "#8a5a44",
+  "shop:front": "none",
+  "_photo": "122943340301958",
+  "wall": "#85837c",
+  "wall:kind": "wall"
+ },
+ "690190827": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#857c74",
+  "facade:trim": "#cbb9a0",
+  "shop:front": "none",
+  "_photo": "109332468358640",
+  "wall": "#6f6862",
+  "wall:kind": "wall"
+ },
+ "690190829": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#6a6560",
+  "facade:trim": "#cbb9a0",
+  "shop:front": "none",
+  "_photo": "1283553852143276",
+  "wall": "#6a6560",
+  "wall:kind": "wall"
+ },
+ "690190837": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#4a4a4c",
+  "facade:trim": "#a8502e",
+  "shop:front": "none",
+  "_photo": "914825182531132"
+ },
+ "690187314": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dcdcd8",
+  "facade:trim": "#8a5a44",
+  "shop:front": "none",
+  "_photo": "1167730130432057",
+  "wall": "#8f9398",
+  "wall:kind": "wall"
+ },
+ "690187316": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#9a6a4c",
+  "facade:trim": "#8a5a44",
+  "shop:front": "none",
+  "_photo": "379965563961873",
+  "wall": "#8a8680",
+  "wall:kind": "wall"
+ },
+ "691045850": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#7ab4b8",
+  "facade:trim": "#e6e6e2",
+  "shop:front": "none",
+  "_photo": "493477539034166",
+  "wall": "#c9c5ba",
+  "wall:kind": "wall"
+ },
+ "691045846": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b9b4a8",
+  "facade:trim": "#8a5a44",
+  "shop:front": "none",
+  "_photo": "2831453200481137",
+  "wall": "#b9b4a8",
+  "wall:kind": "wall"
+ },
+ "691045843": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c9b98a",
+  "facade:trim": "#4a4442",
+  "shop:front": "none",
+  "_photo": "126074626639199",
+  "wall": "#b0b0ac",
+  "wall:kind": "wall"
+ },
+ "691044333": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ece3cc",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "512340363587274",
+  "wall": "#4a7a34",
+  "wall:kind": "hedge"
+ },
+ "3727495184": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#6a4a40",
+  "facade:trim": "#3a2f2c",
+  "shop:front": "open",
+  "_photo": "147694494331745",
+  "_at": [
+   -1839.1,
+   -878.2
+  ]
+ },
+ "1036413887": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#ddd2a4",
+  "facade:trim": "#c9b98a",
+  "shop:front": "none",
+  "_photo": "1807353199462292",
+  "_at": [
+   -1670.5,
+   -843.7
+  ]
+ },
+ "659450683": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#b4b4b0",
+  "facade:trim": "#2f2f33",
+  "shop:front": "none",
+  "_photo": "475157320980583"
+ },
+ "656622259": {
+  "building:levels": "12",
+  "facade": "bands",
+  "building:colour": "#e3e3df",
+  "facade:trim": "#d89a3a",
+  "shop:front": "none",
+  "_photo": "358927292768680",
+  "wall": "#c9c9c4",
+  "wall:kind": "railing"
+ },
+ "656622390": {
+  "building:levels": "10",
+  "facade": "bands",
+  "building:colour": "#e6dac2",
+  "facade:trim": "#d0683a",
+  "shop:front": "none",
+  "_photo": "1019058105628396",
+  "wall": "#e9e8e4",
+  "wall:kind": "wall"
+ },
+ "2677120129": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e6e5df",
+  "facade:trim": "#8a3a34",
+  "shop:front": "none",
+  "_photo": "154612943595534",
+  "_at": [
+   -1990.2,
+   -663.8
+  ]
+ },
+ "659450700": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e4e6ea",
+  "facade:trim": "#3a5a8a",
+  "shop:front": "none",
+  "_photo": "3028707660674357",
+  "wall": "#4a5a50",
+  "wall:kind": "railing"
+ },
+ "659450697": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4e0d8",
+  "facade:trim": "#c42f2c",
+  "shop:front": "none",
+  "_photo": "1101350003953857"
+ },
+ "659450694": {
+  "building:levels": "2",
+  "facade": "glass",
+  "building:colour": "#d8dad6",
+  "facade:trim": "#3f5a5c",
+  "shop:front": "none",
+  "_photo": "1473672103030070"
+ },
+ "659450695": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#efe9d2",
+  "facade:trim": "#7a3a30",
+  "shop:front": "none",
+  "_photo": "114195151073532",
+  "wall": "#c9c9c4",
+  "wall:kind": "railing"
+ },
+ "1712301334": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8cfb9",
+  "facade:trim": "#b9ae96",
+  "shop:front": "none",
+  "_photo": "738068653861742",
+  "_at": [
+   -1755.2,
+   -645.5
+  ]
+ },
+ "656622376": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dfb05a",
+  "facade:trim": "#8a5a44",
+  "shop:front": "none",
+  "_photo": "1516068335624864",
+  "wall": "#dfb05a",
+  "wall:kind": "wall"
+ },
+ "820307953": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c9c4b0",
+  "facade:trim": "#8a8a80",
+  "shop:front": "none",
+  "_photo": "1610266355989419",
+  "wall": "#cfcab4",
+  "wall:kind": "wall"
+ },
+ "661300801": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#a9cfc0",
+  "facade:trim": "#e6e6e0",
+  "shop:front": "none",
+  "_photo": "325133759651644",
+  "wall": "#dccfc4",
+  "wall:kind": "wall"
+ },
+ "3578285790": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#9cc2b2",
+  "facade:trim": "#3f7a68",
+  "shop:front": "none",
+  "_photo": "318979990100580",
+  "wall": "#b9bdba",
+  "wall:kind": "wall",
+  "_at": [
+   -1318.6,
+   87.5
+  ]
+ },
+ "1102433872": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#dda63a",
+  "facade:trim": "#2f4a86",
+  "shop:front": "none",
+  "_photo": "259989279656752"
+ },
+ "3152089210": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#4a3a36",
+  "facade:trim": "#c98a3a",
+  "shop:front": "none",
+  "_photo": "276013517873579",
+  "_at": [
+   -1856.1,
+   -894.4
+  ]
+ },
+ "490147853": {
+  "building:levels": "14",
+  "facade": "bands",
+  "building:colour": "#d8d4c8",
+  "facade:trim": "#6a6c66",
+  "shop:front": "none",
+  "_photo": "153930093728040",
+  "wall": "#d5d3cb",
+  "wall:kind": "wall"
+ },
+ "655248036": {
+  "building:levels": "15",
+  "facade": "bands",
+  "building:colour": "#b09a90",
+  "facade:trim": "#8fa39c",
+  "shop:front": "none",
+  "_photo": "152878897128394",
+  "wall": "#dfe2de",
+  "wall:kind": "railing"
+ },
+ "655248033": {
+  "building:levels": "8",
+  "facade": "bands",
+  "building:colour": "#dccfb0",
+  "facade:trim": "#6a5a4a",
+  "shop:front": "none",
+  "_photo": "508337470900839"
+ },
+ "662530918": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cfc8b4",
+  "facade:trim": "#6a4a3a",
+  "shop:front": "none",
+  "_photo": "3122224288096493",
+  "wall": "#9aa6a2",
+  "wall:kind": "railing"
+ },
+ "1067585959": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#efeeea",
+  "facade:trim": "#e0a030",
+  "shop:front": "none",
+  "_photo": "1287245948434404",
+  "_at": [
+   -1704.1,
+   -425.7
+  ]
+ },
+ "576106974": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8ccae",
+  "facade:trim": "#5a5148",
+  "shop:front": "none",
+  "_photo": "453390819809833",
+  "wall": "#d8ccae",
+  "wall:kind": "wall",
+  "_at": [
+   -1994.7,
+   -777.4
+  ]
+ },
+ "690894232": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#cbbfac",
+  "facade:trim": "#8a8a86",
+  "shop:front": "none",
+  "_photo": "1484477812005039"
+ },
+ "2790694581": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#cdd0ca",
+  "facade:trim": "#a85a3c",
+  "shop:front": "none",
+  "_photo": "776418533334061",
+  "wall": "#b9bcb6",
+  "wall:kind": "wall",
+  "_at": [
+   -2375.9,
+   -525.5
+  ]
+ },
+ "307819087": {
+  "building:levels": "18",
+  "facade": "windows",
+  "building:colour": "#d6cec4",
+  "facade:trim": "#f0f0ee",
+  "shop:front": "none",
+  "_photo": "146675094479291",
+  "wall": "#c9c4b8",
+  "wall:kind": "railing"
+ },
+ "820307993": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b0aa94",
+  "facade:trim": "#8a5a34",
+  "shop:front": "none",
+  "_photo": "162851462753394",
+  "wall": "#ecebe4",
+  "wall:kind": "wall"
+ },
+ "1834831636": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#dad8d0",
+  "facade:trim": "#8a5a48",
+  "shop:front": "none",
+  "_photo": "354484056388213",
+  "wall": "#e0e0dc",
+  "wall:kind": "railing",
+  "_at": [
+   -2198.1,
+   437.7
+  ]
+ },
+ "2649490083": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#6e4a3c",
+  "facade:trim": "#c8703a",
+  "shop:front": "none",
+  "_photo": "374076744549580",
+  "wall": "#6e4a3c",
+  "wall:kind": "railing",
+  "_at": [
+   -2179.6,
+   445.2
+  ]
+ },
+ "3431658899": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#44604f",
+  "facade:trim": "#c9c9c2",
+  "shop:front": "none",
+  "_photo": "485432526321390",
+  "_at": [
+   -2166.5,
+   453.6
+  ]
+ },
+ "3377688189": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e4e0d6",
+  "facade:trim": "#a8503c",
+  "shop:front": "none",
+  "_photo": "484903219746924",
+  "_at": [
+   -2154.6,
+   454.7
+  ]
+ },
+ "638773274": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#77787c",
+  "facade:trim": "#5a5450",
+  "shop:front": "none",
+  "_photo": "254597876831406",
+  "wall": "#d6d6d2",
+  "wall:kind": "railing"
+ },
+ "638773278": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#a8462f",
+  "facade:trim": "#ecebe6",
+  "shop:front": "none",
+  "_photo": "1110331819508747",
+  "wall": "#ecebe6",
+  "wall:kind": "railing"
+ },
+ "638773280": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#a8503e",
+  "facade:trim": "#ecebe6",
+  "shop:front": "none",
+  "_photo": "146909841082257",
+  "wall": "#dcdcd8",
+  "wall:kind": "railing"
+ },
+ "638773294": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cfd0ca",
+  "facade:trim": "#a85a3c",
+  "shop:front": "none",
+  "_photo": "146909841082257",
+  "wall": "#c5c7c2",
+  "wall:kind": "wall"
+ },
+ "638773296": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#ebe2cc",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "4512696975503023",
+  "wall": "#e4e4e0",
+  "wall:kind": "railing"
+ },
+ "638773297": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cfc6b4",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "473041337702665",
+  "wall": "#6f9c72",
+  "wall:kind": "wall"
+ },
+ "638773306": {
+  "building:levels": "2",
+  "facade": "panel",
+  "building:colour": "#e8dfc4",
+  "facade:trim": "#3a3a38",
+  "shop:front": "shutter",
+  "_photo": "1078111552753253"
+ },
+ "638773308": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e8e2cc",
+  "facade:trim": "#2f8f7c",
+  "shop:front": "none",
+  "_photo": "1779572062232149"
+ },
+ "638773312": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c9c4b4",
+  "facade:trim": "#a8503a",
+  "shop:front": "none",
+  "_photo": "1779572062232149",
+  "wall": "#2f8a68",
+  "wall:kind": "railing"
+ },
+ "638773310": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e9cb74",
+  "facade:trim": "#8f897c",
+  "shop:front": "none",
+  "_photo": "2566104526856986",
+  "wall": "#4a4644",
+  "wall:kind": "railing"
+ },
+ "638773314": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#a9cf8f",
+  "facade:trim": "#a83a2c",
+  "shop:front": "none",
+  "_photo": "5212965432081741",
+  "wall": "#ecece8",
+  "wall:kind": "railing"
+ },
+ "638773315": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#c98a84",
+  "facade:trim": "#c42f3c",
+  "shop:front": "none",
+  "_photo": "149879664145083"
+ },
+ "638773317": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#7b7a80",
+  "facade:trim": "#2f7a44",
+  "shop:front": "none",
+  "_photo": "3154860428134797",
+  "wall": "#5a5e66",
+  "wall:kind": "railing"
+ },
+ "638773151": {
+  "building:levels": "4",
+  "facade": "bands",
+  "building:colour": "#ebe0c6",
+  "facade:trim": "#a8383a",
+  "shop:front": "none",
+  "_photo": "284339470452594",
+  "wall": "#ddd6c6",
+  "wall:kind": "wall"
+ },
+ "2562973471": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e6dec8",
+  "facade:trim": "#c9c4b0",
+  "shop:front": "none",
+  "_photo": "375917147683360",
+  "wall": "#e0d6c0",
+  "wall:kind": "wall",
+  "_at": [
+   -2117.3,
+   522.1
+  ]
+ },
+ "1505104958": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e2dcc8",
+  "facade:trim": "#c9c4b0",
+  "shop:front": "none",
+  "_photo": "1098008034095591",
+  "wall": "#ddd3bf",
+  "wall:kind": "wall",
+  "_at": [
+   -2113.0,
+   540.8
+  ]
+ },
+ "638773471": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#6a4438",
+  "facade:trim": "#ecebe6",
+  "shop:front": "none",
+  "_photo": "671686810926045",
+  "wall": "#e6e6e2",
+  "wall:kind": "railing"
+ },
+ "638773470": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d3e6a4",
+  "facade:trim": "#ecebe6",
+  "shop:front": "none",
+  "_photo": "156556866797328",
+  "wall": "#d3e6a4",
+  "wall:kind": "wall"
+ },
+ "638773474": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c4c2b8",
+  "facade:trim": "#8a5a48",
+  "shop:front": "none",
+  "_photo": "146909841082257",
+  "wall": "#e0e0dc",
+  "wall:kind": "railing"
+ },
+ "2482005285": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8d6cc",
+  "facade:trim": "#c9c4b0",
+  "shop:front": "none",
+  "_photo": "907684076589191",
+  "wall": "#ecebe6",
+  "wall:kind": "railing",
+  "_at": [
+   -2077.9,
+   555.1
+  ]
+ },
+ "3502361749": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e9dfc4",
+  "facade:trim": "#a8583a",
+  "shop:front": "none",
+  "_photo": "673917030474808",
+  "wall": "#b9b4a8",
+  "wall:kind": "wall",
+  "_at": [
+   -2067.0,
+   569.5
+  ]
+ },
+ "638773438": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f0e9dc",
+  "facade:trim": "#a8503a",
+  "shop:front": "none",
+  "_photo": "124977616767113",
+  "wall": "#4a6a38",
+  "wall:kind": "hedge"
+ },
+ "638773248": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#8f2f34",
+  "facade:trim": "#ece8e0",
+  "shop:front": "none",
+  "_photo": "308198437871646",
+  "wall": "#8a8884",
+  "wall:kind": "wall"
+ },
+ "639112579": {
+  "building:levels": "19",
+  "facade": "bands",
+  "building:colour": "#e0d8c8",
+  "facade:trim": "#cfc4b0",
+  "shop:front": "none",
+  "_photo": "308198437871646",
+  "wall": "#5a5448",
+  "wall:kind": "railing"
+ },
+ "638773244": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e4e2da",
+  "facade:trim": "#d8b030",
+  "shop:front": "none",
+  "_photo": "434456155125492",
+  "wall": "#5a5f66",
+  "wall:kind": "railing"
+ },
+ "638773250": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e8e4dc",
+  "facade:trim": "#7a4a38",
+  "shop:front": "none",
+  "_photo": "147220704420760",
+  "wall": "#6a6c70",
+  "wall:kind": "railing"
+ },
+ "638773251": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c98a70",
+  "facade:trim": "#8a4634",
+  "shop:front": "none",
+  "_photo": "624861685277220",
+  "wall": "#8a8c8a",
+  "wall:kind": "railing"
+ },
+ "638773253": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c8654e",
+  "facade:trim": "#a85a3c",
+  "shop:front": "none",
+  "_photo": "1368750520260907",
+  "wall": "#c8654e",
+  "wall:kind": "wall"
+ },
+ "638773255": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#cc683e",
+  "facade:trim": "#e8d8a8",
+  "shop:front": "none",
+  "_photo": "117353327541846",
+  "wall": "#e6e6e2",
+  "wall:kind": "railing"
+ },
+ "638773259": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d2ccc0",
+  "facade:trim": "#b0603e",
+  "shop:front": "none",
+  "_photo": "270241965262293",
+  "wall": "#bfc0be",
+  "wall:kind": "wall"
+ },
+ "3114216933": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#e8b040",
+  "facade:trim": "#6a3428",
+  "shop:front": "glass",
+  "_photo": "978208816434698",
+  "_at": [
+   -2117.1,
+   458.6
+  ]
+ },
+ "3938348187": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8f4a3a",
+  "facade:trim": "#dcd8cc",
+  "shop:front": "none",
+  "_photo": "483835253343670",
+  "wall": "#e4e6e8",
+  "wall:kind": "railing",
+  "_at": [
+   -2113.4,
+   465.2
+  ]
+ },
+ "638773283": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e6c09a",
+  "facade:trim": "#b5502f",
+  "shop:front": "none",
+  "_photo": "713905903311290",
+  "wall": "#cc7c48",
+  "wall:kind": "wall"
+ },
+ "638773271": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#ebe0c8",
+  "facade:trim": "#d9c8a8",
+  "shop:front": "none",
+  "_photo": "343699707676273",
+  "wall": "#ecebe6",
+  "wall:kind": "railing"
+ },
+ "638773282": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e6e0d4",
+  "facade:trim": "#b5502f",
+  "shop:front": "none",
+  "_photo": "1017413315786945",
+  "wall": "#6a8a3a",
+  "wall:kind": "hedge"
+ },
+ "638773285": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e9ba34",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "409415080943393",
+  "wall": "#dccba0",
+  "wall:kind": "railing"
+ },
+ "638773287": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#ebe6ca",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "282746583982565",
+  "wall": "#9a9fa6",
+  "wall:kind": "railing"
+ },
+ "638773288": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#ece6da",
+  "facade:trim": "#c98a78",
+  "shop:front": "none",
+  "_photo": "340471824669273",
+  "wall": "#ecebe6",
+  "wall:kind": "railing"
+ },
+ "638773320": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dfd8ca",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "1340971752994998",
+  "wall": "#5a5c60",
+  "wall:kind": "railing"
+ },
+ "638773319": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b9947a",
+  "facade:trim": "#6a5048",
+  "shop:front": "none",
+  "_photo": "317643150224350",
+  "wall": "#6a6e74",
+  "wall:kind": "railing"
+ },
+ "638773472": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c9b894",
+  "facade:trim": "#8a5a44",
+  "shop:front": "none",
+  "_photo": "1340971752994998",
+  "wall": "#8a857c",
+  "wall:kind": "wall"
+ },
+ "638773273": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#6a615a",
+  "facade:trim": "#4a4440",
+  "shop:front": "none",
+  "_photo": "461888468982609",
+  "wall": "#7a746e",
+  "wall:kind": "railing"
+ },
+ "638773267": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b5b6b2",
+  "facade:trim": "#8a8a86",
+  "shop:front": "none",
+  "_photo": "543853820335935",
+  "wall": "#b5b6b2",
+  "wall:kind": "wall"
+ },
+ "638773292": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#bdb8aa",
+  "facade:trim": "#8a8a86",
+  "shop:front": "none",
+  "_photo": "1677036669310657",
+  "wall": "#a9a698",
+  "wall:kind": "wall"
+ },
+ "638773290": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dedcd2",
+  "facade:trim": "#b9a890",
+  "shop:front": "none",
+  "_photo": "976059693304374"
+ },
+ "638773257": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#d0d1ce",
+  "facade:trim": "#8a8c8a",
+  "shop:front": "none",
+  "_photo": "750272492601593",
+  "wall": "#d5d6d4",
+  "wall:kind": "railing"
+ },
+ "894436054": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c4cca4",
+  "facade:trim": "#8a5a48",
+  "shop:front": "none",
+  "_photo": "543853820335935",
+  "wall": "#bdb9a8",
+  "wall:kind": "wall",
+  "_at": [
+   -2020.9,
+   541.6
+  ]
+ },
+ "638773538": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8a5c4a",
+  "facade:trim": "#8a8a88",
+  "shop:front": "none",
+  "_photo": "1677036669310657",
+  "wall": "#7a4438",
+  "wall:kind": "railing"
+ },
+ "638773540": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d0b98f",
+  "facade:trim": "#7a5a48",
+  "shop:front": "none",
+  "_photo": "153600857049731",
+  "wall": "#e4e2da",
+  "wall:kind": "railing"
+ },
+ "638773541": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e4ded2",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "1646057912399605",
+  "wall": "#e6e6e2",
+  "wall:kind": "railing"
+ },
+ "638773536": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c9b59a",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "661915398392642",
+  "wall": "#bdb4a6",
+  "wall:kind": "wall"
+ },
+ "4192257144": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d98e42",
+  "facade:trim": "#c9c4b8",
+  "shop:front": "none",
+  "_photo": "488790556256006",
+  "wall": "#d98e42",
+  "wall:kind": "wall",
+  "_at": [
+   -1981.3,
+   478.0
+  ]
+ },
+ "638773532": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcdcd6",
+  "facade:trim": "#b9bab6",
+  "shop:front": "none",
+  "_photo": "675374163721146",
+  "wall": "#f0f0ec",
+  "wall:kind": "railing"
+ },
+ "3830712039": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#dedaea",
+  "facade:trim": "#c8286a",
+  "shop:front": "glass",
+  "_photo": "247179187613041",
+  "_at": [
+   -1971.8,
+   453.3
+  ]
+ },
+ "638773346": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c9a088",
+  "facade:trim": "#8a6a5a",
+  "shop:front": "none",
+  "_photo": "320358040065586",
+  "wall": "#b9a898",
+  "wall:kind": "wall"
+ },
+ "638773345": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dedac8",
+  "facade:trim": "#8aa0a8",
+  "shop:front": "none",
+  "_photo": "154693206933174",
+  "wall": "#b9bcb2",
+  "wall:kind": "railing"
+ },
+ "638773344": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e4dfd0",
+  "facade:trim": "#7a2f30",
+  "shop:front": "none",
+  "_photo": "437285691465273",
+  "wall": "#8a8c90",
+  "wall:kind": "railing"
+ },
+ "638773343": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#73798a",
+  "facade:trim": "#c9c4b8",
+  "shop:front": "none",
+  "_photo": "437285691465273",
+  "wall": "#dcdcd8",
+  "wall:kind": "railing"
+ },
+ "638773341": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#7d8094",
+  "facade:trim": "#e0783a",
+  "shop:front": "none",
+  "_photo": "992717948288163",
+  "wall": "#8a8c90",
+  "wall:kind": "railing"
+ },
+ "638773340": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e4dccc",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "992717948288163",
+  "wall": "#d2d2ce",
+  "wall:kind": "railing"
+ },
+ "638773338": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c8505a",
+  "facade:trim": "#b9d0b4",
+  "shop:front": "none",
+  "_photo": "314782267384662",
+  "wall": "#e6e6e2",
+  "wall:kind": "railing"
+ },
+ "638773336": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#7d5c52",
+  "facade:trim": "#6a4a40",
+  "shop:front": "none",
+  "_photo": "668444027612606",
+  "wall": "#cfcfca",
+  "wall:kind": "railing"
+ },
+ "638773334": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#a8685a",
+  "facade:trim": "#b5583c",
+  "shop:front": "none",
+  "_photo": "329449222559622",
+  "wall": "#c9c9c4",
+  "wall:kind": "railing"
+ },
+ "638773333": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d2b894",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "544707976702645",
+  "wall": "#b08c62",
+  "wall:kind": "wall"
+ },
+ "638773149": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b9a078",
+  "facade:trim": "#6a4a3a",
+  "shop:front": "none",
+  "_photo": "471292171329351",
+  "wall": "#e6e6e2",
+  "wall:kind": "railing"
+ },
+ "638773331": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d0b47c",
+  "facade:trim": "#8a5a44",
+  "shop:front": "none",
+  "_photo": "1095703211002537",
+  "wall": "#e6e6e2",
+  "wall:kind": "railing"
+ },
+ "638773329": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dcc48c",
+  "facade:trim": "#8a5a44",
+  "shop:front": "none",
+  "_photo": "492709895693811",
+  "wall": "#9a9890",
+  "wall:kind": "wall"
+ },
+ "638773327": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#a5a49e",
+  "facade:trim": "#ecebe6",
+  "shop:front": "none",
+  "_photo": "492709895693811",
+  "wall": "#a5a49e",
+  "wall:kind": "wall"
+ },
+ "638773326": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#7f858f",
+  "facade:trim": "#ecebe6",
+  "shop:front": "none",
+  "_photo": "617929073236201",
+  "wall": "#8a8c8e",
+  "wall:kind": "railing"
+ },
+ "638773324": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#7c7d7a",
+  "facade:trim": "#ecebe6",
+  "shop:front": "none",
+  "_photo": "1438174569954884",
+  "wall": "#9a9c9c",
+  "wall:kind": "railing"
+ },
+ "638773469": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8f8f8c",
+  "facade:trim": "#8a5a48",
+  "shop:front": "none",
+  "_photo": "3881261278766623",
+  "wall": "#8f8f8c",
+  "wall:kind": "wall"
+ },
+ "638773473": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#dcd8cc",
+  "facade:trim": "#a8705a",
+  "shop:front": "none",
+  "_photo": "154685003607357",
+  "wall": "#dcd8cc",
+  "wall:kind": "wall"
+ },
+ "3476725597": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#dcdad4",
+  "facade:trim": "#6a5a50",
+  "shop:front": "none",
+  "_photo": "982243902400384",
+  "wall": "#d9d9d4",
+  "wall:kind": "railing",
+  "_at": [
+   -2090.2,
+   571.2
+  ]
+ },
+ "638773475": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d9d6cc",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "654372152468008",
+  "wall": "#d2d0c8",
+  "wall:kind": "wall"
+ },
+ "1289000690": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d9c49a",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "674957553645970",
+  "wall": "#b5a890",
+  "wall:kind": "wall",
+  "_at": [
+   -2263.1,
+   505.0
+  ]
+ },
+ "1142785107": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e2e0d8",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "916167952334269",
+  "wall": "#d5d8d2",
+  "wall:kind": "wall",
+  "_at": [
+   -2253.3,
+   511.9
+  ]
+ },
+ "638773175": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dcd2c0",
+  "facade:trim": "#b5583c",
+  "shop:front": "none",
+  "_photo": "2453522804785089",
+  "wall": "#8a8c8a",
+  "wall:kind": "railing"
+ },
+ "638773173": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e0d2b4",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "544707976702645",
+  "wall": "#dcd4c4",
+  "wall:kind": "wall"
+ },
+ "1544241805": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#5a5c66",
+  "facade:trim": "#a82a86",
+  "shop:front": "none",
+  "_photo": "544707976702645",
+  "_at": [
+   -2224.0,
+   532.7
+  ]
+ },
+ "638773178": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#7a4430",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "248576337488078",
+  "wall": "#7a4430",
+  "wall:kind": "railing"
+ },
+ "638773467": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dcdad2",
+  "facade:trim": "#6a5a50",
+  "shop:front": "none",
+  "_photo": "122950773630614",
+  "wall": "#d6d6d2",
+  "wall:kind": "railing"
+ },
+ "638773511": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e6cf7c",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "5176310725735403",
+  "wall": "#a8785a",
+  "wall:kind": "wall"
+ },
+ "638773513": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c9805c",
+  "facade:trim": "#e6e4de",
+  "shop:front": "none",
+  "_photo": "356011796367073",
+  "wall": "#e6e4de",
+  "wall:kind": "railing"
+ },
+ "2384324450": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8a5230",
+  "facade:trim": "#b9a078",
+  "shop:front": "none",
+  "_photo": "154685003607357",
+  "wall": "#8a5230",
+  "wall:kind": "railing",
+  "_at": [
+   -2115.9,
+   585.3
+  ]
+ },
+ "2347706582": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b02f34",
+  "facade:trim": "#ecebe6",
+  "shop:front": "none",
+  "_photo": "1578789745853820",
+  "wall": "#b02f34",
+  "wall:kind": "wall",
+  "_at": [
+   -2109.2,
+   593.0
+  ]
+ },
+ "1431659662": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b0684a",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "4745894498842719",
+  "wall": "#6a5a4c",
+  "wall:kind": "railing",
+  "_at": [
+   -2099.2,
+   600.6
+  ]
+ },
+ "638773464": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e6dec6",
+  "facade:trim": "#7a3a34",
+  "shop:front": "none",
+  "_photo": "659452251925379",
+  "wall": "#e0e0dc",
+  "wall:kind": "railing"
+ },
+ "820308013": {
+  "building:levels": "2",
+  "facade": "glass",
+  "building:colour": "#d9cfae",
+  "facade:trim": "#2f8f8a",
+  "shop:front": "none",
+  "_photo": "917503752269454",
+  "wall": "#dcd8cc",
+  "wall:kind": "railing"
+ },
+ "820308014": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#cfc4a8",
+  "facade:trim": "#4f7fb4",
+  "shop:front": "none",
+  "_photo": "4885579298205303"
+ },
+ "820308015": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#8a8478",
+  "facade:trim": "#c9a23c",
+  "shop:front": "none",
+  "_photo": "4885579298205303"
+ },
+ "820308004": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#9a9690",
+  "facade:trim": "#6a5a50",
+  "shop:front": "none",
+  "_photo": "946997102685021",
+  "wall": "#9a9690",
+  "wall:kind": "wall"
+ },
+ "690190835": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#5a4a48",
+  "facade:trim": "#6a3a34",
+  "shop:front": "none",
+  "_photo": "644463693455946",
+  "wall": "#8f8c88",
+  "wall:kind": "wall"
+ },
+ "690894233": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e9e7e0",
+  "facade:trim": "#2f6a54",
+  "shop:front": "none",
+  "_photo": "351974416814034",
+  "wall": "#3f5a34",
+  "wall:kind": "hedge"
+ },
+ "638773180": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#a5a3aa",
+  "facade:trim": "#f0f0ec",
+  "shop:front": "none",
+  "_photo": "138499055331789"
+ },
+ "638773509": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#cfc6b4",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "138499055331789",
+  "wall": "#2f3032",
+  "wall:kind": "railing"
+ },
+ "638773510": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e2dccb",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "2041609942669185",
+  "wall": "#d2b988",
+  "wall:kind": "wall"
+ },
+ "3962883637": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#ecebe4",
+  "facade:trim": "#6a5a4a",
+  "shop:front": "none",
+  "_photo": "154391280342704",
+  "wall": "#3f6a58",
+  "wall:kind": "railing",
+  "_at": [
+   -2212.5,
+   534.6
+  ]
+ },
+ "638773276": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#8d8e90",
+  "facade:trim": "#5a4038",
+  "shop:front": "none",
+  "_photo": "1257606704761733",
+  "wall": "#b9babb",
+  "wall:kind": "wall"
+ },
+ "693740409": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b5524a",
+  "facade:trim": "#dcdad6",
+  "shop:front": "none",
+  "_photo": "491159936053333",
+  "wall": "#b5483c",
+  "wall:kind": "wall"
+ },
+ "693740415": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#e4e2dc",
+  "facade:trim": "#4a3a34",
+  "shop:front": "none",
+  "_photo": "998596674369497",
+  "wall": "#b9bcb8",
+  "wall:kind": "wall"
+ },
+ "693740416": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8cfc4",
+  "facade:trim": "#4a3a34",
+  "shop:front": "none",
+  "_photo": "501602834650573",
+  "wall": "#c47a60",
+  "wall:kind": "wall"
+ },
+ "693740417": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b98a60",
+  "facade:trim": "#8a5a44",
+  "shop:front": "none",
+  "_photo": "1573769312983892",
+  "wall": "#c49a70",
+  "wall:kind": "wall"
+ },
+ "693740419": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d9d9cc",
+  "facade:trim": "#6a5a50",
+  "shop:front": "none",
+  "_photo": "461305702394585",
+  "wall": "#8a8c8a",
+  "wall:kind": "railing"
+ },
+ "693740426": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cfcdc6",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "477124790579763",
+  "wall": "#cfcdc6",
+  "wall:kind": "wall"
+ },
+ "693740427": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8a5a44",
+  "facade:trim": "#7a4a3c",
+  "shop:front": "none",
+  "_photo": "478585500470137",
+  "wall": "#5a6a44",
+  "wall:kind": "hedge"
+ },
+ "693740428": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8a5a48",
+  "facade:trim": "#6a463a",
+  "shop:front": "none",
+  "_photo": "658476911873735",
+  "wall": "#8a6a58",
+  "wall:kind": "wall"
+ },
+ "693740430": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8f5a3c",
+  "facade:trim": "#a89a88",
+  "shop:front": "none",
+  "_photo": "495487178650888",
+  "wall": "#7f4e34",
+  "wall:kind": "wall"
+ },
+ "691235481": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dcdad6",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "822509675809810",
+  "wall": "#e4e2de",
+  "wall:kind": "railing"
+ },
+ "691235482": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cfcdc4",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "477676107192275",
+  "wall": "#c4c4c0",
+  "wall:kind": "railing"
+ },
+ "691235483": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#b9b6ae",
+  "facade:trim": "#8a8a86",
+  "shop:front": "none",
+  "_photo": "1023026391618469",
+  "wall": "#b0b0aa",
+  "wall:kind": "wall"
+ },
+ "693950849": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d2b070",
+  "facade:trim": "#b5583c",
+  "shop:front": "none",
+  "_photo": "491159936053333",
+  "wall": "#d9d2b4",
+  "wall:kind": "wall"
+ },
+ "693950853": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#b99a80",
+  "facade:trim": "#6a3a30",
+  "shop:front": "none",
+  "_photo": "504648901389244",
+  "wall": "#4a6a5a",
+  "wall:kind": "railing"
+ },
+ "693950854": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e4d9b0",
+  "facade:trim": "#a8583c",
+  "shop:front": "none",
+  "_photo": "1171897703613745",
+  "wall": "#efe2b4",
+  "wall:kind": "wall"
+ },
+ "693950855": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c9a888",
+  "facade:trim": "#b5583c",
+  "shop:front": "none",
+  "_photo": "372211901151565",
+  "wall": "#6a3a30",
+  "wall:kind": "railing"
+ },
+ "693950857": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#cfcac0",
+  "facade:trim": "#8a5040",
+  "shop:front": "none",
+  "_photo": "7109219305817179",
+  "wall": "#7a4a3e",
+  "wall:kind": "wall"
+ },
+ "693950860": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e9e6d8",
+  "facade:trim": "#b5583c",
+  "shop:front": "none",
+  "_photo": "796284151762710",
+  "wall": "#e4e4e0",
+  "wall:kind": "railing"
+ },
+ "693950865": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d5d8da",
+  "facade:trim": "#6a5a9a",
+  "shop:front": "none",
+  "_photo": "683252252862277",
+  "wall": "#d5d8da",
+  "wall:kind": "wall"
+ },
+ "693950868": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#7a4a40",
+  "facade:trim": "#5a3a34",
+  "shop:front": "none",
+  "_photo": "478585500470137",
+  "wall": "#8a4a34",
+  "wall:kind": "wall"
+ },
+ "693950871": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d2cf9c",
+  "facade:trim": "#a8783c",
+  "shop:front": "none",
+  "_photo": "484032559856070",
+  "wall": "#d2cf9c",
+  "wall:kind": "wall"
+ },
+ "693950872": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d2cf9c",
+  "facade:trim": "#b5803c",
+  "shop:front": "none",
+  "_photo": "991052231501477",
+  "wall": "#d2cf9c",
+  "wall:kind": "wall"
+ },
+ "693950874": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#b08a6a",
+  "facade:trim": "#b5583c",
+  "shop:front": "none",
+  "_photo": "1592665021106924",
+  "wall": "#b06040",
+  "wall:kind": "railing"
+ },
+ "820307952": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#a9a9a4",
+  "facade:trim": "#8a8a86",
+  "shop:front": "none",
+  "_photo": "729852284689710",
+  "wall": "#a9a9a4",
+  "wall:kind": "wall"
  }
 }
