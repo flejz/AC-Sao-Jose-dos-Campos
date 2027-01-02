@@ -119,6 +119,11 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
         if top - base > w["h"] + .5: side(one, cell(t["facade"], body, trim), base + w["h"], top, UP, HOLES.get(t["facade"]))
     rear = quiet(max(spec["walls"], key=lambda w: w["h"] * w.get("len", 8))["paint"]) if spec and max(w["h"] for w in spec["walls"]) > .5 * (top - base) else None; rear = tuple(int(rear[i:i + 2], 16) for i in (1, 3, 5)) if rear else body  # walls no photo shows: a calm shade of the front, unless only the shop under a tower was drawn
     back = ~toward; toward = toward & ~np.isin(np.arange(len(L)), [i for i, w in drawn.items() if not w.get("part")]); plain = cell("plain", rear); wall(B, ("slab", pre, 1, hide), A, C, y0, base + .02, 0, L / 4, 1, .8, n)
+    look = np.degrees(np.arctan2(n[:, 0], -n[:, 2])); bare = np.zeros(len(L), bool)
+    for v in str(t.get("facade:bare", "")).split(): bare |= np.abs((look - float(v) + 180) % 360 - 180) < 25
+    bare &= ~np.isin(np.arange(len(L)), list(drawn)); back &= ~bare; toward &= ~bare; side(bare, cell("plain", body), base, top, UP)
+    for i in np.flatnonzero(bare & (L > 4)):  # end wall without windows, its edges in the colour of the frames where that is light
+        if min(rgb(t.get("facade:trim"), (0, 0, 0))) > 190: [from_box(B, c, D[i] / np.hypot(*D[i]), .28, .07, base, top, far, "ac") for c in (A[i] + D[i] / L[i] * .28, C[i] - D[i] / L[i] * .28)]
     side(back, cell(kind if lv > 3 and kind != "panel" else "windows" if lv > 3 else "blank", rear, trim), base, top, UP)  # tall buildings have windows on every side
     open_ = toward & (L > 2.5) if shop != "none" else np.zeros(len(L), bool)
     if open_.any():

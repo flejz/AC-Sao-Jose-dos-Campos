@@ -26,14 +26,15 @@ def brand(t):
 
 def find(D):
     """What is a station: {building id: brand} for mapped roofs, and [(yard, brand)] where no roof is mapped."""
-    roofs = {i: detail.polygon(p) for i, kind, t, p in D if kind == "way" and len(p) > 3 and "building" in t and (t["building"] == "roof" or t.get("amenity") == "fuel")}; known, yards = {}, []
+    facts = survey.facts("buildings"); seen = {i for i, t in facts.items() if t.get("building") == "roof"}  # canopies that the map shows as houses
+    roofs = {i: detail.polygon(p) for i, kind, t, p in D if kind == "way" and len(p) > 3 and "building" in t and (t["building"] == "roof" or t.get("amenity") == "fuel" or str(i) in seen)}; known, yards = {}, []
     for _, kind, t, p in sorted((e for e in D if e[2].get("amenity") == "fuel"), key=lambda e: brand(e[2]) == "any"):  # a named brand wins over a nameless yard
         place = detail.polygon(p) if kind == "way" and len(p) > 3 else shapely.Point(p[0]).buffer(14); hit = [i for i, P in roofs.items() if P.intersection(place).area > .3 * min(P.area, place.area) and 40 < P.area < 1500]
         for i in hit: known.setdefault(i, brand(t))
         if not hit and kind == "way" and place.area > 250: yards.append([place, brand(t)])
     for y in yards: y[1] = next((b for _, _, t, p in D if t.get("amenity") == "fuel" and (b := brand(t)) != "any" and y[0].distance(shapely.Point(p.mean(0))) < 3), y[1])  # the brand often sits on a point inside the yard
-    for i, t in survey.facts("buildings").items():  # a brand read from a photo wins over the map
-        if int(i) in known and "brand" in t: known[int(i)] = brand(t)
+    for i, t in facts.items():  # a brand read from a photo wins over the map
+        if "brand" in t and (int(i) in known or int(i) in roofs and i in seen): known[int(i)] = brand(t)
     return known, [y for y in yards if not any(roofs[i].intersects(y[0]) for i in known)]
 
 

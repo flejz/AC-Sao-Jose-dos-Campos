@@ -7018,7 +7018,8 @@
   "facade:trim": "#efece6",
   "shop:front": "none",
   "_photo": "379980163555786"
- },
+ , "facade:bare": "41 221"},
+ "674567714": {"building": "roof", "brand": "Shell", "_photo": "369948411375429"},
  "694709837": {
   "building:levels": "13",
   "facade": "glass",
