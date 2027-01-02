@@ -72,6 +72,7 @@ def private(items):
     """Telephone numbers become plain bars: a number can belong to somebody else by now."""
     out=[]
     for i in items:
+        if i.get('k')!='text' and PHONE.search(i.get('t','')): i={**i,'t':PHONE.sub('',i['t']).strip(' -/()0123456789\n')}  # lettering on an awning or board: only the name stays
         if i.get('k')=='text' and PHONE.search(i['t']):
             t=PHONE.sub('',i['t']).strip(' -/()0123456789\n'); a=i['at']
             if len(t)>3 and not re.fullmatch(r'(?i)(tele)?(tel|fones?|whats(app)?)[.: ]*',t): out.append({**i,'t':t}); continue

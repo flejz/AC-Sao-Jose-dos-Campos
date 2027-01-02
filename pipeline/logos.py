@@ -58,13 +58,13 @@ def pro_digital():
 
 def sc_presentes():
     i, d = _new(1400, 460); s = _font("trebucbd", 72); d.arc((560, 10, 800, 200), 60, 330, fill=WHITE, width=36); d.arc((560, 60, 800, 250), 240, 510, fill=WHITE, width=36); d.text((690, 300), "PRESENTES", WHITE, _font("arialbi", 90), anchor="mm"); d.text((640, 410), "Atacado e Varejo", WHITE, s, anchor="mm")
-    d.ellipse((60, 190, 380, 300), fill=WHITE); d.text((220, 245), "SAMSUNG", (60, 40, 110, 255), _font("arialbd", 52), anchor="mm"); d.text((1190, 270), "Lenovo", WHITE, _font("arialbd", 90), anchor="mm"); d.text((1190, 380), "12 3308.1688", WHITE, _font("trebucbd", 58), anchor="mm"); return i
+    d.ellipse((60, 190, 380, 300), fill=WHITE); d.text((220, 245), "SAMSUNG", (60, 40, 110, 255), _font("arialbd", 52), anchor="mm"); d.text((1190, 270), "Lenovo", WHITE, _font("arialbd", 90), anchor="mm"); d.rectangle((1020, 368, 1360, 392), fill=WHITE); return i
 
 
 def smile():
     i, d = _new(500, 700); w = WHITE
     for a, b in ((0, 110), (40, 70), (75, 35)): d.chord((40 + a // 2, 40 + a, 460 - a // 2, 330 + a // 2), 10, 170, fill=w if a != 40 else (208, 64, 40, 255))
-    d.text((250, 430), "CENTRO ODONTOLÓGICO", w, _font("arialbd", 38), anchor="mm"); d.text((250, 485), "DO POVO", w, _font("arialbd", 42), anchor="mm"); d.text((250, 610), "3913-6383", w, _font("arial", 66), anchor="mm"); return i
+    d.text((250, 430), "CENTRO ODONTOLÓGICO", w, _font("arialbd", 38), anchor="mm"); d.text((250, 485), "DO POVO", w, _font("arialbd", 42), anchor="mm"); d.rectangle((120, 596, 380, 622), fill=w); return i
 
 
 def rei_do_real():
