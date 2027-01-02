@@ -108,6 +108,7 @@ def walls(area,*ids):
     import shapely,detail,buildings,shopfront
     O={str(i):p for i,k,t,p in detail.load(str(WORK/'data'),area)['osm']+detail.traced(WORK/'data') if 'building' in t and len(p)>3}; road=pickle.load(open(WORK/'build'/area/'scene.pkl','rb'))['road']; shapely.prepare(road)
     for k in ids:
+        if k not in O: print(k,'is no building of this map'); continue
         shopfront.survey().setdefault(k,{'walls':[]}); P=buildings.trimmed(k,{},O[k],road,Counter())
         if P is None: print(k,'left out'); continue
         r=shapely.get_coordinates(P.exterior); out=[]

@@ -5,6 +5,7 @@ python -X utf8 tools/street_roll.py TAG PIECE [S0 S1] [SIDES=LR] [DIR=both|fw|ba
 Writes WORK/drafts/roll_TAG_PIECE_N.jpg and pho_TAG_PIECE.json (building -> photo, for "_photo"). Bars below the picture: building (last 5 digits), width, set-back behind
 the picture plane; yellow = open, green = in the survey or in a draft. A house set back D metres shows about 0.8 D further along in pictures of the rear camera and 0.8 D
 earlier in those of the front one: go by the order of the plots and house numbers, not by the bar right below. DX moves all cameras along the street; SHS='SEQUENCE=S:METRES,S:METRES;...' those of one drive.
+OUT=NAME writes both files under another name: use it to try something on a street that is finished.
 """
 import sys,glob,json
 tag,part=sys.argv[1:3]; opt=sys.argv[3:]+[None]*6; S0=float(opt[0] or 0); S1=float(opt[1] or 1e9); sides=opt[2] or 'LR'; want=opt[3] or 'both'; DX=float(opt[4] or 0)
@@ -106,7 +107,7 @@ for side,sg,off,fw,tiles,B,yx,yy in plan:
             near=[i for s,i in tiles if i and a-1<=s+1.5<=c+1]
             if near: pho[b+('f' if fw else 'b')]=near[len(near)//2]['id']
         if np.asarray(R)[:H].mean()>12: out.append(R)
-f=DRAFTS/f'pho_{tag}_{part}.json'; old=json.load(open(f)) if f.exists() else {}; json.dump({**old,**pho},open(f,'w'))
+f=DRAFTS/f"pho_{os.environ.get('OUT',tag)}_{part}.json"; old=json.load(open(f)) if f.exists() else {}; json.dump({**old,**pho},open(f,'w'))
 N=6
 for k in range(0,len(out),N):
     S=Image.new('RGB',(LEN*K,(H+LAB+4)*len(out[k:k+N])))
