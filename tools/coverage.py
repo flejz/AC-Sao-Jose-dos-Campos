@@ -33,6 +33,7 @@ for c in net["chains"]:
     for i, (w, _) in enumerate(c["owner"]): q = c["xz"][:-1][c["seg"] == i]; points.append(q); street += [net["ways"][w]["road"]["name"] or "no name"] * len(q)
 roads = cKDTree(np.vstack(points)); shape = {str(i): shapely.make_valid(shapely.Polygon(q)) for i, t, q in mesh.footprints(WORK / "data", net, line) if "building" in t and i not in landmarks.WHAT}
 ids = list(shape); tree = shapely.STRtree(list(shape.values())); known = shopfront.survey().keys() | {k for k, v in survey.facts("buildings").items() if v.get("facade") or v.get("building")} | {k for f in (WORK / "drafts").glob("f*ts_*.json") if f.name.startswith(("fronts_", "facts_")) for k in json.loads(f.read_text(encoding="utf8"))}; streets = defaultdict(lambda: [0, 0, []])
+left = {}
 for k, g in shape.items():
     if g.geom_type != "Polygon" or g.area < 30 or k in known or np.hypot(*(np.array(g.centroid.coords[0]) - mid)) > reach: continue
     edge = shapely.get_coordinates(shapely.segmentize(g.exterior, 2)); d, n = roads.query(edge); j = d.argmin(); m = edge[j]
@@ -42,7 +43,8 @@ for k, g in shape.items():
         v = m - at[p]; r = np.hypot(*v)
         if r > 4 and v @ look[p] / r > .5 and all(ids[u] == k for u in tree.query(shapely.LineString([at[p], m - v / r * .6]), predicate="intersects")): seen = True; break
     s = streets[street[n[j]]]; s[0] += 1; s[1] += seen
-    if seen: s[2].append(m)
+    if seen: s[2].append(m); left[k] = [*map(round, g.centroid.coords[0])]
 print(f"{len(shots)} photos; not surveyed: {sum(s[0] for s in streets.values())} buildings, {sum(s[1] for s in streets.values())} of them seen")
+(WORK / f"drafts/seen_{area}_{mid[0]:.0f}_{mid[1]:.0f}.json").write_text(json.dumps(left))  # building number: place; cut to pieces for tools/facades.py AREA list
 for name, (n, seen, where) in sorted(streets.items(), key=lambda e: -e[1][1])[:25]:
     if seen: x, z = np.median(where, 0); print(f"{name:40s} seen {seen:3d} of {n:3d}   python tools/facades.py {area} {x:.0f},{z:.0f} 80 NAME")

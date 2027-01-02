@@ -2,6 +2,7 @@
 
 Usage: tools/facades.py AREA X,Z HALF_SIZE NAME      sheets D:/ac-sjc/photos/facades_NAME_1.jpg ... and the list NAME.json (id, size, storeys as built now)
        tools/facades.py AREA ids ID,ID,...           two photos of each wall that a street passes, beside the same wall straightened with a grid of metres: D:/ac-sjc/photos/wall_ID.jpg
+       tools/facades.py AREA list FILE.json NAME     sheets as in the first form, of the building numbers in a list (or the keys of WORK/drafts/seen_*.json from tools/coverage.py)
 Facts read from the sheets go to survey/AREA/buildings.json. The photos themselves are never part of the map.
 """
 import json, math, pickle, sys
@@ -16,8 +17,8 @@ import photos
 from photos import ROOT, WORK, fetch, near, bright, project
 import detail, surface, survey
 
-area = sys.argv[1]; only = {int(i.split(":")[0]): i.split(":")[1:] for i in sys.argv[3].split(",")} if sys.argv[2] == "ids" else None  # ID or ID:DIRECTION for one wall
-if only: q_ = np.vstack([p for i, _, _, p in detail.load(str(WORK / "data"), area)["osm"] + detail.traced(WORK / "data") if i in only]); at, R, name = q_.mean(0), float(np.abs(q_ - q_.mean(0)).max()) + 5, "ids"
+area = sys.argv[1]; only = {int(i.split(":")[0]): i.split(":")[1:] for i in sys.argv[3].split(",")} if sys.argv[2] == "ids" else {int(i): [] for i in json.load(open(sys.argv[3]))} if sys.argv[2] == "list" else None  # ID or ID:DIRECTION for one wall
+if only: q_ = np.vstack([p for i, _, _, p in detail.load(str(WORK / "data"), area)["osm"] + detail.traced(WORK / "data") if i in only]); at, R, name = q_.mean(0), float(np.abs(q_ - q_.mean(0)).max()) + 5, sys.argv[-1]
 else: at, R, name = tuple(map(float, sys.argv[2].split(","))), float(sys.argv[3]), sys.argv[4]
 net = pickle.load(open(WORK / f"build/{area}/heights.pkl", "rb")); surface.settle(net); G = surface.Ground(net); D = detail.load(str(WORK / "data"), area); D["osm"] += detail.traced(WORK / "data")
 C = np.vstack([c["xz"] for c in net["chains"]]); T = np.vstack([np.gradient(c["xz"], axis=0) for c in net["chains"]]); T /= np.maximum(np.hypot(*T.T), 1e-9)[:, None]; street = cKDTree(C)
@@ -59,7 +60,7 @@ def straight(m, i, A, E, y0, L, H=11.0, k=60):
     return S
 
 
-if only:
+if sys.argv[2] == "ids":
     for b in only:
         rows = []
         for (_, L, to), c in sorted(((k, c) for k, c in walls.items() if k[0] == b and (not only[b] or abs((int(only[b][0]) - k[2] + 180) % 360 - 180) < 4)), key=lambda t: -max(v[0] for v in t[1]))[:2]:
