@@ -6,7 +6,7 @@ Usage: tools/photos.py pick AREA X,Z[;X,Z...]     nearest good forward-facing ph
        tools/photos.py along AREA "STREET@.2,.5" ...  numbers of photos looking along the named streets, for render.sh
 Photos are CC BY-SA 4.0 from Mapillary: facts are read from them, they are never put in the map. The token is read from a file and only sent to Mapillary.
 """
-import hashlib, io, json, math, os, pickle, sys, urllib.parse, urllib.request
+import hashlib, io, json, math, os, pickle, sys, urllib.parse, urllib.request, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -59,12 +59,17 @@ def near(x, z, r):
 
 
 # upward slope of the camera, judged from the horizon in the photos; the tilt Mapillary computes jumps between 2 and 30 degrees for one and the same car camera
-TILT = {"yaf1": .567, "and_eng": .165}  # slope of the view. yaf1: the far end of a level street stands at .915 of the height; .36 was right only for the wrong lens and put walls 3 m too low and aslant
+TILT = {"yaf1": .36, "and_eng": .165}  # slope of the view
+HIGH = {"yaf1": ("2021-07-15", .53)}  # that day the camera looked higher: level streets end at .89 of the height, on all other days at .78 (533 drives measured). One tilt for both puts walls 3 m too high or too low and aslant
+
+
+def tilt(i):
+    who = (i.get("creator") or {}).get("username"); day, up = HIGH.get(who, ("", 0)); return up if day and time.strftime("%Y-%m-%d", time.gmtime(i["captured_at"] / 1000)) == day else TILT.get(who, 0)
 
 
 def project(i, P):
     """Where world points (x, y, z) are in a photo, 0 to 1 from the top left corner, and how far ahead. "p" and "y" are the place of the camera, "up" its slope if measured. Most photos here come from a fisheye lens: as an ordinary one its walls land 5 to 25 % off towards the sides."""
-    a = math.radians(i["computed_compass_angle"]); up = i.get("up", TILT.get((i.get("creator") or {}).get("username"), 0)); f = np.array([math.sin(a), up, -math.cos(a)]); f /= np.linalg.norm(f); s = np.cross(f, [0, 1.0, 0]); s /= np.linalg.norm(s); u = np.cross(s, f)
+    a = math.radians(i["computed_compass_angle"]); up = i.get("up", tilt(i)); f = np.array([math.sin(a), up, -math.cos(a)]); f /= np.linalg.norm(f); s = np.cross(f, [0, 1.0, 0]); s /= np.linalg.norm(s); u = np.cross(s, f)
     v = P - np.array([i["p"][0], i["y"], i["p"][1]]); z = v @ f; x, y = v @ s, -(v @ u); R = np.hypot(x, y); F, k1, k2 = (list(i.get("camera_parameters") or []) + [.8, 0, 0])[:3]
     if i.get("camera_type") == "fisheye": t = np.minimum(np.arctan2(R, z), 1.5); g = F * t * (1 + k1 * t ** 2 + k2 * t ** 4) / np.maximum(R, 1e-9)
     else: n = np.maximum(z, .1); t = np.minimum((R / n) ** 2, 2.2); g = F * (1 + k1 * t + k2 * t * t) / n
@@ -79,7 +84,7 @@ def horizon(i):
 def view(i):
     f = (i.get("camera_parameters") or [.8])[0]; w, h = i["width"], i["height"]
     return {"photo": i["id"], "x": round(i["x"], 1), "z": round(i["z"], 1), "heading": round(i["computed_compass_angle"], 1), "pitch": round((horizon(i) - .5) * h / w / f, 3), "fov": round(math.degrees(2 * math.atan(h / 2 / (f * max(w, h)))), 1),
-            "aspect": round(w / h, 3), "date": __import__("time").strftime("%Y-%m", __import__("time").gmtime(i["captured_at"] / 1000)), "by": (i.get("creator") or {}).get("username")}
+            "aspect": round(w / h, 3), "date": time.strftime("%Y-%m", time.gmtime(i["captured_at"] / 1000)), "by": (i.get("creator") or {}).get("username")}
 
 
 def fetch(i):
@@ -89,7 +94,7 @@ def fetch(i):
 
 
 if __name__ == "__main__":
-    dash = {"computed_compass_angle": 40, "creator": {"username": "yaf1"}, "camera_type": "fisheye", "camera_parameters": [.46, -.05, 0], "width": 3840, "height": 2160}; assert abs(horizon(dash) - .915) < .02, "TILT does not fit the lens: see where a level street ends in a photo"
+    for day, low in ((1626350400, .89), (1626782400, .78)): dash = {"captured_at": day * 1000, "computed_compass_angle": 40, "creator": {"username": "yaf1"}, "camera_type": "fisheye", "camera_parameters": [.46, -.05, 0], "width": 3840, "height": 2160}; assert abs(horizon(dash) - low) < .015, "TILT does not fit the lens: see where a level street ends in a photo"
     do, area, *rest = sys.argv[1:]; book = ROOT / "survey" / area / "views.json"; views = json.loads(book.read_text()) if book.exists() else []
     if do == "pick":
         for p in rest[0].split(";"):
