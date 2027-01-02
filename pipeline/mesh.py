@@ -314,9 +314,9 @@ def ground_mesh(net, G, road, walk, turns, m, box, built, special):
     y[low] = deck[low] - 0.6
     a, b, c = (np.c_[P, y][T[:, k]] for k in range(3)); f = np.cross(b - a, c - a); dug = near_cut[T].any(1)
     steep = np.hypot(*f[:, :2].T) / np.maximum(np.abs(f[:, 2]), 1e-9); kind[(kind > 0) & (kind != 3) & dug & (steep > .3)] = 2  # no paving on a bank
-    wall = dug & (steep > 1.4) & (np.ptp(y[T], axis=1) > 1)  # too steep for grass: a concrete wall holds the land beside a cut
+    wall = dug & (steep > 2.2) & (np.ptp(y[T], axis=1) > 1)  # too steep for grass: a concrete wall holds the land beside a cut
     near_ = D.neighbors
-    for _ in range(3): wall |= dug & (steep > .9) & ((wall[near_] & (near_ >= 0)).sum(1) > 1)  # no teeth of grass in it
+    for _ in range(3): wall |= dug & (steep > 1.6) & ((wall[near_] & (near_ >= 0)).sum(1) > 1)  # no teeth of grass in it
     floor = under(mid, tunnels, 0.3)
     kind[(kind > 0) & (floor < np.inf) & (y[T].mean(1) - np.where(floor < np.inf, floor, 0) < COVER)] = 3
     kind[wall & (kind != 3)] = 11

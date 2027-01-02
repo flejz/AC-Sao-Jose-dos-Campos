@@ -112,6 +112,6 @@ class Ground:
         w[np.arange(len(P)), np.where(deep[:, 0] & np.isfinite(level[:, 0]), np.abs(y - level).argmin(1), 0)] += 1e-9
         road = (w * y).sum(1) / w.sum(1)
         far = np.clip((near - 4) / 36, 0, 1)
-        bank = np.clip((near - 1) / 10, 0, 1); low = np.clip(np.take_along_axis(cut, gap.argmin(1)[:, None], 1)[:, 0] / 3, 0, 1); far = far * (1 - low) + bank * low  # out of a cut the land climbs at once
+        bank = np.clip((near - .8) / 7, 0, 1); low = np.clip(np.take_along_axis(cut, gap.argmin(1)[:, None], 1)[:, 0] / 3, 0, 1); far = far * (1 - low) + bank * low  # out of a cut the land climbs at once, about as steep as the earth slopes on photos of Avenida Florestan Fernandes
         far = far * far * (3 - 2 * far)
         return road * (1 - far) + self.terrain(P[:, 0], P[:, 1]) * far, near, deep[:, 0]
