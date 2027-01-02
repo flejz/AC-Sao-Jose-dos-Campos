@@ -408,12 +408,12 @@ def bridges(net, G, road, deck, m):
                 sl = slice(lo, hi + 1)
                 strip(m, ("concrete", "VIS", 1, 0), at(w + .3, 5.3)[sl], at(-w - .3, 5.3)[sl], s[sl])
             continue
-        look = next((looks[n] for n in {net["ways"][c["owner"][j][0]]["road"]["name"] for j in c["seg"][a:b]} if n in looks), {}); in_, deep = (1.3, 2.1) if look else (-.35, 1.1)  # a painted girder stands back under the slab
-        strip(m, ("concrete", "VIS", 1, 0), at(w - in_, -deep), at(in_ - w, -deep), s)
+        look = next((looks[n] for n in {net["ways"][c["owner"][j][0]]["road"]["name"] for j in c["seg"][a:b]} if n in looks), {}); red, stone = look.get("girder"), look.get("stone", "concrete"); in_, deep = (1.3, 2.1) if red else (-.35, 1.1)  # a painted girder stands back under the slab
+        strip(m, (stone, "VIS", 1, 0), at(w - in_, -deep), at(in_ - w, -deep), s)
         others = shapely.union_all([o for r, o in enumerate(outlines) if r != q and runs[r][0] is not c] or [Polygon()])
         for sg in (-1, 1):
-            edge_ = -.45 if look else -1.1; strip(m, ("concrete", "VIS", 1, 0), *((at(sg * (w + .35), edge_), at(sg * (w + .35), 0))[::sg]), s)
-            if look: strip(m, ("brickwork", "VIS", 1, 0), *((at(sg * (w - in_), -deep), at(sg * (w - in_), edge_))[::sg]), s); strip(m, ("concrete", "VIS", 1, 0), *((at(sg * (w - in_), edge_), at(sg * (w + .35), edge_))[::sg]), s)
+            edge_ = -.45 if red else -1.1; strip(m, (stone, "VIS", 1, 0), *((at(sg * (w + .35), edge_), at(sg * (w + .35), 0))[::sg]), s)
+            if red: strip(m, ("brickwork", "VIS", 1, 0), *((at(sg * (w - in_), -deep), at(sg * (w - in_), edge_))[::sg]), s); strip(m, (stone, "VIS", 1, 0), *((at(sg * (w - in_), edge_), at(sg * (w + .35), edge_))[::sg]), s)
             line = p + R * (sg * (w - .1))[:, None]
             free = ~(shapely.contains_xy(others, *line.T) | (shapely.contains_xy(road, *line.T) & (np.abs(G(line[:, 0], line[:, 1]) - y) < 1.5)))
             ok = free[:-1] & free[1:]
@@ -425,20 +425,23 @@ def bridges(net, G, road, deck, m):
                     for h, r in ((1.15, .035), (.95, .015), (.75, .015), (.55, .015)): street.pipe(K, ("railing", "VIS", 1, 350), line3(h), r, 4)
                     for t in g: o = np.array([np.interp(t, s[sl], E[:, k]) for k in range(3)]); buildings.from_box(K, o[[0, 2]], R[min(np.searchsorted(s, t), len(R) - 1)], .035, .035, o[1] + .2, o[1] + 1.17, 350, "railing")
                     K.flush()
-                strip(m, ("concrete", "1WALL", 1, 0), *((A, B)[::-sg]), s[sl]); strip(m, ("concrete", "VIS", 1, 0), *((B, C)[::-sg]), s[sl]); strip(m, ("railing" if look.get("rail") == "painted" else "concrete", "VIS", 1, 0), *((C, D)[::-sg]), s[sl])
+                strip(m, (stone, "1WALL", 1, 0), *((A, B)[::-sg]), s[sl]); strip(m, (stone, "VIS", 1, 0), *((B, C)[::-sg]), s[sl]); strip(m, ("railing" if look.get("rail") == "painted" else stone, "VIS", 1, 0), *((C, D)[::-sg]), s[sl])
             for o in look.get("boards", []):  # the name of the viaduct on its girder, over the road below
                 i = int(np.argmin(np.hypot(*(p - [o["x"], o["z"]]).T))); n = R[i] * sg; t = np.radians(o["heading"])
                 if n @ (np.sin(t), -np.cos(t)) > -.3 or np.hypot(*(p[i] - [o["x"], o["z"]])) > 6: continue
                 u = roadside.board_place(o["lines"]); K = buildings.Batch(m); street.face(K, ("boards", "VIS", 1, 400), p[i] + n * (w[i] - in_ + .06), y[i] - 1.95, y[i] - .55, np.array([n[1], -n[0]]), 1.4, -n, u, 0, False); K.flush()
         for e, last in ((0, a == 0), (-1, b == len(c["xz"]) - 1)):
-            if last and ends[c["nodes"][e]] == 1: box(m, ("concrete", "1WALL", 1, 0), p[e], tangent(p)[e], .2, w[e] + .35, y[e] - 1.1, y[e] + .9); shut += 1  # the map stops on this bridge: a wall, or a car drives off into the air
+            if last and ends[c["nodes"][e]] == 1: box(m, (stone, "1WALL", 1, 0), p[e], tangent(p)[e], .2, w[e] + .35, y[e] - 1.1, y[e] + .9); shut += 1  # the map stops on this bridge: a wall, or a car drives off into the air
         for t in np.arange(12, s[-1] - 8, 24):  # columns, where they do not stand on a road
             i = int(np.searchsorted(s, t))
             g = float(G(p[i, 0], p[i, 1])[0])
             foot = shapely.Point(p[i]).buffer(1.2)
             crossed = any(o.intersects(foot) for r, o in enumerate(outlines) if runs[r][0] is not c)  # a tunnel or lower bridge
             if y[i] - g > 3 and not crossed and not road.intersects(foot):
-                box(m, ("concrete", "1WALL", 1, 0), p[i], tangent(p)[i], 0.7, min(w[i] * .6, 3), g - 1, y[i] - 1.1)
+                flare = look.get("piers") == "flared" and y[i] - g > 4.5; neck = y[i] - (3.4 if flare else 1.1); half = min(w[i] * .6, 3) * (.6 if flare else 1); box(m, (stone, "1WALL", 1, 0), p[i], tangent(p)[i], 0.9 if flare else .7, half, g - 1, neck)
+                if flare:  # a head that spreads to both edges of the deck
+                    d = tangent(p)[i]; C = lambda e, o, h: np.array([[p[i, 0] + d[0] * e - d[1] * o, h, p[i, 1] + d[1] * e + d[0] * o]]); t_ = [np.array([v]) for v in ((0, 0), (1, 0), (1, .6), (0, .6))]; top_ = y[i] - 1.1; W = w[i] - .3
+                    for g_ in (1, -1): m.quads((stone, "VIS", 1, 0), C(.9 * g_, -half * g_, neck), C(.9 * g_, half * g_, neck), C(.9 * g_, W * g_, top_), C(.9 * g_, -W * g_, top_), t_, np.array([[d[0] * g_, 0, d[1] * g_]])); m.quads((stone, "VIS", 1, 0), C(.9 * g_, half * g_, neck), C(-.9 * g_, half * g_, neck), C(-.9 * g_, W * g_, top_), C(.9 * g_, W * g_, top_), t_, np.array([[-d[1] * g_ * .6, -.8, d[0] * g_ * .6]]))
     print(f"bridges: {len(runs) - n_t}, tunnels: {n_t}, closed where the map ends: {shut}")
 
 
@@ -519,7 +522,7 @@ def arch(net, G, m):
     for A, B in zip(ring, ring[1:] + ring[:1]):
         n = (A + B)[:-1] / 2 - axis[:-1]; n /= np.linalg.norm(n, axis=1)[:, None]
         v = s[:, None] / 4; o = np.zeros_like(v)
-        m.quads(("concrete", "1WALL", 1, 9000), A[:-1], B[:-1], B[1:], A[1:], [np.c_[o, v][:-1], np.c_[o + 1, v][:-1], np.c_[o + 1, v][1:], np.c_[o, v][1:]], n)
+        m.quads(("pole", "1WALL", 1, 9000), A[:-1], B[:-1], B[1:], A[1:], [np.c_[o, v][:-1], np.c_[o + 1, v][:-1], np.c_[o + 1, v][1:], np.c_[o, v][1:]], n)
     stays = []
     for p, y, w in decks:
         l, R = length(p), right(tangent(p)); k0 = int(np.argmin(np.hypot(*(p - mid).T)))
@@ -542,7 +545,7 @@ def arch(net, G, m):
         z = (B - A) / np.linalg.norm(B - A); f = np.cross(z, [0, 1.0, 0]); f /= np.linalg.norm(f); c = [.09 * (f * np.cos(b) + np.cross(z, f) * np.sin(b)) for b in np.arange(4) * np.pi / 2]
         for i in range(4):
             uv = np.array([[0, 0], [.1, 0], [.1, 1], [0, 1]], float)
-            m.quads(("white", "VIS", 1, 4000), *(q_[None] for q_ in (A + c[i], A + c[i - 1], B + c[i - 1], B + c[i])), [x[None] for x in uv], ((c[i] + c[i - 1]) / np.linalg.norm(c[i] + c[i - 1]))[None])
+            m.quads(("clay", "VIS", 1, 4000), *(q_[None] for q_ in (A + c[i], A + c[i - 1], B + c[i - 1], B + c[i])), [x[None] for x in uv], ((c[i] + c[i - 1]) / np.linalg.norm(c[i] + c[i - 1]))[None])
     print(f"arch: {len(decks)} decks, {len(stays)} stays, lowest stay over a lane {low:.1f} m")
     return low
 

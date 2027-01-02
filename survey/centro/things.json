@@ -1,7 +1,8 @@
 {
  "bridges": [
-  {"name": "Viaduto Raquel Marcondes", "rail": "bars", "boards": [{"x": -439, "z": -1373, "heading": 65, "lines": ["Viaduto", "Raquel Marcondes", "Zona Central"]}], "_photo": "942359593148174"},
-  {"name": "Viaduto Marcilio Fiori", "rail": "painted", "_photo": "964904484156687"}
+  {"name": "Viaduto Raquel Marcondes", "girder": true, "rail": "bars", "boards": [{"x": -439, "z": -1373, "heading": 65, "lines": ["Viaduto", "Raquel Marcondes", "Zona Central"]}], "_photo": "942359593148174"},
+  {"name": "Viaduto Marcilio Fiori", "girder": true, "rail": "painted", "_photo": "964904484156687"},
+  {"name": "Arco da Inovação", "stone": "pole", "piers": "flared", "_photo": "642322290389325"}
  ],
  "gone": [
   {"id": 661300891, "_note": "car park in the photos of 2022"},
