@@ -67467,5 +67467,45 @@
   "facade:trim": "#b5623c",
   "shop:front": "none",
   "_photo": "491330572345057"
+ },
+ "297125461": {
+  "building:levels": "20",
+  "facade": "windows",
+  "building:colour": "#e4d3b2",
+  "facade:trim": "#5a5852",
+  "shop:front": "none",
+  "_photo": "2163361747149743"
+ },
+ "658818467": {
+  "building:levels": "23",
+  "facade": "windows",
+  "building:colour": "#ecebe8",
+  "facade:trim": "#6a4a40",
+  "shop:front": "none",
+  "_photo": "1548078822244751"
+ },
+ "487981078": {
+  "building:levels": "20",
+  "facade": "windows",
+  "building:colour": "#bcb8b3",
+  "facade:trim": "#8a8886",
+  "shop:front": "none",
+  "_photo": "1529860165046720"
+ },
+ "307256411": {
+  "building:levels": "13",
+  "facade": "windows",
+  "building:colour": "#e4e4e6",
+  "facade:trim": "#34466e",
+  "shop:front": "none",
+  "_photo": "1067323570497541"
+ },
+ "659590446": {
+  "building:levels": "10",
+  "facade": "windows",
+  "building:colour": "#e6e6e2",
+  "facade:trim": "#c07048",
+  "shop:front": "none",
+  "_photo": "160794966326445"
  }
 }
