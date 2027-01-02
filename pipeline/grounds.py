@@ -2,7 +2,7 @@
 import numpy as np
 import shapely
 
-import detail, places
+import detail, places, survey
 from facades import FENCES
 
 E = 1 / 4096
@@ -150,6 +150,34 @@ def water_tower(k, P, high):
     c = np.array(P.centroid.coords[0]); r = np.sqrt(P.area / np.pi); y = float(k.G(*c[None].T)[0]); k.tube(c, r * .62, y - .5, y + high * .68, "stone", sides=20); k.cone(c, r * .62, r, y + high * .68, y + high * .76, "stone", 20); k.tube(c, r, y + high * .76, y + high, "ivory", sides=20); k.cone(c, r, .1, y + high, y + high + r * .22, "grey", 20)
 
 
+def seen(k, inside):
+    """Walls, round roofs and water tanks placed by hand from photos (survey/AREA/things.json). Returns the lines that are closed."""
+    lines = []
+    for o in survey.things("walls"):
+        l = shapely.LineString(o["line"])
+        if not inside(l.centroid.coords[0]): continue
+        lines.append(l); high, low, c = o["high"], o.get("low", 0), o.get("colour", "grey"); q = shapely.get_coordinates(l.segmentize(3)); a, b = q[:-1], q[1:]; L = np.hypot(*(b - a).T); d = (b - a) / L[:, None]; m = (a + b) / 2; g = np.minimum(k.G(*a.T), k.G(*b.T)); half = np.c_[L / 2, np.full(len(L), .09)]
+        if low: places.boxes(k, m, d, half, g - .4, g + low, o.get("foot", "stone"), solid=True, lod=500)
+        if o["kind"] == "solid": places.boxes(k, m, d, np.c_[L / 2, np.full(len(L), .05)], g - .4, g + high, c, solid=True, lod=700); places.boxes(k, a, d, (.06, .09), g - .4, g + high + .05, "grey", lod=200)
+        elif o["kind"] == "bars":
+            P = np.array([shapely.get_coordinates(l.interpolate(s))[0] for s in np.arange(0, l.length, .16)]); e = np.array([d[np.argmin(np.hypot(*(m - p).T))] for p in P]); y = k.G(*P.T); places.boxes(k, P, e, (.025, .02), y + low, y + high, c, lod=140); [places.boxes(k, m, d, np.c_[L / 2, np.full(len(L), .025)], g + h, g + h + .06, c, solid=h < 1, lod=300) for h in (low + .15, high - .2)]
+        else: fence(k.B, k.G, [("mesh", 0, high, l)])
+    for o in survey.things("vaults"):
+        x0, z0, x1, z1 = o["box"]
+        if not inside(((x0 + x1) / 2, (z0 + z1) / 2)): continue
+        x = (x0 + x1) / 2; r = (x1 - x0) / 2; y = float(np.min(k.G(np.array([x0, x1]), np.array([z0, z1])))); a = np.linspace(0, np.pi, 13); px, py = x + np.cos(a) * r, y + o["eaves"] + np.sin(a) * (o["crown"] - o["eaves"]); uv = np.array([k.colour(o["colour"])])
+        for i in range(12):  # the axis runs north and south
+            n = np.array([[np.cos(a[i] + .13), np.sin(a[i] + .13), 0]]); p = lambda j, z: np.array([[px[j], py[j], z]])
+            k.B.add(("marks", "VIS", 1, 900), p(i, z1), p(i, z0), p(i + 1, z0), p(i + 1, z1), [uv] * 4, n); k.B.add(("marks", "VIS", 1, 900), p(i, z0), p(i, z1), p(i + 1, z1), p(i + 1, z0), [uv] * 4, -n)
+        if o.get("posts"): [k.tube((u, w), .16, y - .3, y + o["eaves"], "grey", sides=10) for u in (x0 + .2, x1 - .2) for w in np.linspace(z0 + .3, z1 - .3, 4)]
+    for o in survey.things("tanks"):
+        c = np.array([o["x"], o["z"]], float)
+        if not inside(c): continue
+        y = float(k.G(*c[None].T)[0]); k.tube(c, o["r"], y - .5, y + o["high"], "white", sides=24); k.tube(c, o["r"] + .05, y + o["high"] + .9, y + o["high"] + .98, "grey", sides=24)
+        if o.get("sign"): n = np.array(o["face"], float); n /= np.hypot(*n); k.sign(o["sign"], c + n * (o["r"] + .06), None, n, y + o["high"] * .5, .9, 7, upright=True)
+    return lines
+
+
 def build(k, D, road, info, box=None):
     """k: landmarks.Kit, D: detail.load(...)["osm"], info: buildings as landmarks.build gets them."""
     from props import scatter
@@ -164,7 +192,7 @@ def build(k, D, road, info, box=None):
         for e in D_:
             if what in e[2].get("name", ""): picket(k, np.mean(e[3], 0), half, turn)
     for garden in [e for e in D_ if e[2].get("name") == "Jardim Japonês"]:
-        lake = min((detail.polygon(p) for _, w, t, p in D_ if w == "way" and t.get("natural") == "water" and len(p) > 3), key=lambda P: P.distance(shapely.Point(garden[3][0])), default=None)
+        lake = min((detail.polygon(p) for _, w, t, p in D_ if w == "way" and t.get("water") == "lake" and len(p) > 3), key=lambda P: P.distance(shapely.Point(garden[3][0])), default=None)
         if lake is not None: rail(k, lake.buffer(2.2).exterior)
     play = lambda t: t.get("leisure") == "playground"; put("swings", SWINGS, play)
     for e in D_:
@@ -177,7 +205,7 @@ def build(k, D, road, info, box=None):
         if t.get("tower:type") == "communication" and "building" not in t: mast(k, np.mean(p, 0)); count["masts"] = count.get("masts", 0) + 1
         elif t.get("leisure") == "bandstand" and "building" not in t and len(p) > 3: bandstand(k, detail.polygon(p)); count["bandstands"] = count.get("bandstands", 0) + 1
         elif t.get("man_made") == "water_tower" and "building" not in t and len(p) > 3: water_tower(k, detail.polygon(p), float(t.get("height", 18))); count["water towers"] = count.get("water towers", 0) + 1
-    print(f"mapped grounds: {metres / 1000:.1f} km of walls and fences; " + ", ".join(f"{n} {a}" for a, n in count.items())); return [l for *_, l in lines]
+    print(f"mapped grounds: {metres / 1000:.1f} km of walls and fences; " + ", ".join(f"{n} {a}" for a, n in count.items())); return [l for *_, l in lines] + seen(k, inside)
 
 
 if __name__ == "__main__":

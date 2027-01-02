@@ -14982,7 +14982,7 @@
   "_photo": "123355243592696"
  },
  "622544626": {
-  "building:levels": "4",
+  "building:levels": "10",
   "facade": "bands",
   "building:colour": "#dcbf9a",
   "facade:trim": "#3a3a3a",
@@ -52540,17 +52540,14 @@
   "sign:colour": "#c8b488"
  },
  "689140328": {
-  "building:levels": "4",
-  "facade": "windows",
-  "building:colour": "#e8b038",
-  "facade:trim": "#ecebe8",
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#4d5058",
+  "facade:trim": "#b4b8b8",
   "shop:front": "none",
   "_photo": "482139853376392",
   "wall": "#4a4a54",
-  "wall:kind": "wall",
-  "sign": "OBJETIVO",
-  "sign:back": "#e8b038",
-  "sign:colour": "#3a5ab0"
+  "wall:kind": "wall"
  },
  "763481697": {
   "building:levels": "8",
@@ -74723,5 +74720,307 @@
   "facade:trim": "#8a8880",
   "shop:front": "none",
   "_photo": "711973983576335"
+ },
+ "674567743": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#c9c6bd",
+  "facade:trim": "#6e5646",
+  "shop:front": "none",
+  "_photo": "1306242793187801"
+ },
+ "674567742": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#c8cbce",
+  "facade:trim": "#8b9096",
+  "shop:front": "none",
+  "_photo": "444963150651428"
+ },
+ "674567739": {
+  "building:levels": "2",
+  "facade": "blank",
+  "building:colour": "#eee6cf",
+  "facade:trim": "#6a675f",
+  "shop:front": "none",
+  "_photo": "672589200556844"
+ },
+ "674567740": {
+  "building:levels": "2",
+  "facade": "bands",
+  "building:colour": "#a8603f",
+  "facade:trim": "#e4e2dc",
+  "shop:front": "none",
+  "_photo": "669538600857808"
+ },
+ "689140324": {
+  "building:levels": "3",
+  "facade": "bands",
+  "building:colour": "#e2a53a",
+  "facade:trim": "#eef0ef",
+  "shop:front": "none",
+  "_photo": "544957447064638"
+ },
+ "689140326": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#8c8e90",
+  "facade:trim": "#c8cac8",
+  "shop:front": "none",
+  "_photo": "839848677416265"
+ },
+ "304633502": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e8b62e",
+  "facade:trim": "#a8503c",
+  "shop:front": "none",
+  "_photo": "330156641877776",
+  "_at": [
+   -2647.0,
+   1314.9
+  ]
+ },
+ "3877629595": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#4c4e52",
+  "shop:front": "none",
+  "_photo": "5048393618557460",
+  "_at": [
+   -1979.1,
+   -394.4
+  ]
+ },
+ "2733756732": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#ece6d0",
+  "shop:front": "none",
+  "wall": "#c07a48",
+  "wall:kind": "wall",
+  "_photo": "1669629530038656",
+  "_note": "gatehouse of a condominium; hedge in front of the brick wall",
+  "_at": [
+   -2284.9,
+   -421.6
+  ]
+ },
+ "2831884885": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e9e2cc",
+  "shop:front": "none",
+  "wall": "#eeeeea",
+  "wall:kind": "railing",
+  "_photo": "1041556910040577",
+  "_at": [
+   -2018.7,
+   797.3
+  ]
+ },
+ "2733436899": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e6dcc0",
+  "shop:front": "none",
+  "wall": "#b8b8b0",
+  "wall:kind": "wall",
+  "_photo": "509188586772556",
+  "_at": [
+   -749.1,
+   819.4
+  ]
+ },
+ "4184374735": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#e6dcc0",
+  "shop:front": "none",
+  "wall": "#b8b8b0",
+  "wall:kind": "wall",
+  "_photo": "235859651670459",
+  "_at": [
+   -742.8,
+   804.1
+  ]
+ },
+ "661311023": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#55524e",
+  "shop:front": "none",
+  "wall": "#3e3c3a",
+  "wall:kind": "wall",
+  "_photo": "943671732961572",
+  "_note": "only its high dark wall with an orange door is seen; the storeys are a guess"
+ },
+ "661311095": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e8e6de",
+  "shop:front": "none",
+  "_photo": "5142549595788421",
+  "_note": "mostly hidden by trees: a small white gable of one storey"
+ },
+ "659590483": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#a8a49a",
+  "shop:front": "none",
+  "wall": "#a9afb3",
+  "wall:kind": "wall",
+  "_photo": "1675409552833010",
+  "_note": "being rebuilt in 2022 behind a hoarding of metal sheets"
+ },
+ "661273455": {
+  "building:levels": "2",
+  "facade": "bands",
+  "building:colour": "#cfc6b0",
+  "shop:front": "none",
+  "wall": "#2f86c0",
+  "wall:kind": "railing",
+  "_photo": "1276235767327796",
+  "_note": "factory-like block with silos; seen from the corner behind trees"
+ },
+ "691328753": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d8d4ca",
+  "shop:front": "none",
+  "wall": "#4a3a34",
+  "wall:kind": "railing",
+  "_photo": "738174787149046",
+  "_note": "long low building; grey guard house with a thick roof at the gate"
+ },
+ "662530876": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#8c8e90",
+  "shop:front": "open",
+  "sign": "DR-2 CENTRO AUTOMOTIVO",
+  "sign:back": "#9a9c9e",
+  "sign:colour": "#eef0f0",
+  "_photo": "668878138806400"
+ },
+ "675573318": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#ece8dc",
+  "shop:front": "none",
+  "wall": "#dedcd4",
+  "wall:kind": "wall",
+  "_photo": "746165022717706",
+  "_note": "which of the small houses it is, is not certain"
+ },
+ "330561903": {
+  "building:levels": "2",
+  "facade": "bands",
+  "building:colour": "#f0f0ee",
+  "shop:front": "shutter",
+  "sign": "REI DOS FREIOS",
+  "sign:back": "#1a1a1a",
+  "sign:colour": "#e8b824",
+  "_photo": "962637824547811",
+  "_note": "the only large building near this corner; the painted advertisement ALUGA on the side is left out"
+ },
+ "564943329": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#dcdad2",
+  "shop:front": "none",
+  "wall": "#8c9094",
+  "wall:kind": "railing",
+  "_photo": "496797924794229",
+  "_note": "row of houses with tile roofs; which one is which is not certain",
+  "_at": [
+   -806.2,
+   740.0
+  ]
+ },
+ "2985724550": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#d6d2c6",
+  "shop:front": "none",
+  "wall": "#a8a69e",
+  "wall:kind": "wall",
+  "_photo": "496797924794229",
+  "_note": "row of houses with tile roofs; which one is which is not certain",
+  "_at": [
+   -800.6,
+   748.5
+  ]
+ },
+ "4289983454": {
+  "building:levels": "1",
+  "facade": "windows",
+  "building:colour": "#c8c2b4",
+  "shop:front": "none",
+  "wall": "#8e8c86",
+  "wall:kind": "wall",
+  "_photo": "1159875924458897",
+  "_at": [
+   -804.9,
+   726.0
+  ]
+ },
+ "2160752497": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#e4e2dc",
+  "shop:front": "none",
+  "_photo": "285647676500740",
+  "_note": "white wall and tin roof beside a red exhaust shop",
+  "_at": [
+   -773.9,
+   767.2
+  ]
+ },
+ "819635621": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d4d4d0",
+  "shop:front": "none",
+  "_photo": "253016003697286"
+ },
+ "819635622": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#4a4c50",
+  "shop:front": "shutter",
+  "_photo": "253016003697286",
+  "_note": "dark shed with a corrugated roof"
+ },
+ "2349002928": {
+  "building:levels": "2",
+  "facade": "windows",
+  "building:colour": "#f0f0ee",
+  "shop:front": "none",
+  "_photo": "1608257229532342",
+  "_at": [
+   -1317.1,
+   820.3
+  ]
+ },
+ "819635619": {
+  "building:levels": "1",
+  "facade": "blank",
+  "building:colour": "#d08a50",
+  "shop:front": "none",
+  "_photo": "1608257229532342",
+  "_note": "gate and orange roof"
+ },
+ "819635617": {
+  "building:levels": "1",
+  "facade": "panel",
+  "building:colour": "#3c302a",
+  "shop:front": "shutter",
+  "_photo": "1608257229532342"
+ },
+ "659711709": {
+  "building": "roof",
+  "brand": "Ipiranga",
+  "_photo": "494685795583571"
  }
 }
