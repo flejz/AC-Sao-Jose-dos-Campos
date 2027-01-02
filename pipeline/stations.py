@@ -15,6 +15,8 @@ BRANDS = {"petrobras": (r"\bbr\b|petrobras|prata|serimbura", "green", "gold", "g
           "shell": (r"shell", "gold", "red", "red", ("Shell", (250, 206, 40), (200, 34, 40))),
           "ipiranga": (r"ipiranga", "gold", "blue", "blue", ("Ipiranga", (24, 112, 200), (255, 255, 255))),
           "sete": (r"sete estrelas", "blue_deep", "white", "blue_deep", ("SETE ESTRELAS", (36, 66, 138), (255, 255, 255))),
+          "ale": (r"alesat", "blue_deep", "red", "white", ("ALE", (206, 34, 44), (255, 255, 255))),
+          "blue": (r"^$", "blue_deep", "red", "blue", ("AUTO POSTO", (36, 66, 138), (255, 255, 255))),  # repainted, the new name cannot be read
           "vale": (r"\bale\b", "red", "blue_deep", "red", ("COLINAS DO VALE", (48, 48, 50), (255, 255, 255))),
           "any": (r"", "white", "blue", "steel", ("AUTO POSTO", (238, 238, 234), (36, 66, 138)))}
 SIGNS = {f"fuel_{k}": v[4] for k, v in BRANDS.items()}
@@ -31,7 +33,7 @@ def find(D):
     for _, kind, t, p in sorted((e for e in D if e[2].get("amenity") == "fuel"), key=lambda e: brand(e[2]) == "any"):  # a named brand wins over a nameless yard
         place = detail.polygon(p) if kind == "way" and len(p) > 3 else shapely.Point(p[0]).buffer(14); hit = [i for i, P in roofs.items() if P.intersection(place).area > .3 * min(P.area, place.area) and 40 < P.area < 1500]
         for i in hit: known.setdefault(i, brand(t))
-        if not hit and kind == "way" and place.area > 250: yards.append([place, brand(t)])
+        if not hit and kind == "way" and place.area > 150: yards.append([place, brand(t)])
     for y in yards: y[1] = next((b for _, _, t, p in D if t.get("amenity") == "fuel" and (b := brand(t)) != "any" and y[0].distance(shapely.Point(p.mean(0))) < 3), y[1])  # the brand often sits on a point inside the yard
     for i, t in facts.items():  # a brand read from a photo wins over the map
         if "brand" in t and (int(i) in known or int(i) in roofs and i in seen): known[int(i)] = brand(t)
@@ -76,10 +78,13 @@ def station(k, P, name, road, solid):
 
 def build(k, D, road, info, box=None):
     known, yards = find(D); tree = [q[0] for q in info]; index = shapely.STRtree(tree); near = lambda P: [tree[i] for i in index.query(P.buffer(40)) if tree[i] is not P]; n = 0
+    for o in survey.things("canopies"):  # placed by hand: mesh.footprints takes them out of the building behind
+        P = shapely.geometry.polygon.orient(shapely.Polygon(o["outline"]), 1)
+        if box is None or shapely.box(*box).contains(P): station(k, P, o["brand"], road, near(P)); n += 1
     for P, _, _, number, _ in info:
         if number in known: station(k, P, known[number], road, near(P)); n += 1
     for Y, name in yards:
-        if box is not None and not shapely.box(*box).contains(Y): continue
+        if box is not None and not shapely.box(*box).contains(Y) or any(Y.intersects(shapely.Polygon(o["outline"])) for o in survey.things("canopies")): continue
         m, d, L, W = box_of(Y); r = np.array([-d[1], d[0]]); free = Y.difference(shapely.union_all([road.buffer(2.5), *(q.buffer(1) for q in near(Y))]))
         for a, b in ((8, 5), (6, 4), (4.5, 3)):  # half sizes, the largest that fits
             spots = [(np.hypot(i, j), m + d * i + r * j) for i in np.arange(-L / 2, L / 2, 1.5) for j in np.arange(-W / 2, W / 2, 1.5)]; fits = [(s, c) for s, c in spots if free.contains(Q := shapely.Polygon([c + d * i * a + r * j * b for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))]

@@ -32,7 +32,7 @@ net = pickle.load(open(WORK / f"build/{area}/heights.pkl", "rb")); line = np.vst
 for c in net["chains"]:
     for i, (w, _) in enumerate(c["owner"]): q = c["xz"][:-1][c["seg"] == i]; points.append(q); street += [net["ways"][w]["road"]["name"] or "no name"] * len(q)
 roads = cKDTree(np.vstack(points)); shape = {str(i): shapely.make_valid(shapely.Polygon(q)) for i, t, q in mesh.footprints(WORK / "data", net, line) if "building" in t and i not in landmarks.WHAT}
-ids = list(shape); tree = shapely.STRtree(list(shape.values())); known = shopfront.survey().keys() | {k for k, v in survey.facts("buildings").items() if v.get("facade")} | {k for f in (WORK / "drafts").glob("f*ts_*.json") if f.name.startswith(("fronts_", "facts_")) for k in json.loads(f.read_text(encoding="utf8"))}; streets = defaultdict(lambda: [0, 0, []])
+ids = list(shape); tree = shapely.STRtree(list(shape.values())); known = shopfront.survey().keys() | {k for k, v in survey.facts("buildings").items() if v.get("facade") or v.get("building")} | {k for f in (WORK / "drafts").glob("f*ts_*.json") if f.name.startswith(("fronts_", "facts_")) for k in json.loads(f.read_text(encoding="utf8"))}; streets = defaultdict(lambda: [0, 0, []])
 for k, g in shape.items():
     if g.geom_type != "Polygon" or g.area < 30 or k in known or np.hypot(*(np.array(g.centroid.coords[0]) - mid)) > reach: continue
     edge = shapely.get_coordinates(shapely.segmentize(g.exterior, 2)); d, n = roads.query(edge); j = d.argmin(); m = edge[j]

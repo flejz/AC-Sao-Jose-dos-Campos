@@ -240,7 +240,12 @@ def footprints(data, net, main_pts):
         keep = (reach.query(c)[0] < far) | (streets.query(c)[0] < 60)
         if f[:4] == "more" and exhibits: keep &= cKDTree(exhibits).query(c)[0] > 12  # an aircraft on show was traced as a house
         out += [(els[i]["id"], els[i]["tags"], q[at[i]:at[i + 1]]) for i in np.flatnonzero(keep)]
-    gone = {q["id"] for q in survey.things("gone")}; return [e for e in out if e[0] not in gone]
+    gone = {q["id"] for q in survey.things("gone")}; out = [e for e in out if e[0] not in gone]
+    for o in survey.things("canopies"):  # a canopy and the shop behind it drawn as one house: the house keeps only the shop
+        C = shapely.Polygon(o["outline"]).buffer(.3)
+        for j, (i, t, p) in enumerate(out):
+            if np.hypot(*(p.mean(0) - o["outline"][0])) < 80 and (P := detail.polygon(p)).intersects(C): out[j] = (i, t, shapely.get_coordinates(max(shapely.get_parts(P.difference(C)), key=lambda q: q.area).exterior))
+    return out
 
 
 def areas(data):
@@ -649,7 +654,7 @@ if __name__ == "__main__":
             if not (box_[0] < c[0] < box_[2] and box_[1] < c[1] < box_[3]): l.update(connector=True, stop=None)
         road, walk = (shapely.clip_by_rect(g, *box_) for g in (road, walk))
     main_pts = thin(np.vstack([l["p"][:, :2] for l in L if not l["connector"]]), 6)
-    avenue = thin(np.vstack([l["p"][:, :2] for l in L if not l["connector"] and 1.9 < l["road"]["rank"] < 4.6]), 5)
+    avenue = thin(np.vstack([l["p"][:, :2] for l in L if not l["connector"] and 1.9 < l["road"]["rank"] < 4.6] or [np.full((1, 2), 1e9)]), 5)
     if net["region"] in network.DETAILED: avenue = np.vstack([avenue, detail.shopping(str(data), net)])
     lots = [p for k, p in areas(data) if k == 5]; special = areas(data) + detail.areas(str(data), net["region"])
     known = survey.facts("buildings"); houses = [(n, survey.apply(t, known.get(str(n))), q) for n, t, q in footprints(data, net, main_pts)]; houses = [h for h in houses if "building" in h[1]]  # a survey can say that a mapped building is not one

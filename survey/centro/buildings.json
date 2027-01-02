@@ -7443,15 +7443,7 @@
   "_photo": "1324151882690944",
   "_note": "behind the white Com-Sciencia board on the car park"
  },
- "662530909": {
-  "building:levels": "1",
-  "facade": "panel",
-  "building:colour": "#4a4f58",
-  "facade:trim": "#c4303a",
-  "shop:front": "glass",
-  "_photo": "1537675034268329",
-  "_note": "shop of the ALE petrol station; was Shell in 2021"
- },
+ "662530909": {"building": "roof", "brand": "AleSat", "_photo": "1537675034268329", "_note": "was Shell in 2021"},
  "661646427": {
   "building:levels": "2",
   "facade": "glass",
@@ -67508,5 +67500,8 @@
   "facade:trim": "#c07048",
   "shop:front": "none",
   "_photo": "160794966326445"
- }
+ },
+ "217478045": {"building:levels": "2", "facade": "blank", "building:colour": "#9a7ab0", "facade:trim": "#c9a452", "shop:front": "none", "_photo": "284213067162216", "_note": "Bellatrix motel"},
+ "217478048": {"building:levels": "2", "facade": "blank", "building:colour": "#9a7ab0", "facade:trim": "#c9a452", "shop:front": "none", "_photo": "284213067162216", "_note": "Bellatrix motel"},
+ "2958536031": {"building:levels": "2", "facade": "blank", "building:colour": "#9a7ab0", "facade:trim": "#c9a452", "shop:front": "none", "sign": "Bellatrix motel", "sign:back": "#9a7ab0", "sign:colour": "#2a1838", "_photo": "284213067162216"}
 }

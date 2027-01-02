@@ -24,7 +24,7 @@ def facts(kind):
 
 
 def things(kind):
-    """Single objects placed by hand from photos: boxes (keep clear), boards (over the street), bridges (by street name: girder for a red one set back under the slab; stone for its material; piers "flared" for heads as wide as the deck; rail "bars" to see through or "painted" green; boards with the name, each with the heading of who reads it), kiosks, shelters, verges (grass along the kerb), rails, planters, monuments, flagpoles, cuts (a road dug in below the land, as x, z, depth), gone (buildings that no longer stand, by id). survey/AREA/things.json."""
+    """Single objects placed by hand from photos: boxes (keep clear), boards (over the street), bridges (by street name: girder for a red one set back under the slab; stone for its material; piers "flared" for heads as wide as the deck; rail "bars" to see through or "painted" green; boards with the name, each with the heading of who reads it), kiosks, shelters, verges (grass along the kerb), rails, planters, monuments, flagpoles, cuts (a road dug in below the land, as x, z, depth), gone (buildings that no longer stand, by id), canopies (of fuel stations the map lacks or draws as one house with the shop: outline and a brand of stations.py). survey/AREA/things.json."""
     out = [q for f in sorted(HERE.glob("*/things.json")) for q in json.loads(f.read_text(encoding="utf8")).get(kind, [])]
     assert all(q.get("_photo") or q.get("_note") for q in out), f"{kind}: say where each one comes from"; return out
 

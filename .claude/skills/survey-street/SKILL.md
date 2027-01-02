@@ -21,7 +21,7 @@ description: Use when a street, shop or block of the São José dos Campos map s
 - `building:colour`: the wall in sunlight. Photos taken against the light are darker than the wall really is.
 - `facade:trim`: window frames, slabs or stripes.
 - `facade:bare`: compass directions of end walls without windows, such as `"41 221"`; towers often have two.
-- `"building": "roof", "brand": "Shell"`: the canopy of a fuel station that the map shows as a house. Brands: `pipeline/stations.py`.
+- `"building": "roof", "brand": "Shell"`: the canopy of a fuel station that the map shows as a house. Brands: `pipeline/stations.py`. Where the map has nothing, or canopy and shop as one house: `canopies` in `things.json`.
 - `shop:front`: `glass`, `shutter`, `open`, or `none` for houses and offices without a shop.
 - `awning`: only when there is one.
 - `wall`, `wall:kind`: colour and kind (`wall`, `railing`, `hedge`) of the front wall along the footway, for houses that stand behind one. Every home without a shop gets such a wall with a gate by itself (`street.fences`); these facts make it look right. When only the wall can be seen, still give storeys from the roof behind it, and `blank`.
