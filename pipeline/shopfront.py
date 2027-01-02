@@ -349,13 +349,17 @@ def letters(text, font, x0, x1, y0, y1):
         q = shapely.get_coordinates(shapely.geometry.polygon.orient(q).exterior)[:3]; q = (q - (a, b)) / (c - a, d - b) * (x1 - x0, y1 - y0) + (x0, y0); out.append([*map(tuple, q), tuple(q[2])])
     return out
 
-def faces(spec, d, L, n):
-    """Which wall each part of the survey is about: {index of the wall: part}."""
+def faces(spec, d, L, n, number=None):
+    """Which wall each part of the survey is about: {index of the wall: part}. A build gives the number of the building and goes on without a part that has no wall; the drawing tools stop."""
     out = {}; assert spec.get("rest", "none") in REST, f"rest must be one of {REST}"
     for w in spec["walls"]:
         a = np.radians(w["to"]); look = n[:, 0] * np.sin(a) - n[:, 2] * np.cos(a); fit = np.where(look > np.cos(np.radians(40)), 1 / (.1 + abs(L - w["len"])) if "len" in w else L, 0)
         for i in out: fit[i] = 0
-        i = int(np.argmax(fit)); assert fit[i] > 0, f"no free wall looks to {w['to']}; the building has " + ", ".join(f"{np.degrees(np.arctan2(a[0], -a[2])) % 360:.0f} ({b:.1f} m)" for a, b in zip(n, L) if b > 1); out[i] = w
+        i = int(np.argmax(fit)); why = f"no free wall looks to {w['to']}; the building has " + ", ".join(f"{np.degrees(np.arctan2(a[0], -a[2])) % 360:.0f} ({b:.1f} m)" for a, b in zip(n, L) if b > 1)
+        if fit[i] <= 0:
+            if number is None: raise AssertionError(why)
+            print(f"  front of {number} left out: {why}"); continue  # a street that was widened later can cut a small wall away
+        out[i] = w
     return out
 
 

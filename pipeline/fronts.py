@@ -105,7 +105,7 @@ def front(B, m, t, P, A, C, d, L, n, base, y0, toward, rng, far, pre, hide, tool
             s = (hi - lo) / max(1, int(round((hi - lo) / per))); wall(B, (name, pre, 0 if hole else 1, hide), a, b, lo + f * s, lo + (f + 1) * s, u0 + e, u0 + part / 2 - e, v0, v1, n[r])
             if hole: recess(a, b, lo + f * s, lo + (f + 1) * s, u0, u0 + part / 2, v0, v1, n[r], name, hole, hide)
 
-    spec = shopfront.survey().get(str(number)); drawn = shopfront.faces(spec, d, L, n) if spec else {}
+    spec = shopfront.survey().get(str(number)); drawn = shopfront.faces(spec, d, L, n, number) if spec else {}
     if spec: top = base + spec.get("top", top - base); high = base + max((w["h"] for w in spec["walls"] if not w.get("part")), default=0); top = high if 0 < top - high <= .5 else top; lv = max(lv, int((top - base) / 3)); t = {k: v for k, v in t.items() if k not in ("sign", "awning")}; shop = spec.get("rest", "none"); kind = kind if top - base > 12 else "blank"; toward = toward | np.isin(np.arange(len(L)), list(drawn))
     for i, w in list(drawn.items()):
         if w.get("part") or w["h"] < 2.5 or shop not in ("none", "shutter") or L[i] < 3: continue
