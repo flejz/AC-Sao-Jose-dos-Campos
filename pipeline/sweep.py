@@ -58,3 +58,5 @@ for what, r in sorted(bad.items(), key=lambda e: -len(e[1])):
         top = r[r[:, 0] != 3]; print("SWEEP   largest at", [(round(q[1]), round(q[3]), round(q[4] * 100)) for q in top[np.argsort(-np.abs(top[:, 4]))][:1500:60]])
     if "blocked" in what: print("SWEEP   apart from turnarounds at", np.round(r[r[:, 0] != 3][:, :4], 1).tolist()[:12])
     print(f"SWEEP {what}: {len(r)} (lanes {kinds[0]}, junction paths {kinds[1]}, centre lines {kinds[2]}, turnarounds {kinds[3]}); {len(cells)} places, worst {sorted(cells.items(), key=lambda c: -c[1])[:8]}")
+fault = sorted({(what, int(round(q[1] / 10) * 10), int(round(q[3] / 10) * 10)) for what, r in bad.items() for q in r if q[0] == 0 and (what.startswith(("on ", "blocked", "nothing")) or what.startswith("road height") and abs(q[4]) > .5)})  # plain driving lanes only
+if fault: print("SWEEP FAULT, a lane has a hole, a step or something standing on it:", fault[:12])

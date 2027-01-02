@@ -50,6 +50,9 @@ def settle(net, near=1.5):
     for c in net["chains"]:
         up = c.pop("over", np.zeros(0, int))
         c["lay"][up] = 1; moved += len(up)
+        up = np.flatnonzero(c["lay"] > 0)
+        for r in np.split(up, np.flatnonzero(np.diff(up) > 1) + 1):  # the last metres of a low bridge, left over between two settled ends, would be a hole in the road
+            if len(r) and r[0] > 0 and r[-1] < len(c["lay"]) - 1 and np.hypot(*np.diff(c["xz"][r[0]:r[-1] + 2], axis=0).T).sum() < 15: c["lay"][r] = 0; moved += len(r)
     return moved
 
 

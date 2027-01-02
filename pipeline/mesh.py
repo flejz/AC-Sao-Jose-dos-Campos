@@ -384,7 +384,7 @@ def bridges(net, G, road, deck, m):
                     runs.append((c, max(a - 1, 0), min(i + 1, len(lay)), lay[a]))
                 a = i
     outlines = [LineString(c["xz"][a:b + 1]).buffer(max(width(net["ways"][c["owner"][j][0]]["road"]) for j in set(c["seg"][a:b])) / 2 - 0.4, cap_style="flat") for c, a, b, _ in runs]
-    n_t = 0
+    n_t = shut = 0; ends = Counter(n for c in net["chains"] for n in set(c["nodes"]))
     for q, (c, a, b, lay) in enumerate(runs):
         p, y = c["xz"][a:b + 1], c["y"][a:b + 1]
         w = np.array([width(net["ways"][c["owner"][j][0]]["road"]) for j in c["seg"][a:b]]); w = np.r_[w, w[-1]] / 2
@@ -414,6 +414,8 @@ def bridges(net, G, road, deck, m):
                 sl = slice(lo, hi + 1)
                 A, B, C, D = (at(sg * (w + o), h)[sl] for o, h in ((0, 0), (0, .9), (.35, .9), (.35, 0)))
                 strip(m, ("concrete", "1WALL", 1, 0), *((A, B)[::-sg]), s[sl]); strip(m, ("concrete", "VIS", 1, 0), *((B, C)[::-sg]), s[sl]); strip(m, ("concrete", "VIS", 1, 0), *((C, D)[::-sg]), s[sl])
+        for e, last in ((0, a == 0), (-1, b == len(c["xz"]) - 1)):
+            if last and ends[c["nodes"][e]] == 1: box(m, ("concrete", "1WALL", 1, 0), p[e], tangent(p)[e], .2, w[e] + .35, y[e] - 1.1, y[e] + .9); shut += 1  # the map stops on this bridge: a wall, or a car drives off into the air
         for t in np.arange(12, s[-1] - 8, 24):  # columns, where they do not stand on a road
             i = int(np.searchsorted(s, t))
             g = float(G(p[i, 0], p[i, 1])[0])
@@ -421,7 +423,7 @@ def bridges(net, G, road, deck, m):
             crossed = any(o.intersects(foot) for r, o in enumerate(outlines) if runs[r][0] is not c)  # a tunnel or lower bridge
             if y[i] - g > 3 and not crossed and not road.intersects(foot):
                 box(m, ("concrete", "1WALL", 1, 0), p[i], tangent(p)[i], 0.7, min(w[i] * .6, 3), g - 1, y[i] - 1.1)
-    print(f"bridges: {len(runs) - n_t}, tunnels: {n_t}")
+    print(f"bridges: {len(runs) - n_t}, tunnels: {n_t}, closed where the map ends: {shut}")
 
 
 def _runs(ok):
@@ -601,7 +603,7 @@ if __name__ == "__main__":
     G = Ground(net)
     xz = np.vstack([c["xz"] for c in net["chains"]])
     box_ = (*(xz.min(0) - 500), *(xz.max(0) + 500))
-    stamp = hashlib.md5(b"".join([(inspect.getsource(polygons) + inspect.getsource(corners)).encode(), (out / "heights.pkl").read_bytes(), (out / "lanes.pkl").read_bytes()])).hexdigest(); kept = out / "shapes.pkl"
+    stamp = hashlib.md5(b"".join(["".join(map(inspect.getsource, (polygons, corners, settle))).encode(), (out / "heights.pkl").read_bytes(), (out / "lanes.pkl").read_bytes()])).hexdigest(); kept = out / "shapes.pkl"
     was, shapes = pickle.load(open(kept, "rb")) if kept.exists() else (None, None)
     if was != stamp:
         shapes = polygons(net, lg["turns"], L)
