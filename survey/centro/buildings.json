@@ -41885,10 +41885,9 @@
  },
  "1454879149": {
   "building:levels": "2",
-  "facade": "glass",
-  "building:colour": "#b8c8c8",
-  "facade:trim": "#a8a8a8",
-  "shop:front": "glass",
+  "facade": "windows",
+  "building:colour": "#ecebe6",
+  "shop:front": "none",
   "_photo": "334369141809776",
   "_at": [
    -2848.2,
