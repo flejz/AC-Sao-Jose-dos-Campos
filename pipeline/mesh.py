@@ -14,7 +14,7 @@ from PIL import Image
 from scipy.spatial import Delaunay, cKDTree
 from shapely import LineString, Polygon
 
-import buildings, detail, facades, fronts, grounds, survey, heights, kn5, landmarks, network, props, roadside, skin, street
+import buildings, detail, facades, fronts, grounds, survey, heights, kn5, landmarks, network, props, pylons, roadside, skin, street
 import textures as tex
 from lanes import length, right, tangent
 from network import width
@@ -648,6 +648,7 @@ if __name__ == "__main__":
         street.car_parks(lots, G, road, feet, box_, items, landmarks.Kit(None, items, G, None, {}) if net["region"] in network.DETAILED else None)
         street.road_paint(L, walk, items, net["region"] not in network.DETAILED); zebra = detail.crossings(str(data), net["region"], net); kit = landmarks.Kit(None, items, G, None, {}) if zebra else None; street.parked(L, zebra, items, kit); props.furniture(kit, str(data), net, G, road, zebra); found = roadside.build(kit, L, str(data), net, G, road, items) if kit else {}
         divider(net, G, road, items)
+        pylons.build(detail.load(str(data), net["region"])["osm"] if net["region"] in network.DETAILED else [], G, road, box_, items)
         lamps = street.poles(L, road, items, detail.points(str(data), net["region"], "object--support--utility-pole"))
         sheets |= found; sheets["cars"] = street.car_sheet(); sheets |= fronts.sheets() | fronts.shopfront.sheets()
         sheets |= street.signs(L, net, buildings.named_places(data, info, main_pts, box_, own), road, items)

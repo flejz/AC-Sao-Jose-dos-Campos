@@ -180,7 +180,7 @@ def poles(L, road, m, real=()):
             if not ok[i]: last = None; continue
             y = q[i, 2]; lamps.append((p[i], d[i], r[i], y))
             if fast:
-                from_box(B, p[i], d[i], .07, .07, y - .3, y + 9, 450, "metal"); from_box(B, p[i] - r[i] * 1.3, d[i], .07, 1.3, y + 8.9, y + 9.02, 450, "metal"); continue
+                f = np.r_[0, np.linspace(0, np.pi / 2, 7)]; arm = p[i] - r[i] * np.r_[0, 2.4 * (1 - np.cos(f[1:]))][:, None]; pipe(B, ("metal", "VIS", 1, 450), np.c_[arm[:, 0], y + np.r_[-.3, 7.2 + 1.9 * np.sin(f[1:])], arm[:, 1]], .07, 5); from_box(B, p[i] - r[i] * 2.75, d[i], .14, .4, y + 9.02, y + 9.16, 450, "metal"); continue  # one arm that bends over the lane
             if grid:
                 from_box(B, p[i], d[i], .15, .13, y - .3, y + 10.2, 500, "pole", "1WALL"); from_box(B, p[i], d[i], .06, 1.05, y + 9.55, y + 9.7, 260, "pole")
                 if (i * 7 + l["way"]) % 9 == 3: from_box(B, p[i] + d[i] * .5, d[i], .38, .32, y + 7.4, y + 8.6, 260, "metal")  # transformer
