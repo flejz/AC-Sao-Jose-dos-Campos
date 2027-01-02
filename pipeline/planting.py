@@ -21,7 +21,7 @@ SHIFT = 1.7, -2.3  # metres the height map has to move east and south to fit the
 LOW = 3.0  # metres; lower growth is hedge or grass
 REAL = [0, 3, 4, 7, 12, 18, 60], [0, 3, 6, 11, 14.5, 18, 60]  # the height map squashes trees: beside power poles of 9 to 10 m half of 28 crowns in street photos reach 12 m, the map says 9. Left: map, right: metres
 # kind: height and crown width of its model in metres
-KINDS = {"sibipiruna": (11.0, 15.7), "street": (8.0, 9.0), "oiti": (8.0, 8.5), "ficus": (7.0, 9.0), "imperial": (16.0, 7.4), "jeriva": (9.0, 6.0)}
+KINDS = {"sibipiruna": (11.0, 15.7), "street": (8.0, 9.0), "oiti": (8.0, 8.5), "ficus": (7.0, 9.0), "imperial": (16.0, 7.4), "jeriva": (9.0, 6.0), "ipe": (10.0, 12.7)}
 KINDS |= {f"{k}_alta": KINDS[k] for k in ("sibipiruna", "street")}
 PASS = 4.2  # metres kept free of leaves above a road
 
@@ -43,7 +43,7 @@ def tops(H, rng):
 
 
 def mapped(data, box, area):
-    """Trees seen in photos (survey/AREA/trees.json) and those of OpenStreetMap: place, height or 0, and whether it is a palm."""
+    """Trees seen in photos (survey/AREA/trees.json) and those of OpenStreetMap: place, height or 0, whether it is a palm, and 1 or 2 for pink or purple flowers."""
     out = {}
     for f in ("osm_context.json", f"detail_{area}.json"):
         if not (data / f).exists(): continue
@@ -54,8 +54,8 @@ def mapped(data, box, area):
                 try: h = float(t.get("height", "0").split()[0])
                 except ValueError: h = 0
                 out[e["id"]] = (e["lon"], e["lat"], h if 2 <= h <= 32 else 0, t.get("leaf_type") == "palm" or "palm" in " ".join(t.values()).lower() or t.get("genus", t.get("species", "")).startswith(("Roystonea", "Syagrus")))
-    a = np.array(list(out.values()), float).reshape(-1, 4); x, z = network.project(a[:, 0], a[:, 1]); a = np.c_[x, z, a[:, 2:]]
-    seen = [(t["x"], t["z"], t["height"], t["palm"]) for f in sorted(survey.HERE.glob("*/trees.json")) for t in json.loads(f.read_text(encoding="utf8"))]; a = np.vstack([np.array(seen, float).reshape(-1, 4), a]); return a[(a[:, 0] > box[0] + 5) & (a[:, 0] < box[2] - 5) & (a[:, 1] > box[1] + 5) & (a[:, 1] < box[3] - 5)]
+    a = np.array(list(out.values()), float).reshape(-1, 4); x, z = network.project(a[:, 0], a[:, 1]); a = np.c_[x, z, a[:, 2:], 0 * x]
+    seen = [(t["x"], t["z"], t["height"], t["palm"], ("", "pink", "purple").index(t.get("bloom", ""))) for f in sorted(survey.HERE.glob("*/trees.json")) for t in json.loads(f.read_text(encoding="utf8"))]; a = np.vstack([np.array(seen, float).reshape(-1, 5), a]); return a[(a[:, 0] > box[0] + 5) & (a[:, 0] < box[2] - 5) & (a[:, 1] > box[1] + 5) & (a[:, 1] < box[3] - 5)]
 
 
 def obstacles(data, net, scene, road, feet):
@@ -88,7 +88,7 @@ def over_road(kind, size, gap, work):
 
     kind, wide, need = kind.astype("U20"), np.ones(len(kind)), np.zeros(len(kind))
     for i in np.flatnonzero(gap < 15):
-        k = kind[i]; high = k if k in ("imperial", "jeriva") else ("street" if k in ("street", "oiti") else "sibipiruna") + "_alta"; size_ = lambda q: size[i] * KINDS[k][0] / KINDS[q][0]
+        k = kind[i]; high = k if k in ("imperial", "jeriva", "ipe") else ("street" if k in ("street", "oiti") else "sibipiruna") + "_alta"; size_ = lambda q: size[i] * KINDS[k][0] / KINDS[q][0]
         for q, w in ((k, 1), (high, 1), (high, .8), (high, .65), (high, .5)):
             if reach(q, size_(q)) * w <= gap[i]: size[i] = size_(q); kind[i] = q; wide[i] = w; break
         else: size[i] = size_(high); kind[i] = high; wide[i] = .65; need[i] = reach(high, size[i]) * .65 + .1
@@ -108,7 +108,8 @@ if __name__ == "__main__":
     things = furniture(out, G); bad["street furniture"] = list(shapely.buffer(shapely.points(things), .45)); M = mapped(data, box, net["region"]); r, c, h = tops(H, rng); T = np.c_[c + box[0] + .5, r + box[1] + .5]
     seen = maximum_filter(H, 5)[cell(M[:, 0], M[:, 1])]; mh = np.where(M[:, 2] > 0, M[:, 2], np.where(seen > LOW, seen, rng.uniform(4, 6, len(M))))
     free = cKDTree(M[:, :2]).query(T)[0] > 1.2 + .22 * h if len(M) else np.ones(len(T), bool)  # a mapped tree owns the crown above it
-    P = np.vstack([M[:, :2], T[free]]); h = np.r_[mh, h[free]]; palm = np.r_[M[:, 3] > 0, np.zeros(free.sum(), bool)]; first = np.arange(len(P)) < len(M)
+    for m, hm in zip(M[M[:, 4] > 0], mh[M[:, 4] > 0]): free &= np.hypot(*(T - m[:2]).T) > .45 * hm  # a tree in flower stands free, or nobody sees it
+    P = np.vstack([M[:, :2], T[free]]); h = np.r_[mh, h[free]]; palm = np.r_[M[:, 3] > 0, np.zeros(free.sum(), bool)]; bloom = np.r_[M[:, 4], np.zeros(free.sum())]; first = np.arange(len(P)) < len(M)
     sq = detail.squares(str(data), box); inside = shapely.contains_xy(sq, *P.T) if sq is not None else np.zeros(len(P), bool); h = np.where(inside & ~first, np.minimum(h * 1.45, 21), h)  # the height map flattens the old trees of the squares: photos from beside them show tops of 18 to 20 m
     ring = (uniform_filter(H, 9) * 81 - uniform_filter(H, 5) * 25) / 56; spike = ~first & ((h > 12.5) & (ring[cell(*P.T)] < .22 * h) | inside & (h > 12.5) & (rng.random(len(h)) < .12))  # photos show palms among the trees of every square
     # nearest free spot for every trunk, on a half metre grid
@@ -117,8 +118,8 @@ if __name__ == "__main__":
     Q = np.where(moved[:, None], np.c_[box[0] + (near[1][i] + .5) / S, box[1] + (near[0][i] + .5) / S], P); ok = d <= np.where(first, 6, 1 + .4 * h); o = np.lexsort((-h, ~first)); keep = np.zeros(len(P), bool)
     # old trees of the squares stand far apart under wide crowns
     pairs = cKDTree(Q).query_ball_point(Q, np.where(inside, np.maximum(2.2, .36 * h), 2.2)); [keep.__setitem__(k, ok[k] and not any(keep[j] for j in pairs[k])) for k in o]
-    P, h, palm, spike, dropped = Q[keep], h[keep], palm[keep], spike[keep], int((~keep).sum())
-    square = inside[keep]; kind = choose(h, spike, palm, square, rng); y = G(*P.T) - .08; tone = rng.uniform(.88, 1.08, (len(P), 1)) * rng.uniform(.96, 1.04, (len(P), 3)); size = np.array([h[k] / KINDS[v][0] for k, v in enumerate(kind)])
+    P, h, palm, spike, bloom, dropped = Q[keep], h[keep], palm[keep], spike[keep], bloom[keep], int((~keep).sum())
+    square = inside[keep]; kind = np.where(bloom > 0, "ipe", choose(h, spike, palm, square, rng)); y = G(*P.T) - .08; tone = rng.uniform(.88, 1.08, (len(P), 1)) * rng.uniform(.96, 1.04, (len(P), 3)); tone[bloom == 2] *= .68, .8, 1.15; size = np.array([h[k] / KINDS[v][0] for k, v in enumerate(kind)])
     lane = road.buffer(-.3); gap = shapely.distance(shapely.points(P), lane); kind, slim, need = over_road(kind, size, gap, out.parents[1]); fits = need == 0; back = np.flatnonzero(need)
     # the rest steps back from the kerb, to the nearest free spot far enough away
     off = np.stack(np.meshgrid(np.arange(-5, 5.1, .5), np.arange(-5, 5.1, .5)), -1).reshape(-1, 2); off = off[np.argsort(np.hypot(*off.T))]; others = cKDTree(P)

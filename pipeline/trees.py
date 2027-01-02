@@ -24,7 +24,8 @@ CLEAR = .27  # share of the height kept free of leaves: trees of streets and squ
 SCANS = {"sibipiruna": ("jacaranda_tree", 11.0, 1.0, 420, (.76, .87, .58), (2600, 1000, 400)),
          "street": ("tree_small_02", 8.0, 1.05, 340, (.96, .97, .64), (1800, 700, 350)),
          "oiti": ("island_tree_01", 8.0, .92, 420, (.67, .84, .58), (1800, 700, 400)),
-         "ficus": ("island_tree_02", 7.0, 1.0, 420, (.73, .87, .58), (1800, 700, 400))}
+         "ficus": ("island_tree_02", 7.0, 1.0, 420, (.73, .87, .58), (1800, 700, 400)),
+         "ipe": ("jacaranda_tree", 10.0, .85, 300, (1.95, .74, 1.4), (2600, 1000, 400))}  # in flower, without green leaves
 SCANS |= {f"{k}_alta": SCANS[k] for k in ("sibipiruna", "street")}  # the same trees pruned high, for the edge of the road
 # kind: height, trunk radius at the foot and under the crown, leaves, leaf length, droop, leaflets of one side, ring marks
 PALMS = {"imperial": (16.0, .34, .2, 26, 3.9, .75, 1.0), "jeriva": (9.0, .16, .11, 22, 3.4, 1.25, 1.35)}
@@ -105,6 +106,7 @@ def grow(kind, work, blender):
     scan, H, wide, k, tint, wood = SCANS[kind]; rng = np.random.default_rng(7); S = fetch(work, scan)
     base = S["trunk"]["pos"]; low = base[base[:, 1] < base[:, 1].min() + .04 * np.ptp(base[:, 1])]; foot = np.r_[np.median(low[:, 0]), max(0, base[:, 1].min()), np.median(low[:, 2])]; f = H / (S["leaves"]["pos"][:, 1].max() - foot[1])
     for p in S.values(): p["pos"] = (p["pos"] - foot) * [f * wide, f, f * wide]; p["img"] = np.asarray(Image.open(p["pic"]).convert("RGB"), float)
+    if kind == "ipe": S["leaves"]["img"] = S["leaves"]["img"].max(2, keepdims=True).repeat(3, 2)  # the colour of the flowers comes from the tint alone
     C, rms, ok, own, mine = bunches(S["leaves"], S["twigs"], k, rng); axis = np.median(C[ok], 0); out = (C - axis) * [1, 0, 1] + rng.normal(0, .02 * H, C.shape) * [1, 0, 1]; out /= np.linalg.norm(out, axis=1, keepdims=True)
     size = np.bincount(own, minlength=k); far_ = np.linalg.norm((C - axis) * [1, 1.4, 1], axis=1); good = np.flatnonzero(ok & (size > np.median(size[ok])) & (far_ > np.median(far_[ok]))); pick = rng.choice(good, COLS, replace=False)
     sheet, alpha = np.zeros((ROWS * CELL, COLS * CELL, 3)), np.zeros((ROWS * CELL, COLS * CELL)); half = np.zeros(COLS)
@@ -121,7 +123,7 @@ def grow(kind, work, blender):
         r = subprocess.run([str(blender), "-b", "--factory-startup", "-P", str(Path(__file__).with_name("thin_wood.py")), "--", str(a), str(b), *(str(int(c * share)) for c in wood)], capture_output=True, text=True)
         if not b.exists(): raise SystemExit(r.stdout[-1500:] + r.stderr[-1500:])
         woods[name] = dict(np.load(b)); a.unlink(); b.unlink()
-    use = np.flatnonzero(ok & (C[:, 1] - 1.3 * rms > (.46 if kind.endswith("_alta") else CLEAR) * H)); near = np.abs(rms[use, None] / rms[pick][None] - 1) + rng.random((len(use), COLS)) * .5; rep = near.argmin(1); rad = half[rep] * rms[use] / rms[pick][rep]; lods = []
+    use = np.flatnonzero(ok & (C[:, 1] - 1.3 * rms > (.46 if kind.endswith("_alta") or kind == "ipe" else CLEAR) * H)); near = np.abs(rms[use, None] / rms[pick][None] - 1) + rng.random((len(use), COLS)) * .5; rep = near.argmin(1); rad = half[rep] * rms[use] / rms[pick][rep]; lods = []
     edge = np.linalg.norm((C[use] - axis) / np.maximum(np.quantile(np.abs(C[use] - axis), .97, 0), 1e-6), axis=1); order = rng.permutation(len(use))
     for lod, (part, sides, big) in enumerate(((1, (0, 1, 2), 1.18), (.75, (0, 1), 1.3), (.4, (1, 0), 1.65))):
         s = np.sort(order[:int(len(use) * part)]); i = np.concatenate([s] * len(sides)); v = np.repeat(sides, len(s)); P, uv = cards(C[use][i], rad[i] * big, out[use][i], rep[i] + v * COLS, v, rng.random(len(i)) < .5, np.random.default_rng(9 + lod))
