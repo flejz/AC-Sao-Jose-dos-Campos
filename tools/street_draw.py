@@ -2,6 +2,7 @@
 
 python -X utf8 tools/street_draw.py draw AREA TAG [BUILDING ...]    every wall and every sign that sticks out, flat on WORK/drafts/flat_TAG_N.jpg; reports what does not fit and walls that are not there
 python -X utf8 tools/street_draw.py merge AREA TAG ...              into survey/AREA/fronts.json; buildings with a model of their own are skipped
+python -X utf8 tools/street_draw.py walls AREA BUILDING ...         its walls as they get built, as direction:length, * for a road in front; what `to` and `len` must match
 python -X utf8 tools/street_draw.py spots AREA BUILDING ...         camera places on the road for tools/look.sh
 """
 import json,math,os,pickle,re,sys
@@ -102,4 +103,18 @@ def spots(area,*ids):
         c=O[a].mean(0); k=np.hypot(*(P-c).T).argmin(); q=P[k]-D[k]*20; q=P[np.hypot(*(P-q).T).argmin()]; v=c-q; print(f"{q[0]:.1f},{q[1]:.1f},{math.degrees(math.atan2(v[0],-v[1]))%360:.0f},6")
 
 
-if __name__=='__main__': {'draw':draw,'merge':merge,'spots':spots}[sys.argv[1]](*sys.argv[2:])
+def walls(area,*ids):
+    import shapely,detail,buildings,shopfront
+    O={str(i):p for i,k,t,p in detail.load(str(WORK/'data'),area)['osm']+detail.traced(WORK/'data') if 'building' in t and len(p)>3}; road=pickle.load(open(WORK/'build'/area/'scene.pkl','rb'))['road']; shapely.prepare(road)
+    for k in ids:
+        shopfront.survey().setdefault(k,{'walls':[]}); P=buildings.trimmed(k,{},O[k],road,Counter())
+        if P is None: print(k,'left out'); continue
+        r=shapely.get_coordinates(P.exterior); out=[]
+        for a,v in zip(r,r[1:]-r[:-1]):
+            l=np.hypot(*v)
+            if l<1: continue
+            n=np.array([v[1],-v[0]])/l; m=a+v/2; out.append(f"{(180-math.degrees(math.atan2(n[0],n[1])))%360:.0f}:{l:.1f}{'*' if road.intersects(shapely.LineString([m+n*.3,m+n*9])) else ''}")
+        print(k,' '.join(out))
+
+
+if __name__=='__main__': {'walls':walls,'draw':draw,'merge':merge,'spots':spots}[sys.argv[1]](*sys.argv[2:])

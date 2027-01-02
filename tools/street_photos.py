@@ -47,8 +47,9 @@ I=list({i['id']:i for i in I}.values()); good=[]
 for i in I:
     a=math.radians(i['computed_compass_angle']); h=np.array([math.sin(a),-math.cos(a)]); q=np.array([i['x'],i['z']]); d,k=street.query(q,k=60); d=d+40*(np.abs(T[k]@h)<.85); k=k[d.argmin()]; r=np.array([-T[k][1],T[k][0]]); off=(q-C[k])@r; i['p']=q+r*(np.clip(off,-2.5,2.5)-off); i['y']=float(Gd(*i['p'][:,None])[0])+1.5
     s=line.project(shapely.Point(i['p'])); dd=line.distance(shapely.Point(i['p'])); t=np.array(line.interpolate(min(s+2,line.length)).coords[0])-np.array(line.interpolate(max(s-2,0)).coords[0]); t/=max(np.hypot(*t),.1)
-    if dd>5 or i['captured_at']<1.6e12: continue
+    if dd>5: continue
     i['s']=s; i['fw']=None if abs(t@h)<.8 else bool(t@h>0); good.append(i)
+new=[i['s'] for i in good if i['captured_at']>=1.6e12]; old=len(good); good=[i for i in good if i['captured_at']>=1.6e12 or not new or min(abs(i['s']-s) for s in new)>25]; print(f"{sum(i['captured_at']<1.6e12 for i in good)} photos from before September 2020 where there are none newer: shops may have changed")
 def project(i,P):
     a=math.radians(i['computed_compass_angle']); up=TILT.get((i.get('creator') or {}).get('username'),0); f=np.array([math.sin(a),up,-math.cos(a)]); f/=np.linalg.norm(f); s=np.cross(f,[0,1.,0]); s/=np.linalg.norm(s); u=np.cross(s,f); v=P-np.array([i['p'][0],i['y'],i['p'][1]]); z=v@f; x,y=v@s/np.maximum(z,.1),-(v@u)/np.maximum(z,.1); F,k1,k2=(list(i.get('camera_parameters') or [])+[.8,0,0])[:3]; r2=np.minimum(x*x+y*y,2.2); g=F*(1+k1*r2+k2*r2*r2); return np.c_[x*g+.5,y*g*i['width']/i['height']+.5],z
 DRAFTS.mkdir(exist_ok=True); pickle.dump(([(*r,float(Gd(*((r[5]+r[6])/2)[:,None])[0])) for r in rows],good,np.array(line.coords),area),open(DRAFTS/f'walk_{tag}_{part}.pkl','wb'))  # for street_walls.py
