@@ -62026,16 +62026,6 @@
   "wall": "#8a3030",
   "wall:kind": "railing"
  },
- "3984006322": {
-  "building:levels": "1",
-  "facade": "panel",
-  "building:colour": "#b4bac0",
-  "facade:trim": "#8a9298",
-  "shop:front": "none",
-  "_photo": "123087216469959",
-  "wall": "#d8d8d8",
-  "wall:kind": "wall"
- },
  "3513285751": {
   "building:levels": "2",
   "facade": "panel",
