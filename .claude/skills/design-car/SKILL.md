@@ -15,7 +15,7 @@ Every car is an entry in `pipeline/car_models.py`: measurements, outline curves 
 5. Look at it beside a real photo from the same side (about 20 s a picture, graphics card not used):
    `"${SJC_BLENDER:-/c/Program Files/Blender Foundation/Blender 5.3/blender.exe}" -b --factory-startup -P tools/car_shot.py -- D:/ac-sjc/cars-try/look 0 D:/ac-sjc/cars-try/KIND_COLOUR.kn5`
    `CLAY=1` shows the bare shape. Look at levels 1 and 2 as well: lamps can sink into the body there. `LIT=1` shows the lamps.
-   Wheels are models of their own (`KIND_wheel.kn5`), so that they roll and steer; the body carries flat ones only for the far view.
+   Wheels are models of their own (`KIND_wheel.kn5`), so that they roll and steer; the body carries still ones for the far view, which `mode.lua` shows only while the rolling ones are hidden. Each level of detail is a node `level_N`; never store distances in the file.
 6. Repeat until somebody who knows the car names it without being told.
 7. Build everything into `D:/ac-sjc/cars`, run `python -X utf8 pipeline/cars.py D:/ac-sjc/cars --check`, then the tests of the `traffic` skill. A new length changes how junctions fill up.
 

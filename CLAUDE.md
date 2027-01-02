@@ -30,7 +30,7 @@ When a step was wrong, slow, missing, or you found a better way:
 ## Never
 
 - Start the game or move the car unless the player has said yes to this very start. The wheel can hurt.
-- Read the São Paulo traffic mode, copy from other tracks or mods, or put photo pixels in the map.
+- Read the São Paulo traffic mode (the one exception is told in the `traffic` guide), copy from other tracks or mods, or put photo pixels in the map.
 - Use Google Street View, or print the Mapillary token.
 - Commit sheets that show street photos.
 - Say "works" for what only passed tests. Say "not seen in the game yet".

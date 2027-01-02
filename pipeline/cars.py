@@ -23,8 +23,9 @@ from skin import dds
 SIZE = (2048, 1024)
 SWATCH = {k: (i, c, g) for i, (k, c, g) in enumerate((("black", (9, 9, 10), 20), ("dark", (34, 35, 37), 70), ("grey", (120, 123, 126), 120), ("white", (246, 246, 242), 200), ("red", (200, 16, 18), 200), ("amber", (242, 140, 20), 200), ("body", None, 205), ("box", (222, 223, 222), 90), ("mirror", (70, 78, 86), 255), ("signal", (170, 24, 22), 120), ("chrome", (196, 200, 203), 240)))}
 SHINE = {"lamp": 3.0, "tail": 1.0, "brake": 3.0, "turn_left": 2.0, "turn_right": 2.0}
-LEVELS = ((0, 35), (35, 110), (110, 0))  # metres, as mode.lua switches lamps
-ROLL = 60  # metres up to which the wheels are models of their own, so that they can roll and steer; farther away they are part of the body
+# The last figure of a mesh name is its level of detail, and each level is a node `level_N`: mode.lua shows one at a time.
+# Never store distances (lod_in, lod_out) in a file the script moves: the game does not honour them there, so the still wheels of the far levels covered the rolling ones.
+LEVELS = (0, 1, 2)
 
 
 def curve(points):
@@ -381,7 +382,7 @@ def roller(path, levels, spot, rgb, gloss):
     """A left wheel round its own middle, outside towards +x, as a file of its own; the script turns it round for the right side."""
     f = lambda a: np.asarray(Image.fromarray(np.clip(a, 0, 255).astype("u1")).resize((256, 256), Image.LANCZOS), float); g = f(gloss); flat, one = dds(np.full((8, 8, 3), (128, 128, 255.0))), dds(np.full((8, 8, 3), 255.0)); name = path.stem; mats = buses.MATS
     m = buses.material("paint", "ksPerPixelMultiMap"); m["samples"] = [(a, b, f"{name}_{c[4:]}") for a, b, c in m["samples"]]; buses.MATS = {"paint": m}
-    kids = [node(f"wheel_{n}", "paint", [(P, N, spot(UV)) for P, N, UV in t]) | {"lod_in": a, "lod_out": b} for n, (t, a, b) in enumerate(zip(levels, (0.0, 35.0), (35.0, float(ROLL))))]; buses.MATS = mats
+    kids = [node(f"wheel_{n}", "paint", [(P, N, spot(UV)) for P, N, UV in t]) | {"lod_in": 0.0, "lod_out": 0.0} for n, t in enumerate(levels)]; buses.MATS = mats
     path.write_bytes(kn5.dumps({"version": 5, "extra": None, "textures": [(1, f"{name}_{n}.dds", t) for n, t in (("d", dds(f(rgb))), ("m", dds(np.dstack([g * .8, g, g * .7]))), ("n", flat), ("w", one))], "materials": [m], "root": buses.group(name, kids)}))
 
 
@@ -390,23 +391,23 @@ def make(kind, out):
     import car_models
     o = car_models.KINDS[kind]; k = Shape(o); p = Sheet(k); o["look"](p); p.finish(); flat, one = dds(np.full((8, 8, 3), (128, 128, 255.0))), dds(np.full((8, 8, 3), 255.0))
     mats = [buses.material("paint", "ksPerPixelMultiMap"), buses.material("plain", "ksPerPixel", ksSpecular=.06)] + [buses.material(n, "ksPerPixel", ksEmissive=v) for n, v in SHINE.items()]; buses.MATS = {m["name"]: m for m in mats}; near, spin = [], []
-    for fine, (a, b) in enumerate(LEVELS):
-        d = Parts(); body(d, k, p, fine); rims = wheels(k, p, fine); far = {"lod_in": float(a), "lod_out": float(b)}
+    for fine in LEVELS:
+        d = Parts(); body(d, k, p, fine); rims = wheels(k, p, fine)
         if fine < 2: lights(d, k, p, fine); extras(d, k, p, fine)
         elif "box" in o: box(d, k, p, fine)
         for n, f in (("bumpers", bumpers), ("wings", wings)):
             if n in o: f(d, k, p, fine)
         still = [(P + c, N, UV) for _, c, w in rims for P, N, UV in w["paint"]]
         if fine: d["paint"] += d.pop("plain", []) + (still if fine == 2 else [])  # from here on all in one piece: every piece costs time
-        near += [node(f"{n}_{fine}", n, v) | far | {"flags": (int(n == "paint" and fine < 2), 1, 0)} for n, v in d.items()]
-        if fine == 1: near.append(node("rims_1", "paint", still) | {"lod_in": float(ROLL), "lod_out": far["lod_out"]})
+        near += [node(f"{n}_{fine}", n, v) | {"flags": (int(n == "paint" and fine < 2), 1, 0)} for n, v in d.items()]
+        if fine == 1: near.append(node("rims_1", "paint", still))  # shown while the rolling wheels are not
         if fine < 2: spin.append(rims[0][2]["paint"])
     x, y, w, h = p.at["wheel"]; roller(out / f"{kind}_wheel.kn5", spin, lambda uv: (uv * SIZE - (x, y)) / (w, h), p.rgb[y:y + h, x:x + w], p.gloss[y:y + h, x:x + w])
-    root = [buses.group("body", near)]; (out / "show").mkdir(exist_ok=True); g = p.gloss[::2, ::2]
+    root = [buses.group(f"level_{a}", [n for n in near if level(n) == a]) for a in LEVELS]; (out / "show").mkdir(exist_ok=True); g = p.gloss[::2, ::2]
     for colour in o["colours"]:
         img, _ = p.colours(car_models.COLOURS[colour]); T = [(1, f"{kind}_{colour}_{n}.dds", t) for n, t in (("d", dds(img)), ("m", dds(np.dstack([g * .8, g, g * .7]))), ("n", flat), ("w", one))]; M = [m | {"samples": [(a, b, f"{kind}_{colour}_{c[4:]}") for a, b, c in m["samples"]]} for m in mats]
         f = {"version": 5, "extra": None, "textures": T, "materials": M, "root": buses.group(kind, root)}; (out / f"{kind}_{colour}.kn5").write_bytes(kn5.dumps(f))
-        (out / "show" / f"{kind}_{colour}.kn5").write_bytes(kn5.dumps(f | {"root": buses.group(kind, near + [node(f"{n}_0", "paint", [(P + c, N, UV) for P, N, UV in w["paint"]]) | {"lod_out": 35.0} for n, c, w in wheels(k, p, 0)])}))  # one flat model to look at
+        (out / "show" / f"{kind}_{colour}.kn5").write_bytes(kn5.dumps(f | {"root": buses.group(kind, [n for n in near if level(n) == 0] + [node(f"{n}_0", "paint", [(P + c, N, UV) for P, N, UV in w["paint"]]) for n, c, w in wheels(k, p, 0)])}))  # one flat model to look at
     print(f"{kind}: {count(f)} triangles, {p.px} dots per metre, {len(o['colours'])} colours of {(out / f'{kind}_{colour}.kn5').stat().st_size / 1e6:.1f} MB", flush=True)
 
 
@@ -423,7 +424,10 @@ def inside_out(n, v):
     t = v[np.frombuffer(n["indices"], "<u2").reshape(-1, 3)]; c = np.cross(t[:, 1, :3] - t[:, 0, :3], t[:, 2, :3] - t[:, 0, :3]); return int((((c * t[:, :, 3:6].mean(1)).sum(1) < 0) & (np.linalg.norm(c, axis=1) > 2e-5)).sum())
 
 
-def count(f): return [sum(len(n["indices"]) // 6 for n, _, _ in meshes(f["root"]) if n["lod_in"] == a) for a, _ in LEVELS]
+def level(n): return int(n["name"][-1])
+
+
+def count(f): return [sum(len(n["indices"]) // 6 for n, _, _ in meshes(f["root"]) if level(n) == a) for a in LEVELS]
 
 
 def table(path):
@@ -448,13 +452,13 @@ def check(out, path):
             if not all(np.isfinite(v).all() and np.isfinite(at).all() for _, v, at in M): say("numbers that are not finite")
             if any(inside_out(n, v) for n, v, _ in M + wheel): say("triangles inside out")
             if tri[0] > 6200 or tri[1] > 2400 or tri[2] > 800: say(f"{tri} triangles")
-            for a, _ in LEVELS:
-                V = np.vstack([v[:, :3] + at for n, v, at in M if (35 if n["name"] == "rims_1" else n["lod_in"]) == a] + ([v[:, :3] * [g, 1, 1] + [g * m["track"], m["wheel"], z * m["axles"] / 2] for n, v, _ in wheel for g in (1, -1) for z in (1, -1)] if a == 0 else [])); low = V[V[:, 1] < .45 * m["height"]]  # the width is without mirrors, as it is published
+            for a in LEVELS:
+                V = np.vstack([v[:, :3] + at for n, v, at in M if level(n) == a] + ([v[:, :3] * [g, 1, 1] + [g * m["track"], m["wheel"], z * m["axles"] / 2] for n, v, _ in wheel for g in (1, -1) for z in (1, -1)] if a == 0 else [])); low = V[V[:, 1] < .45 * m["height"]]  # the width is without mirrors, as it is published
                 got = {"length": np.ptp(V[:, 2]), "width": np.ptp((low if m["length"] < 6 else V[V[:, 2] < -.5])[:, 0]), "height": V[:, 1].max(), "nose": V[:, 2].max() - m["axles"] / 2}
                 for g, v in got.items():
                     if abs(v - m[g]) > .03: say(f"{g} {v:.3f} m in level {a}, {m[g]:g} in the table")
                 if abs(V[:, 1].min()) > .01: say(f"does not stand on the ground: {V[:, 1].min():.3f}")
-            names = {n["name"][:-2] for n, _, _ in M if n["lod_in"] < 110}; lost = {*SHINE} - names
+            names = {n["name"][:-2] for n, _, _ in M if level(n) < 2}; lost = {*SHINE} - names
             if lost: say(f"missing {sorted(lost)}")
     print("\n".join(bad) or "all cars match the table"); return not bad
 

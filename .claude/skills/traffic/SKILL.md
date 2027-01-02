@@ -5,7 +5,7 @@ description: Use when changing the project's own traffic in the São José dos C
 
 # Work on the traffic
 
-**Never read the São Paulo traffic mode** (`sp_transito_livre`, `sjc_*_livre` folders). It has no licence, and ours was written without looking at it. Sources we may use: the script kit that comes with the Custom Shaders Patch (`extension/internal/lua-sdk/ac_new_modes/lib.lua`) and published traffic models.
+**Never read the São Paulo traffic mode** (`sp_transito_livre`, `sjc_*_livre` folders). It has no licence. Ours was written without it, with one exception: on 2 January 2027 the owner of this project asked to look up how it turns its wheels. Only that was read (wheels are nodes the script turns, near and far models are switched by the script), and our code for it is our own. Sources we may use: the script kit that comes with the Custom Shaders Patch (`extension/internal/lua-sdk/ac_new_modes/lib.lua`) and published traffic models.
 
 | File | Job |
 |---|---|
@@ -26,6 +26,8 @@ description: Use when changing the project's own traffic in the São José dos C
    - `standing on zebras`: under 150 s. Nobody drives onto a zebra without room behind it; the crossings come from the same list that paints them.
    - One run is luck. Try other starting numbers before believing an improvement.
    - wheels: 0 frames backwards, and the front wheels turn into the bend.
+   - no mesh with stored distances (`lod_in`, `lod_out`): only `mode.lua` switches near and far models. With stored distances the still wheels of the far model covered the turning ones, and two releases passed every test with wheels that stood still.
+   - after a drive, `SJC wheel 1` and `SJC wheel 2` in `Documents/Assetto Corsa/logs/custom_shaders_patch.log` tell what the game itself knows of a wheel near by; the `up` numbers must differ.
 4. `bash tools/traffic.sh centro install` once the area itself has been built and installed. The player starts it.
 
 Look for the cause in the map first: two lanes that touch at a join, or a missing light, look like bad driving. Lamps and drivers share one clock, the track condition `SJC_CLOCK`.

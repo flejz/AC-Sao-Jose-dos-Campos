@@ -9,30 +9,31 @@ local round = ac.TrackCondition('SJC_CLOCK', 0, -1)
 local function clock() local v = round:get(); return v >= 0 and v * Engine.PERIOD or sim.gameTime end
 
 -- ---------- models ----------
-local root = ac.findNodes('dynamicRoot:yes'):createNode('sjc_traffic', false)
-local spare, shown = {}, {}  -- loaded models nobody uses now, by file; the model of each vehicle
-local ROLL = 90  -- metres up to which wheels roll and steer; their models end at 60
+local root = ac.findNodes('carsRoot:yes')
+local all, spare, shown = {}, {}, {}  -- every loaded model; loaded models nobody uses now, by file; the model of each vehicle
+local NEAR, ROLL, FAR = 35, 60, 110  -- metres: the finest level ends, wheels stop rolling and the still ones of the body show, the coarsest level starts. Only this script switches them, never distances stored in a file.
 local LAMPS = {brake = {car = 'brake_?', bus = 'freio', light = rgb(3, .3, .2)}, tail = {car = 'tail_?', bus = 'lanterna', light = rgb(1, .1, .07)}, lamp = {car = 'lamp_?', bus = 'farol', light = rgb(3, 3, 2.7)},
   left = {car = 'turn_left_?', bus = 'seta_e', light = rgb(2, 1, .15)}, right = {car = 'turn_right_?', bus = 'seta_d', light = rgb(2, 1, .15)}}
 local function load(kind, file)
-  local node = root:createNode('vehicle', false); local d = {node = node, file = file, bus = models[kind].bus, level = {}, wheels = {}, spin = 0, steer = 0, was = {}}
+  local node = root:createBoundingSphereNode('sjc_vehicle', models[kind].length / 2 + 2); local d = {node = node, file = file, bus = models[kind].bus, level = {}, wheels = {}, fine = {}, spin = 0, steer = 0, was = {}}
   if d.bus then
     for n, tail in ipairs({'', '_b', '_c'}) do d.level[n] = node:createNode('level', false); d.level[n]:loadKN5(__dirname .. '/cars/' .. file .. tail .. '.kn5') end
-  else node:loadKN5(__dirname .. '/cars/' .. file .. '.kn5') end
-  -- Each wheel hangs on a node made here, as turning a node inside a loaded model showed nothing in the game. Left front, right front, left rear, right rear.
-  for n = 1, 4 do local m, rear = models[kind], n > 2; local w = node:createNode('wheel', false); w:loadKN5(__dirname .. '/cars/' .. m.wheels[rear and 2 or 1] .. '.kn5')
+  else local body = node:loadKN5(__dirname .. '/cars/' .. file .. '.kn5'); for n = 1, 3 do d.level[n] = body:findNodes('level_' .. n - 1) end end
+  d.still = node:findMeshes(d.bus and 'rodas' or 'rims_1')
+  -- Each wheel hangs on a node made here. Left front, right front, left rear, right rear.
+  for n = 1, 4 do local m, rear = models[kind], n > 2; local w = node:createNode('wheel', false); w:loadKN5(__dirname .. '/cars/' .. m.wheels[rear and 2 or 1] .. '.kn5'); d.fine[n] = {w:findMeshes('wheel_0'), w:findMeshes('wheel_1')}
     w:setPosition(vec3((n % 2 == 1 and 1 or -1) * (rear and m.track_rear or m.track), m.wheel, (rear and -.5 or .5) * m.axles)); d.wheels[n] = w end
   for name, l in pairs(LAMPS) do  -- a lamp is a lit patch over the painted one: shown when it is on
     d[name] = node:findMeshes(d.bus and l.bus or l.car); if d.bus then d[name]:ensureUniqueMaterials():setMaterialProperty('ksEmissive', l.light) end; d[name]:setVisible(false)
   end
-  return d
+  all[#all + 1] = d; return d
 end
 local function switch(d, name, on) on = on and true or false; if d.was[name] ~= on then d.was[name] = on; d[name]:setVisible(on) end end
 local function take(i)
   local kind = E.model[i]; local files = models[kind].files; local file = files[math.random(#files)]
   for _, f in ipairs(files) do if spare[f] and #spare[f] > 0 and not (spare[file] and #spare[file] > 0) then file = f end end  -- rather another colour than loading a model on the way
   local s = spare[file]
-  local d = s and table.remove(s) or load(kind, file); d.born = E.born[i]; for name in pairs(LAMPS) do switch(d, name, false) end; d.node:setVisible(true); shown[i] = d; return d
+  local d = s and table.remove(s) or load(kind, file); d.born = E.born[i]; for name in pairs(LAMPS) do switch(d, name, false) end; d.node:setVisible(true):clearMotion(); shown[i] = d; return d
 end
 local function give_back(i) local d = shown[i]; d.node:setVisible(false); local s = spare[d.file]; if not s then s = {}; spare[d.file] = s end; s[#s + 1] = d; shown[i] = nil end
 
@@ -105,6 +106,14 @@ local function roll(w, spin, steer, g)
   local s, c, a, b = math.sin(steer), math.cos(steer), math.sin(spin), math.cos(spin); w:setOrientation(look:set(g * s * b, -g * a, g * c * b), pos:set(s * a, b, c * a))
 end
 
+-- Twice per session, a second apart: what the game itself knows of a wheel near by, for custom_shaders_patch.log. The numbers must differ when the vehicle moves.
+local told, tell_at, tell_of = 0, 5, nil
+local function tell(i, d)
+  if told > 1 or sim.gameTime < tell_at or told == 1 and d ~= tell_of or E.v[i] < 1 then return end
+  tell_of, told, tell_at = d, told + 1, sim.gameTime + 1; local w = d.wheels[1]; local m, u = w:getWorldTransformationRaw(), w:getUp()
+  ac.log(string.format('SJC wheel %d: %s, %.1f m/s, spin %.2f, steer %.2f, up %.2f %.2f %.2f, world up %.2f %.2f %.2f, nodes %d, tyres %d and %d, still wheels %d', told, d.file, E.v[i], d.spin, d.steer, u.x, u.y, u.z, m.up.x, m.up.y, m.up.z, #w, #d.fine[1][1], #d.fine[1][2], #d.still))
+end
+
 -- ---------- every frame ----------
 local started = false
 function script.update(dt)
@@ -122,12 +131,13 @@ function script.update(dt)
       if solid then d.node:setTransformationFrom(solid) else d.node:setPosition(pos:set(x, y, z)):setOrientation(look:set(dx, dy, dz), up) end
       local far = math.sqrt((x - c.x) ^ 2 + (z - c.z) ^ 2); local to_me = math.sqrt((x - me.position.x) ^ 2 + (z - me.position.z) ^ 2)
       if to_me < 45 then near[#near + 1] = {i = i, d = to_me} end; if far < 80 then close[#close + 1] = {i = i, d = far} end
-      if d.bus then local n = far < 35 and 1 or far < 110 and 2 or 3; if d.n ~= n then d.n = n; for k = 1, 3 do d.level[k]:setVisible(k == n) end end end
+      local n, rolls = far < NEAR and 1 or far < FAR and 2 or 3, far < ROLL
+      if d.n ~= n then d.n = n; for k = 1, 3 do d.level[k]:setVisible(k == n) end; for k = 1, 4 do d.fine[k][1]:setVisible(n == 1); d.fine[k][2]:setVisible(n > 1) end end
       local turn = far < 110 and E.turning(i) or 0
-      if d.roll ~= (far < ROLL) then d.roll = far < ROLL; for k = 1, 4 do d.wheels[k]:setVisible(d.roll) end end
+      if d.roll ~= rolls then d.roll = rolls; d.still:setVisible(not rolls); for k = 1, 4 do d.wheels[k]:setVisible(rolls) end end
       if d.roll then
         d.spin = (d.spin + E.v[i] * frame / models[E.model[i]].wheel) % (2 * math.pi); if not E.wreck[i] then d.steer = d.steer + (E.steer(i) - d.steer) * math.min(1, 8 * frame) end
-        for k = 1, 4 do roll(d.wheels[k], d.spin, k < 3 and d.steer or 0, k % 2 == 1 and 1 or -1) end
+        for k = 1, 4 do roll(d.wheels[k], d.spin, k < 3 and d.steer or 0, k % 2 == 1 and 1 or -1) end; if told < 2 then tell(i, d) end
       end
       switch(d, 'brake', far < 110 and (E.a[i] < -.6 or E.v[i] < .2)); switch(d, 'left', far < 110 and blink and (turn == 1 or E.wreck[i])); switch(d, 'right', far < 110 and blink and (turn == -1 or E.wreck[i]))
       switch(d, 'tail', night); switch(d, 'lamp', night)
@@ -138,4 +148,4 @@ function script.update(dt)
   if #bodies > 0 then table.sort(near, nearest); collisions(near, frame) end
   table.sort(close, nearest); sounds(close)
 end
-ac.onRelease(function() for _, b in ipairs(bodies) do release(b) end; for _, v in ipairs(voices) do v.car:dispose(); v.bus:dispose() end; root:dispose() end)
+ac.onRelease(function() for _, b in ipairs(bodies) do release(b) end; for _, v in ipairs(voices) do v.car:dispose(); v.bus:dispose() end; for _, d in ipairs(all) do d.node:dispose() end end)

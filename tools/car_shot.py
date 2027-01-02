@@ -32,7 +32,7 @@ def load(f,x0):
         if m['name'] in('lamp','tail','brake','turn_left','turn_right'): nt.links.new(t.outputs[0],b.inputs['Emission Color']) if not CLAY else 0; b.inputs['Emission Strength'].default_value=2
         M.append(mt)
     for n,v,at in walk(K['root']):
-        if n['lod_in']!=(0,35,110)[lev]: continue
+        if int(n['name'][-1])!=lev: continue
         if n['name'].split('_')[0] in('lamp','tail','brake','turn') and not LIT: continue
         P=v[:,:3]+at; P=np.c_[P[:,0]+x0,-P[:,2],P[:,1]]; I=np.frombuffer(n['indices'],'<u2').reshape(-1,3); N=np.c_[v[:,3],-v[:,5],v[:,4]]
         me=bpy.data.meshes.new(n['name']); me.from_pydata(P.tolist(),[],I.tolist()); me.polygons.foreach_set('use_smooth',[True]*len(I)); u=me.uv_layers.new(); q=v[I.ravel()][:,6:8].copy(); q[:,1]=1-q[:,1]; u.data.foreach_set('uv',q.ravel()); me.normals_split_custom_set_from_vertices(N.tolist()); mi=n.get('material',0); me.materials.append(M[mi]); me.materials[0].use_backface_culling=True; o=bpy.data.objects.new(n['name'],me); sc.collection.objects.link(o)

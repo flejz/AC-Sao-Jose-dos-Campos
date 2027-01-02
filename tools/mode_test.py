@@ -11,6 +11,11 @@ mode, game = Path(sys.argv[1]), Path(sys.argv[2]); kit = (game / "extension/inte
 names = set(re.findall(r"\b((?:ac|physics|mat4x4)(?:\.\w+)+)\(", code)) | {"script.update"}; missing = [n for n in names if f"function {n}(" not in kit]
 known = set(re.findall(r"function [\w.]+:(\w+)\(", kit)); missing += [n for n in set(re.findall(r":(\w+)\(", code)) - known - {"mapSection", "set"}]
 assert not missing, f"not in the script kit: {missing}"; assert "mapSection" in kit
+# The game must never decide itself which level of a moving model shows: with distances stored in the files, still wheels covered the rolling ones.
+sys.path.insert(0, str(Path(__file__).parent.parent / "pipeline")); import kn5
+def meshes(n): return [n] * (n["type"] != 1) + [m for c in n["children"] for m in meshes(c)]
+stored = [f"{f.name}: {m['name']}" for f in sorted((mode / "cars").glob("*.kn5")) for m in meshes(kn5.loads(f.read_bytes())["root"]) if m["lod_in"] or m["lod_out"]]
+assert not stored, f"{len(stored)} meshes with stored distances, such as {stored[:3]}"
 STAND_IN = r"""
 calls = {}
 local function object(extra) return setmetatable(extra or {}, {__index = function(t, k) return function(self, ...) calls[k] = (calls[k] or 0) + 1; return self end end}) end
@@ -21,14 +26,15 @@ mat4x4 = {look = function(p) return {p.x, p.z} end}
 sim = {gameTime = 0, timeHours = 19, cameraPosition = vec3(PX, 50, PZ), cameraLook = vec3(0, 0, 1)}
 car = {position = vec3(PX, 50, PZ), look = vec3(0, 0, 1), velocity = vec3(), aabbSize = vec3(1.8, 1.4, 4.4)}
 made, touched, lamps = 0, {}, {}
-ac = {INIConfig = {scriptSettings = function() return {mapSection = function(_, _, d) d.COLLISIONS = true; return d end} end}, getSim = function() return sim end, getCar = function() return car end,
+told = {}
+ac = {log = function(s) told[#told + 1] = s end, INIConfig = {scriptSettings = function() return {mapSection = function(_, _, d) d.COLLISIONS = true; return d end} end}, getSim = function() return sim end, getCar = function() return car end,
   TrackCondition = function() return {get = function() return sim.gameTime % 90 / 90 end} end, AudioEvent = {fromFile = function(p) local f = assert(io.open(p.filename, 'rb')); f:close(); return object() end}, onRelease = function(f) release_all = f end}
 wheels = {}
-local function node(name, of) local n = object(); rawset(n, 'on', true); rawset(n, 'of', of); rawset(n, 'createNode', function(_, k) local w = node(k, n); if k == 'wheel' then wheels[#wheels + 1] = w; w.n = (#wheels - 1) % 4 + 1 end; return w end); rawset(n, 'setOrientation', function(_, l, u) n.look, n.up = {l.x, l.y, l.z}, {u.x, u.y, u.z}; return n end); rawset(n, 'loadKN5', function(_, f) local h = assert(io.open(f, 'rb'), f); h:close(); if not f:find('_wheel') then made = made + 1 end; return n end)
-  rawset(n, 'findNodes', function() return object() end); rawset(n, 'setPosition', function(_, p) n.at = {p.x, p.z}; calls.setPosition = (calls.setPosition or 0) + 1; return n end); rawset(n, 'setVisible', function(_, on) n.on = on; return n end)
+local function node(name, of) local n = object(); rawset(n, 'on', true); rawset(n, 'of', of); rawset(n, 'getUp', function() return vec3(0, 1, 0) end); rawset(n, 'getWorldTransformationRaw', function() return {up = vec3(0, 1, 0)} end); rawset(n, 'createBoundingSphereNode', function(_, k, r) assert(r > 3); return n.createNode(n, k) end); rawset(n, 'createNode', function(_, k) local w = node(k, n); if k == 'wheel' then wheels[#wheels + 1] = w; rawset(n, 'first', rawget(n, 'first') or w); w.n = (#wheels - 1) % 4 + 1 end; return w end); rawset(n, 'setOrientation', function(_, l, u) n.look, n.up = {l.x, l.y, l.z}, {u.x, u.y, u.z}; return n end); rawset(n, 'loadKN5', function(_, f) local h = assert(io.open(f, 'rb'), f); h:close(); if not f:find('_wheel') then made = made + 1 end; return n end)
+  rawset(n, 'findNodes', function(_, k) return node(k, n) end); rawset(n, 'setPosition', function(_, p) n.at = {p.x, p.z}; calls.setPosition = (calls.setPosition or 0) + 1; return n end); rawset(n, 'setVisible', function(_, on) n.on = on; return n end)
   rawset(n, 'findMeshes', function(_, name) local m = object({on = true, name = name, of = n}); rawset(m, 'setVisible', function(_, on) assert(type(on) == 'boolean'); m.on = on; return m end); lamps[#lamps + 1] = m; return m end); return n end
 -- lamps lit on vehicles that are too far to have them switched, and lamps lit at all
-function lit() local far, all = 0, 0; for _, m in ipairs(lamps) do if m.on and m.of.on then all = all + 1; local p = m.of.at; if p and (p[1] - sim.cameraPosition.x) ^ 2 + (p[2] - sim.cameraPosition.z) ^ 2 > 112 ^ 2 and not ('tail_? lanterna lamp_? farol'):find(m.name, 1, true) then far = far + 1 end end end; return far, all end
+function lit() local far, all = 0, 0; for _, m in ipairs(lamps) do if m.on and m.of.on then all = all + 1; local p = m.of.at; if p and (p[1] - sim.cameraPosition.x) ^ 2 + (p[2] - sim.cameraPosition.z) ^ 2 > 112 ^ 2 and not ('tail_? lanterna lamp_? farol rims_1 rodas wheel_0 wheel_1'):find(m.name, 1, true) then far = far + 1 end end end; return far, all end
 ac.findNodes = function() return node() end
 world, closest = {}, 1e9
 physics = {Collider = {Box = function(size) return {size.z} end}, RigidBody = function(shape) local b = object({length = shape[1][1]}); local n = 0;
@@ -54,11 +60,12 @@ for k = 1, 2400 do sim.gameTime = sim.gameTime + 1 / 60; script.update(1 / 60)
         if w.n < 3 and math.abs(dh) > .004 and da > .01 then local s = -az * dh; turned = turned + (s > 0 and 1 or 0); head[1] = (head[1] or 0) + 1 end end end
     was[w] = {k = k, a = a, h = h}
   end end
+  if k % 10 == 0 then for _, m in ipairs(lamps) do if (m.name == 'rims_1' or m.name == 'rodas') and m.of.on and m.of.at then local w = rawget(m.of, 'first'); assert(w.on ~= m.on, 'still and rolling wheels at the same time, or none'); stills = (stills or 0) + (m.on and 1 or 0) end end end
 end
 wheel_rolled, wheel_wrong, wheel_turned, wheel_bends = rolled, wrong, turned, head[1] or 0; sim.cameraPosition = vec3(PX, 50, PZ)""")
 print(f"wheels: {g.wheel_rolled} frames rolling forwards, {g.wheel_wrong} backwards; front wheels point into the bend in {g.wheel_turned} of {g.wheel_bends}"); assert g.wheel_rolled > 5000 and g.wheel_wrong < g.wheel_rolled / 1000 and g.wheel_turned > .9 * g.wheel_bends > 50
 print(f"mode runs: {len(names)} game functions all known, {made} models loaded, {len(g.touched)} vehicles hit, {g.calls[b'setPosition']} placements, up to {g.most} lamps lit, {made - g.ready} models loaded while driving")
-assert g.most > 20 and made - g.ready < 6
+assert g.most > 20 and made - g.ready < 6; assert len(g.told) == 2, "the log lines about a wheel"; print("  for the log: " + g.told[1].decode())
 
 # The player is dropped into moving traffic 60 times: every solid body must be gone in that very frame, and none may come back where the car stands. "touched" is over by now.
 lua.execute(b"""
