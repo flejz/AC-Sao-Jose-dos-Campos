@@ -38,7 +38,7 @@ MAIN = 4  # classes up to this one carry traffic
 SIDE_REACH = 90.0  # side streets are kept this far from a main road
 # class: lanes per direction when one-way, lane width, right shoulder, left shoulder, default speed limit
 DEFAULTS = {"motorway": (2, 3.6, 2.5, 0.8, 110), "trunk": (2, 3.5, 0.6, 0.4, 80), "primary": (2, 3.3, 0.4, 0.3, 60), "secondary": (2, 3.2, 0.4, 0.3, 50),
-            "tertiary": (1, 3.3, 1.0, 0.5, 40), "unclassified": (1, 3.0, 1.0, 1.0, 40), "residential": (1, 3.0, 1.2, 1.2, 30), "living_street": (1, 2.8, 0.5, 0.5, 20), "busway": (1, 3.5, 0.3, 0.3, 50)}
+            "tertiary": (2, 3.3, 1.0, 0.5, 40), "unclassified": (1, 3.0, 1.0, 1.0, 40), "residential": (1, 3.0, 1.2, 1.2, 30), "living_street": (1, 2.8, 0.5, 0.5, 20), "busway": (1, 3.5, 0.3, 0.3, 50)}
 
 
 def project(lon, lat):

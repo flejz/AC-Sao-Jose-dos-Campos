@@ -56,6 +56,10 @@ A building with a tower, dome, unusual outline or that everybody knows is a land
 
 Buildings traced from satellite pictures work like mapped ones. Their number can change with a new download, so the merge keeps their place (`_at`) and `tools/check_floating.py` fails when one is lost.
 
+## How wide the street is
+
+Where the map gives no number of lanes, the build guesses, and a wrong guess makes an avenue a lane. `python -X utf8 tools/lanes.py centro gaps` lists those streets, and `python -X utf8 tools/lanes.py centro OUT.jpg "STREET"` shows the road from straight above with a scale of metres: count the lanes, write them to `survey/centro/streets.json` under the number of the way, and build without `models`.
+
 ## Things that are not buildings
 
 A building that no longer stands, or an outline traced from a satellite picture where photos show none, goes into the list `gone`. Small traced outlines on the pavement are left out by themselves (`buildings.real`).
