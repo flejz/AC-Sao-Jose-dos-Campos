@@ -556,13 +556,18 @@ def divider(net, G, road, m):
     print(f"motorway divider: {wall / 1000:.1f} km, guard rail: {guard_rail(net, G, road, m) / 1000:.1f} km")
 
 
+RAILED = "Avenida Florestan Fernandes",  # these have a rail between their two carriageways
+
+
 def guard_rail(net, G, road, m):
-    """Steel rail between the motorway and the street that runs beside it, seen in the photos of the Dutra; open where a ramp leaves or joins."""
+    """Steel rail between the motorway and the street that runs beside it, seen in the photos of the Dutra, and between the carriageways of RAILED; open where a ramp leaves or joins."""
     total = 0.0
-    for c in net["chains"]:
-        r0 = [net["ways"][w]["road"] for w, _ in c["owner"]]; ok = np.array([r0[j]["kind"] == "motorway" and not r0[j]["link"] for j in c["seg"]]) & (layers(net, c) == 0)
-        w = np.array([width(r0[j]) / 2 for j in c["seg"]]); R = right(tangent(c["xz"])); s = length(c["xz"])
+    for c, mid in [(c, mid) for c in net["chains"] for mid in (False, True)]:
+        r0 = [net["ways"][w]["road"] for w, _ in c["owner"]]; ok = np.array([(r0[j]["name"] in RAILED and r0[j]["oneway"] if mid else r0[j]["kind"] == "motorway") and not r0[j]["link"] for j in c["seg"]]) & (layers(net, c) == 0)
+        w = np.array([width(r0[j]) / 2 for j in c["seg"]]); R = right(tangent(c["xz"])) * (-1 if mid else 1); s = length(c["xz"])
         for lo, hi in _runs(ok):
+            if mid: kerbs(c["xz"][lo:hi + 1], R[lo:hi + 1], np.r_[w[lo:hi], w[hi - 1]], s[lo:hi + 1], G, road, m)
+            if mid and c["xz"][hi, 1] < c["xz"][lo, 1]: continue  # one rail for both carriageways: it stands by the one that runs south
             r = R[lo:hi + 1]; q = c["xz"][lo:hi + 1] + r * (np.r_[w[lo:hi], w[hi - 1]] + .8)[:, None]; free = shapely.distance(shapely.points(q), road) > .5; free[:-1] &= ~shapely.intersects(road, shapely.linestrings(np.stack([q[:-1], q[1:]], 1)))
             beside = np.any([shapely.contains_xy(road, *(q + r * k).T) for k in np.arange(3, 31, 3)], 0)
             for a, b in _runs((free & beside)[:-1] & (free & beside)[1:]):
@@ -574,6 +579,15 @@ def guard_rail(net, G, road, m):
                 for i in range(len(at)): buildings.from_box(B, np.array([x[i], z[i]]) + n[0] * .1, n[0], .07, .05, g[i] - .3, g[i] + .76, 200, "sign_pole")
                 B.flush(); total += t[-1] - t[0]
     return total
+
+
+def kerbs(p, r, w, t, G, road, m):
+    """White kerbs along both edges of a fast road that has no footway; open where another road joins."""
+    for g in (1, -1):
+        e = p + r * (g * w)[:, None]; n = r * g; free = shapely.distance(shapely.points(e + n * .6), road) > .3
+        for a, b in _runs(free[:-1] & free[1:]):
+            k = slice(a, b + 1); y = G(*(e[k] - n[k] * .2).T); v = lambda off, h: np.c_[e[k, 0] + n[k, 0] * off, y + h, e[k, 1] + n[k, 1] * off]; L = (v(0, -.1), v(.02, .15), v(.2, .15), v(.22, -.2))
+            for i, j in zip(L, L[1:]): strip(m, ("kerb", "1GUIA", 1, 350), *((i, j) if g < 0 else (j, i)), t[k])
 
 
 def spawns(L, m, near):
