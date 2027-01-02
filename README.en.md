@@ -7,7 +7,7 @@ before the rest of the city gets the same care. Work in progress: it runs in the
 
 There are three builds:
 
-- **City centre** (`centro`): the streets around Praça Afonso Pena in full detail, and the districts around them: São Dimas, Vila Adyana, Jardim Esplanada, Vila Ema, and the avenues São João, José Longo, Adhemar de Barros, Nove de Julho, Anchieta and Barão do Rio Branco. 229 km of road, about 1,700 buildings drawn from street photos.
+- **City centre** (`centro`): the streets around Praça Afonso Pena in full detail, and the districts around them: São Dimas, Vila Adyana, Jardim Esplanada, Vila Ema, and the avenues São João, José Longo, Adhemar de Barros, Nove de Julho, Anchieta and Barão do Rio Branco. 229 km of road, about 2,100 buildings drawn from street photos.
 - **Estrada Velha** (`slice`): the train station, Av. Sebastião Gualberto, Av. Juscelino Kubitschek past Morro do Regaço
   and the Hospital Municipal, and back to the Dutra, with the streets around it.
 - **Whole city** (`routes`): every street of the centre, the main roads of Zona Sul, the Dutra across the city, Tamoios, Carvalho Pinto, both ends of Estrada Velha, and Jorge Zarur
@@ -58,8 +58,8 @@ traffic, `routes.py` proves the main routes connect, `render.py` renders the mod
 The city centre is modelled in much more detail than the rest, as its own small track (`centro`):
 
 - Street widths are measured between the buildings on both sides where the map allows it.
-- About 1,400 buildings have storeys, colours and signs read from street photos, most from 2021 and later. Some signs may be misread, or belong to the shop next door. Buildings no photo shows borrow the look of a neighbour and carry no sign.
-- About 1,700 buildings on the shopping streets are drawn wall by wall from photos, most of them from 2021, with their signs, canopies, shutters and windows (`survey/centro/fronts.json`). Shops that changed since then show what was there. Signs nobody can read show plain bars instead of a made-up name. What stands behind the glass is guessed from the sign: a counter in a snack bar, clothes in a clothes shop. Where the wordmarks come from: `assets/logos/SOURCES.md`.
+- Another 3,600 buildings, mostly houses, have storeys, colours and signs read from street photos, most from 2021 and later. Some signs may be misread, or belong to the shop next door. Buildings no photo shows borrow the look of a neighbour and carry no sign.
+- About 2,100 buildings on the shopping streets are drawn wall by wall from photos, most of them from 2021, with their signs, canopies, shutters and windows (`survey/centro/fronts.json`). Shops that changed since then show what was there. Signs nobody can read show plain bars instead of a made-up name. What stands behind the glass is guessed from the sign: a counter in a snack bar, clothes in a clothes shop. Where the wordmarks come from: `assets/logos/SOURCES.md`.
 - Some streets have no usable photos, so their shops are not drawn: part of the pedestrian Rua Sete de Setembro, Rua Francisco Rafael, Rua Castro Alves and a few others.
 - Crossings and traffic lights stand where they are mapped. Poles stand where photos show them, or at even distances where none are known.
 - About forty landmarks are modelled one by one, among them Bar do Coronel, the Padre Rodolfo Komórek cemetery, Parque Santos Dumont, Parque Vicentina Aranha and the cathedral of São Dimas. Petrol stations have the colours of their brand.
