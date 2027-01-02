@@ -58,7 +58,7 @@ Buildings traced from satellite pictures work like mapped ones. Their number can
 
 ## How wide the street is
 
-Where the map gives no number of lanes, the build guesses, and a wrong guess makes an avenue a lane. `python -X utf8 tools/lanes.py centro gaps` lists those streets, and `python -X utf8 tools/lanes.py centro OUT.jpg "STREET"` shows the road from straight above with a scale of metres: count the lanes, write them to `survey/centro/streets.json` under the number of the way, and build without `models`.
+Where the map gives no number of lanes, the build guesses, and a wrong guess makes an avenue a lane. `python -X utf8 tools/lanes.py centro gaps` lists those streets, and `python -X utf8 tools/lanes.py centro OUT.jpg "STREET"` shows the road from straight above with a scale of metres: count the lanes, write them to `survey/centro/streets.json` under the number of the way, and build without `models`. `"bus:paint": "solid dash"` puts the blue line of a bus lane beside the white ones, counted from the right: `solid` for buses only, `dash` where others may drive too.
 
 ## Things that are not buildings
 

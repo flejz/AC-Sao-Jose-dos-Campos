@@ -62,7 +62,7 @@ def make():
     white, yellow = plain((226, 226, 220), [(1, 8), (12, 7)], 7, 128), plain((214, 164, 44), [(1, 8), (12, 7)], 8, 128)
     return {
         "asphalt.png": png(asphalt), "walk.png": png(walk), "grass.png": png(grass), "concrete.png": png(concrete), "clay.png": png(clay), "slab.png": png(slab), "yard.png": png(yard),
-        "white.png": png(white), "yellow.png": png(yellow), "metal.png": png(plain((112, 116, 118), [(1, 5)], 9, 128)),
+        "white.png": png(white), "yellow.png": png(yellow), "busline.png": png(plain((38, 112, 190), [(1, 8), (12, 7)], 8, 128)), "metal.png": png(plain((112, 116, 118), [(1, 5)], 9, 128)),
         "shed.png": png(plain((176, 178, 176), [(1, 4), (40, 6)], 16) * (0.93 + 0.07 * np.sign(np.sin(x / n * 2 * np.pi * 32)))[..., None]),
         "lot.png": png(plain((104, 102, 100), [(0.8, 7), (3, 5), (50, 9)], 17)), "water.png": png(plain((62, 76, 62), [(3, 3), (30, 5)], 18)), "pool.png": png(plain((86, 176, 196), [(3, 6), (30, 6)], 18)), "court.png": png(plain((132, 96, 74), [(1, 6), (20, 7)], 19)),
         "tree_a.png": tree(21), "tree_b.png": tree(22),

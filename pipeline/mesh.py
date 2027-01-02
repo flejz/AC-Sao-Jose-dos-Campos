@@ -35,6 +35,7 @@ MATERIALS = {"asphalt": ("asphalt", .32, .32, .06, 0, 0), "walk": ("walk", .3, .
              **{k: (k, .34, .32, .06, 0, 0) for k in ("walls", "towers", "shops", "names", "green")}, "fences": ("fences", .34, .32, .02, 1, 0), "cars": ("cars", .34, .34, .25, 1, 0), "wear": ("wear", .3, .3, .02, 2, 1), "arrows": ("arrows", .34, .34, .1, 2, 1), "wires": ("wires", .3, .3, 0, 2, 0),
              **{f"sig_{c}_{p}": (f"sig_{c}", .12, .1, .1, 0, 0) for c in "ryg" for p in "ab"}, **{k: (k, .36, .3, 0, 1, 0) for k in ("tree_a", "tree_b", "palm", "ipe")}, "trees": ("tree_a", .36, .3, 0, 1, 0), "spray": ("tree_a", .36, .3, 0, 1, 0), "bloom": ("ipe", .36, .3, 0, 1, 0), "frond": ("palm", .36, .3, 0, 1, 0), "bark": ("pole", .3, .3, .02, 0, 0)}
 
+MATERIALS["busline"] = ("busline", *MATERIALS["white"][1:])
 SAME = {"signbacks": "metal", "sign_pole": "metal"}  # one picture, one shade: together they are one piece instead of three
 
 
@@ -485,7 +486,9 @@ def markings(L, m, real):
             m.quads((mat, "VIS", 1, 500), A[i], B[i], B[i + 1], A[i + 1], [np.c_[o, o], np.c_[o + .2, o], np.c_[o + .2, u], np.c_[o, u]])
         fast = l["road"]["rank"] < 2
         if l["left"] is not None:
-            line(-w, .06 if not fast else .075, "white", (4, 8) if fast else (2, 4))
+            line(-w, .06 if not fast else .075, "white", (4, 8) if fast else (2, 4)); k, r = 0, l
+            while r["right"] is not None: k, r = k + 1, L[r["right"]]
+            if (paint := (*l["road"].get("bus", ()), *[""] * 9)[k]): line(-w + .2, .07, "busline", None if paint == "solid" else (2, 4))  # bus lanes: blue beside the white, in one piece where only buses may drive
         elif l["two_way"]:
             if l["road"]["rank"] < 5.5: line(-w + .12, .055, "yellow")  # quiet streets have no centre line
         elif l["road"]["rank"] < 2:  # city streets have no edge lines

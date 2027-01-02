@@ -84,7 +84,7 @@ def road(tags, assumed):
         layer = -1
     return {"kind": kind, "link": link, "rank": RANK[kind] + (0.5 if link else 0), "main": RANK[kind] <= MAIN, "name": tags.get("name", ""), "ref": tags.get("ref", ""),
             "oneway": oneway, "fwd": fwd, "back": back, "lane": width if not link else max(width, 3.6), "right": right, "left": left, "limit": speed,
-            "layer": layer if bridge or tunnel else 0, "bridge": bridge, "tunnel": tunnel, "roundabout": tags.get("junction") in ("roundabout", "circular"), "surface": tags.get("surface", "asphalt")}
+            "layer": layer if bridge or tunnel else 0, "bridge": bridge, "tunnel": tunnel, "roundabout": tags.get("junction") in ("roundabout", "circular"), "surface": tags.get("surface", "asphalt"), "bus": tags.get("bus:paint", "").split()}
 
 
 def width(r):
